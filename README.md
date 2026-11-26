@@ -1,2 +1,3 @@
-# Yapay-ZEKA-DEV-REPOSU
-Sakarya üniversitesi Yapay zekaya giriş dersi için ödevimiz olan projenin kodlarını içermektedi
+# Akıllı Hastane ve Otonom Acil Müdahale Sistemi
+
+ISE 315 - Yapay Zekaya Giriş Dönem Projesi
