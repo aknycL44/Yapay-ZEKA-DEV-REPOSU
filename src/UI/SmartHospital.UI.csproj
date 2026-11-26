@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\SmartHospital.Core.csproj" />
+    <ProjectReference Include="..\Simulation\SmartHospital.Simulation.csproj" />
+    <ProjectReference Include="..\Environment\SmartHospital.Environment.csproj" />
+    <ProjectReference Include="..\Search\SmartHospital.Search.csproj" />
+    <ProjectReference Include="..\GameTheory\SmartHospital.GameTheory.csproj" />
+    <ProjectReference Include="..\ExpertSystem\SmartHospital.ExpertSystem.csproj" />
+    <ProjectReference Include="..\Fuzzy\SmartHospital.Fuzzy.csproj" />
+    <ProjectReference Include="..\Persistence\SmartHospital.Persistence.csproj" />
+    <ProjectReference Include="..\Learning\SmartHospital.Learning.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+  </PropertyGroup>
+
+</Project>
