@@ -1,6 +1,6 @@
-# Smart City Hospital AI — İlerleme kaydı taslağı
+# Smart City Hospital AI — İlerleme kaydı
 
-Ekip içi çalışma kaydıdır; teslim edilecek teknik rapor değildir. Tasarımın onaylanması, kaynak kodunun uygulanması veya testlerin geçmesi anlamına gelmez.
+Kalıcı ekip içi ilerleme referansıdır; teslim edilecek teknik rapor değildir. Tasarımın onaylanması, kaynak kodunun uygulanması veya testlerin geçmesi anlamına gelmez.
 
 Son kayıt tarihi: **27 Kasım 2026 — Europe/Istanbul**.
 
@@ -63,6 +63,20 @@ Kullanıcı altı yönetim dosyasının kontrol edilmesini, başarılı build so
 | P0-01 | Rehber hazır; öğrenci uygulaması ve kod doğrulaması bekliyor |
 
 Bu bölüm commit öncesinde tamamlanan kontrolleri kaydeder. Commit/push işleminin nihai sonucu Git geçmişi ve uzak `origin/dev` referansı üzerinden ayrıca doğrulanır. Build başarısı yalnız mevcut iskeleti doğrular; Navigation uygulamasının veya kullanıcı akışlarının tamamlandığı anlamına gelmez.
+
+## Kalıcı referanslara geçiş — 27 Kasım 2026
+
+- [x] Kullanıcı altı yönetim dosyasını kalıcı proje referansı olarak belirledi; AGENTS.md içine her oturumda okuma ve son kanıtlanmış adımdan devam etme akışı kaydedildi.
+- [x] Önceki belge yayını doğrulandı: `a775c274f2d23143713ff0d722bbce5a0a0d4699`, `docs: add project architecture and development guidelines`; yalnız altı yönetim dosyasını ekliyor ve uzak dev üzerinde bulunuyor.
+- [x] Bu oturumun başlangıcında çalışma ağacı ve staging temizdi; aktif branch dev idi. Yerel dev, origin/dev kaydı ve `git ls-remote --heads origin` sonucu a775c27 üzerinde eşitti; ileri/geri farkı 0/0 idi. Çakışma görülmedi; fetch/merge gerekmedi.
+- [x] Altı belge yeniden okundu; 21 özellik, P0=8/P1=8/P2=5, Core bağımsızlığı ve Navigation görev sırası arasında engelleyici çelişki bulunmadı.
+- [x] Bu oturumda `dotnet build SmartHospital.sln` yeniden çalıştırıldı: çıkış kodu 0, 10 proje, 0 hata, 0 uyarı; MSBuild geçen süre 14,94 saniye.
+
+Bu kayıt yeni belge commit'i öncesindeki doğrulanmış durumu içerir. Yeni commit için istenen mesaj `docs: establish project architecture and development guidelines` ve hedef yalnız `origin/dev`'dir. Bu commit/push'ın nihai durumu işlem sonrasında Git geçmişi ve uzak dal ile doğrulanır; burada henüz yapılmamış işlem tamamlandı sayılmaz.
+
+**Devam noktası: P0-01 / MapPoint.** `src/Core/Navigation/MapPoint.cs` henüz yok; diğer Navigation modelleri de uygulanmamış. Öğrenci ilk olarak ARCHITECTURE.md bölüm 7.1'e göre MapPoint'i yazacak. NAV-01 normal/sıfır/negatif koordinat kabulünü, NAV-02 her koordinat için NaN ve pozitif/negatif sonsuzun reddini sınar. Öğrenci kodu geldikten sonra inceleme, Core/Solution build ve kabul doğrulaması yapılacak; ardından NodeKind/Node'a geçilecek.
+
+Test projesi hâlâ yok; NAV-01/02 çalıştırılmadı. Başarılı mevcut build, MapPoint uygulaması veya kabulü olarak kaydedilmedi. P0-01 bekliyor.
 
 ## Bekleyen geliştirme
 

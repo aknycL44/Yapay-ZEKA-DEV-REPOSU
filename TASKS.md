@@ -1,6 +1,6 @@
 # Smart City Hospital AI — Ekip Görevleri
 
-Durum: ekip içi çalışma taslağı. Bu dosya görevlerin önerilen sahipliğini, sırasını ve kabul koşullarını tanımlar; tamamlandıklarına ilişkin kanıt değildir. Gerçekleşen durum [PROGRESS.md](PROGRESS.md) içinde güncellenir.
+Durum: kalıcı görev referansı. Bu dosya görevlerin önerilen sahipliğini, sırasını ve kabul koşullarını tanımlar; tamamlandıklarına ilişkin kanıt değildir. Gerçekleşen durum [PROGRESS.md](PROGRESS.md) içinde güncellenir.
 
 Kapsam [PROJECT_PLAN.md](PROJECT_PLAN.md), ortak modeller ve ilk Navigation uygulama rehberi [ARCHITECTURE.md](ARCHITECTURE.md), çalışma kuralları [CONSTRAINTS.md](CONSTRAINTS.md) ile birlikte okunmalıdır. Teslim kaynakları ve algoritmaları öğrenciler uygulayacaktır.
 
@@ -21,7 +21,7 @@ Aşağıdaki branch adları doğrulanmıştır. İş dağılımı öneridir; bra
 | `feat/fuzzy-logic` | Üyelikler, Mamdani min–max ve Centroid; hesaplama açıklama kayıtları | P0-04, P0-05; P1 ön değerlendirme entegrasyonu |
 | `feat/gui-demo` | WPF/XAML gösterimi, sonuç seçimi, açıklama panelleri; modül uygulamalarının bağlanması | P0-05; P1 kullanıcı akışları; P2 ilgili görünümler |
 
-Ayrı `feat/core`, `feat/simulation`, `feat/persistence` veya `feat/learning` branch'i mevcut değildir. Bu isimler varmış gibi kullanılmamalıdır. Bu katmanların uygulama işi kaybolmaz: DEV entegratörü, ilgili mevcut branch ekipleriyle uygulama sahipliğini belirler. Bu taslak yeni branch oluşturma işlemi değildir.
+Ayrı `feat/core`, `feat/simulation`, `feat/persistence` veya `feat/learning` branch'i mevcut değildir. Bu isimler varmış gibi kullanılmamalıdır. Bu katmanların uygulama işi kaybolmaz: DEV entegratörü, ilgili mevcut branch ekipleriyle uygulama sahipliğini belirler. Bu görev listesi yeni branch oluşturma işlemi değildir.
 
 Core tipi her ekipte ayrı bir kopya olarak oluşturulmaz. Ortak ad, alan ve birimler kesinleştirildikten sonra bütün tüketiciler aynı tanımı kullanır. Çalışma sırasında başkasının kaydedilmemiş değişikliği silinmez; anlaşmazlık veya Git çakışması dosyalar korunarak bildirilir.
 
@@ -49,6 +49,8 @@ P0-03 ve P0-04, gereken ortak tipler kesinleştiğinde paralel yürütülebilir.
 
 Alanlar, doğrulamalar ve örnek kabul testleri için [ARCHITECTURE.md](ARCHITECTURE.md) içindeki Navigation rehberi esas alınır. Bu liste kaynak kodu değildir.
 
+Her oturumda PROGRESS.md ve mevcut öğrenci kodundan sıradaki tamamlanmamış model belirlenir. Öğrenci bir modeli yazdıktan sonra alan/doğrulama incelemesi, Core/Solution derlemesi ve mevcut kabul testleri kontrol edilir; sonuç kaydedilerek sonraki modele geçilir. Henüz yazılmamış kod veya çalıştırılmamış test tamamlandı sayılmaz.
+
 1. Ortak kimlik, koordinat birimi ve hata bildirme kurallarını okumak.
 2. `src/Core/Navigation/MapPoint.cs`: sonlu metre koordinatlarını temsil etmek.
 3. `src/Core/Navigation/Node.cs`: düğüm kimliği, türü ve konumu temsil etmek. Onaylı tür alanının küçük destek enum'u `src/Core/Navigation/NodeKind.cs` aynı adımda tanımlanır; ayrı özellik değildir.
@@ -64,7 +66,7 @@ Bu görevde Street, Patient, MedicalHistory, hasta üreticisi, SQLite, risk küm
 
 ## Derleme ve kabul yöntemi
 
-Aşağıdaki komutlar öğrencilerin ilgili kodlama aşamalarında çalıştıracağı komutlardır; bu taslakta testlerin geçtiği iddia edilmez.
+Aşağıdaki komutlar öğrencilerin ilgili kodlama aşamalarında çalıştıracağı komutlardır; bu komut listesi testlerin geçtiğini göstermez.
 
 Her ortak model aşamasında:
 

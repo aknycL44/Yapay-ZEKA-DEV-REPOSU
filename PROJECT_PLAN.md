@@ -1,6 +1,6 @@
 # Smart City Hospital AI — Proje Planı
 
-Durum: ekip içi çalışma taslağı. Bu dosya onaylanmış kapsamı kaydeder; teslim edilecek teknik rapor değildir. Kaynak kodu veya algoritma uygulaması içermez.
+Durum: kalıcı proje referansı. Bu dosya onaylanmış kapsamı kaydeder; teslim edilecek teknik rapor değildir. Kaynak kodu veya algoritma uygulaması içermez.
 
 Bu plan, kesinleştirilmiş 21 özellik ile bunlara ilişkin onaylı son düzenlemeleri esas alır. Uygulama sırası [TASKS.md](TASKS.md), model ve sözleşmeler [ARCHITECTURE.md](ARCHITECTURE.md), gerçekleşen çalışmalar [PROGRESS.md](PROGRESS.md), çalışma kuralları [CONSTRAINTS.md](CONSTRAINTS.md) içinde tutulur.
 

@@ -1,6 +1,6 @@
 # Smart City Hospital AI — Geliştirme sınırları
 
-Durum: ekip içi koordinasyon taslağı. Bu dosya teslim edilecek teknik rapor değildir; uygulama veya testlerin tamamlandığını göstermez.
+Durum: kalıcı geliştirme kuralları referansı. Bu dosya teslim edilecek teknik rapor değildir; uygulama veya testlerin tamamlandığını göstermez.
 
 Kapsam ve öncelikler [PROJECT_PLAN.md](PROJECT_PLAN.md), model sözleşmeleri [ARCHITECTURE.md](ARCHITECTURE.md), çalışma sırası [TASKS.md](TASKS.md), kanıtlanmış ilerleme [PROGRESS.md](PROGRESS.md) içindedir. Onaylanan 21 özellik korunur. Kullanıcının daha sonraki açık talimatı bu çalışma notlarının önündedir.
 
@@ -88,7 +88,7 @@ Kapsam ve öncelikler [PROJECT_PLAN.md](PROJECT_PLAN.md), model sözleşmeleri [
 - Senkronizasyon istendiğinde fetch sonrası commit farkı ve dosya çakışmaları incelenir. Uygun durumda fast-forward tercih edilir. Çakışma dosya kaybıyla çözülmez; durum açıkça bildirilir.
 - İstisnai bir Git baş/indeks eşitlemesi gerekiyorsa içerik eşitliği, yerel commit kaybı olmaması ve staging değişikliklerinin korunması önce doğrulanır. Çalışma dosyalarının korunduğu hash/diff kontrolüyle gösterilir.
 - Yerel değişiklikleri ortadan kaldırmak için hard reset, clean, zorla checkout veya kontrolsüz taşıma/silme kullanılmaz. Gizli stash ya da otomatik staging yapılmaz.
-- Kullanıcı açıkça istemedikçe commit veya push yapılmaz. Mevcut görev yalnızca altı koordinasyon taslağı ve uygulama rehberidir.
+- Kullanıcı açıkça istemedikçe commit veya push yapılmaz. Yetkilendirilen belge commit'inde yalnız belirtilen altı Markdown dosyası staging alanına alınır; push yalnız dev → origin/dev yönündedir. Main ve diğer ekip branch'leri değiştirilmez. Git çakışmasında işlem durdurulur ve bildirilir.
 - Var olmayan ekip branch'leri mevcutmuş gibi yazılmaz. Branch adları gerçek olabilir; kişi sahipliği ayrıca doğrulanmadıkça atanmış kabul edilmez.
 
 ## 9. Akademik dürüstlük ve kanıt

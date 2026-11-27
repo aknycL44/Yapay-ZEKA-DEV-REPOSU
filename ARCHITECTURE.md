@@ -1,6 +1,6 @@
-# Smart City Hospital AI — Mimari ve Core çalışma taslağı
+# Smart City Hospital AI — Mimari ve Core referansı
 
-Bu dosya ekip içi koordinasyon ve öğrenci uygulama rehberidir; teslim edilecek teknik rapor veya kaynak kodu değildir. Onaylanan tasarımı kaydeder. Aşağıdaki hedef model dosyaları henüz uygulanmış sayılmaz.
+Bu dosya kalıcı mimari referansı ve öğrenci uygulama rehberidir; teslim edilecek teknik rapor veya kaynak kodu değildir. Onaylanan tasarımı kaydeder. Aşağıdaki hedef model dosyaları henüz uygulanmış sayılmaz.
 
 Kapsam: [PROJECT_PLAN.md](PROJECT_PLAN.md). Görev sırası ve branch eşlemesi: [TASKS.md](TASKS.md). Güncel gerçekleşme durumu: [PROGRESS.md](PROGRESS.md). Kurallar: [CONSTRAINTS.md](CONSTRAINTS.md).
 
@@ -338,7 +338,7 @@ Temel kavramsal kaynak: [Berkeley CS188 — Informed Search](https://inst.eecs.b
 4. Edge'i ekleyin; yön, pozitif uzunluk/hız ve kimlik koşullarını sınayın.
 5. Graph'ı ekleyin; referans/benzersizlik/geometri kontrollerini sınayın.
 6. HeuristicKind ve HeuristicOptions'ı ekleyin; yalnız nesnenin kendi koşullarını doğrulayın.
-7. Core ve Solution derlemesini çalıştırın. Mevcut şablon Class1.cs'nin artık gerekip gerekmediğini öğrenciler gerçek değişiklik kapsamında değerlendirsin; bu taslak onu silmez.
+7. Core ve Solution derlemesini çalıştırın. Mevcut şablon Class1.cs'nin artık gerekip gerekmediğini öğrenciler gerçek değişiklik kapsamında değerlendirsin; bu rehber onu silmez.
 8. Anlamlı model kabul testlerini ayrı test projesinde yazın. Search bağlamı, sezgisel hesapları ve karşılaştırma kopyası davranışının entegrasyon testlerini ilgili sonraki göreve bağlayın.
 
 Görev bitişi: alan/türler anlaşılır, Core bağımsız, model düzeyi kontroller başarılı ve derleme hatasızdır. P1/P2 tipleri, harita sürüm sistemi, arama algoritmaları veya SQLite bu görevin bitiş şartı değildir.

@@ -1,6 +1,6 @@
 # Codex çalışma talimatları
 
-Bu depo **Smart City Hospital AI** üniversite dönem projesidir. Bu dosya ve kökteki diğer koordinasyon notları ekip içi çalışma taslaklarıdır; teslim edilecek teknik rapor değildir.
+Bu depo **Smart City Hospital AI** üniversite dönem projesidir. Bu dosya ve kökteki diğer beş yönetim dosyası kalıcı proje referanslarıdır; teslim edilecek teknik rapor değildir.
 
 ## Önce okunacak kaynaklar
 
@@ -12,13 +12,21 @@ Bu depo **Smart City Hospital AI** üniversite dönem projesidir. Bu dosya ve k�
 
 Kullanıcının daha sonraki açık talimatı bu notların önündedir. Onaylanmış kapsamı yeniden tasarlama; yeni özellik veya mimari ekleme. Notlar arasında uyuşmazlık varsa mevcut dosyaları koru, farkı belirt ve son açık kullanıcı kararını esas al.
 
+## Her oturumda devam etme
+
+- Önce bu altı yönetim dosyasını oku; yalnız sohbet geçmişine dayanarak aşama belirleme.
+- Git durumunu, aktif branch'i ve gerektiğinde uzak dev durumunu doğrula. Git çakışması varsa işlemi durdur, dosyaları koru ve bildir.
+- PROGRESS.md içindeki son kanıtlanmış durumu TASKS.md ve mevcut öğrenci dosyalarıyla karşılaştır; tamamlanmamış ilk adımdan devam et. Belge tarihinden sonraki commit/push durumunu Git üzerinden doğrula.
+- Her model için öğrenci uygulamasını incele; ilgili doğrulamaları, Core ve Solution derlemesini tamamladıktan sonra bir sonraki modele geç. Kod veya test yoksa bunu açıkça kaydet; tamamlandı sayma.
+- PROGRESS.md'ye yalnız gerçekten tamamlanan işlem ve gözlenen sonuçları yaz; planı, uygulamayı, derlemeyi ve kabul testini ayrı tut.
+
 ## Mevcut çalışma modu
 
 - Öğrencilerin uygulayabileceği görev, veri modeli, doğrulama ve kabul testi rehberi hazırla; mevcut öğrenci kodunu ve sonuçlarını inceleyebilirsin.
 - Kullanıcı bu sınırı açıkça değiştirmedikçe teslim edilecek kaynak kodunu, algoritma uygulamalarını veya öğrenci teknik raporunu üretme. Test planı ile çalıştırılabilir test kodunu birbirine karıştırma.
 - Açıkça istenen belge düzenlemelerini ve gerekli salt okunur kontrolleri kapsam içinde tamamla. Her rutin adım için yeni onay akışı oluşturma.
 - Gerçekte çalıştırmadığın build/test/fetch işlemini yapılmış gibi bildirme. Kaynak, deney, çıktı veya başarı kanıtı uydurma.
-- Mevcut görevde kaynak, XAML, proje dosyası, paket, veritabanı şeması ve README değişikliği yoktur. Yalnızca istenen koordinasyon dosyaları ve rehber hazırlanır.
+- Geçerli rehberlik modunda kaynak, XAML, proje dosyası, paket, veritabanı şeması ve README değiştirilmez. Öğrenci uygulamaları incelenir; istenen koordinasyon notları ve rehber güncellenir.
 
 ## Depo ve dosya güvenliği
 
