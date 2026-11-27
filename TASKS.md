@@ -160,7 +160,7 @@ Gereken modül arayüzü ancak ilgili görevde `src/Core/Contracts/` altında ya
 
 ## Ekip branch'lerini dev ile eşitleme planı
 
-**27 Kasım 2026 gözlemi:** Yerel `dev` ve uzak `dev`, `4386a7b9a160e06b52e9911b07bac8978f7fe874` commit'indedir. Dokuz uzak `feat/*` branch'i `b8582181804dc923cb8bdf2c66836a8e6a4a39ee` commit'indedir; bu commit dev'in atasıdır ve 3 commit geridedir. `main` de aynı eski commit'tedir, bu planın hedefi değildir. Uzak başlar `git ls-remote --heads origin` ile okundu; ekip branch'leri güncellenmedi. Durum uygulama gününde yeniden kontrol edilmelidir.
+**27 Kasım 2026 ilk eşitleme öncesi tarihsel gözlem:** Yerel `dev` ve uzak `dev`, `4386a7b9a160e06b52e9911b07bac8978f7fe874` commit'indeydi. Dokuz uzak `feat/*` branch'i `b8582181804dc923cb8bdf2c66836a8e6a4a39ee` commit'indeydi; bu commit dev'in atası ve 3 commit gerisiydi. `main` de aynı eski commit'teydi ve eşitleme hedefi değildi. Sonraki başlangıç yayını `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` ile dev ve dokuz ekip branch'i fast-forward eşitlendi; gerçekleşen kontrol kanıtları PROGRESS.md'dedir. Son belge commit'i dahil güncel ref'ler Git üzerinden kontrol edilir; bu tarihsel paragraf güncel uzak durumun yerine kullanılmaz.
 
 **Kapanış için güncel yetki:** Kullanıcının son talimatı mevcut ilgili yönetim belgelerini, korunmuş MapPoint'i ve altı boş iskeleti dev üzerinde yayımlamayı; ardından dokuz ekip branch'ini yalnız fast-forward ile eşitlemeyi kapsar. Main değişmez, force push kullanılmaz. Önceki turdaki yayımlama yasağı bu açık talimatla mevcut kapanış için kaldırılmıştır. Gerçekleşen yayın ve eşitleme sonuçları PROGRESS.md'de tutulur.
 

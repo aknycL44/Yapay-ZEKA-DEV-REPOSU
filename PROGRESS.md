@@ -4,7 +4,7 @@ Kalıcı ekip içi ilerleme referansıdır; teslim edilecek teknik rapor değild
 
 Son kayıt tarihi: **27 Kasım 2026 — Europe/Istanbul**.
 
-**Güncel kişisel odak:** Kullanıcı yalnız Rol 1 (Proje Koordinatörü ve Sistem Mimarı) ve Modül 1 (Ajan Mimarisi ve PEAS Tasarımı) sorumlusudur. Navigation/graf uygulamaları Rol 2'ye, Heuristic uygulamaları Rol 4'e aittir. Aşağıdaki eski Navigation devam kayıtları tarihsel kanıttır; kullanıcının güncel kişisel görev listesi olarak okunmaz. Güncel çalışma **Başlangıç kapanışı ve ekip geliştirmesine geçiş** bölümündedir. Son açık talimatla mevcut hazırlığın dev'e yayını ve dokuz ekip branch'inin yalnız fast-forward eşitlemesi yetkilendirildi; gerçekleşen işlemler aşağıda ayrı kaydedilir.
+**Güncel kişisel odak:** Kullanıcı yalnız Rol 1 (Proje Koordinatörü ve Sistem Mimarı) ve Modül 1 (Ajan Mimarisi ve PEAS Tasarımı) sorumlusudur. Navigation/graf uygulamaları Rol 2'ye, Heuristic uygulamaları Rol 4'e aittir. Başlangıç altyapısı yayımlandı ve dokuz ekip branch'i fast-forward eşitlendi; kanıtlar aşağıdaki **Başlangıç kapanışı ve ekip geliştirmesine geçiş** bölümündedir. Bundan sonra yeni ekip PR teslimleri beklenir; ekip adına kod geliştirilmez. Kişisel sözlü hazırlık ve ek modül kişi atamaları aşağıda açık kalan işlerdir. Eski Navigation devam kayıtları tarihsel kanıttır.
 
 ## Taslakların hazırlanmasındaki doğrulanmış başlangıç durumu
 
@@ -283,7 +283,55 @@ Git kontrolünde dev ve origin/dev `4386a7b9a160e06b52e9911b07bac8978f7fe874` ol
 | Proje referansları | Core bağımsız; sekiz diğer kütüphane yalnız Core'a; UI bütün kütüphanelere bağlı. Döngü yok |
 | Kalıcı testler | tests/.gitkeep dışında test projesi yok. Boş modeller için kabul başarısı kaydedilmedi |
 
-Bu kayıt yayın öncesi gözlemleri içerir. İlgili dört yönetim belgesi (AGENTS, TASKS, PROGRESS, CONSTRAINTS), öğrencinin mevcut MapPoint'i ve altı boş iskelet yetkili yayın kapsamındadır. Önceki belge yayınına özgü Git sınırı güncel açık kullanıcı talimatıyla uyumlu hale getirildi. Commit, push ve branch eşitleme sonuçları gerçekleştikten sonra eklenecektir.
+Yukarıdaki tablo yayın öncesi gözlemleri içerir. İlgili dört yönetim belgesi (AGENTS, TASKS, PROGRESS, CONSTRAINTS), öğrencinin mevcut MapPoint'i ve altı boş iskelet yetkili yayın kapsamındadır. Önceki belge yayınına özgü Git sınırı güncel açık kullanıcı talimatıyla uyumlu hale getirildi.
+
+### Gerçekleşen başlangıç yayını ve regresyon kontrolü
+
+- [x] `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` — `chore: publish team development baseline` commit'i oluşturuldu. Yalnız dört ilgili yönetim belgesi ile mevcut MapPoint ve altı boş iskelet kaydedildi (11 dosya). Öğrenci koduna müdahale edilmedi.
+- [x] `git push origin refs/heads/dev:refs/heads/dev` başarılı; dev `4386a7b` üzerinden `03fd598` commit'ine ilerledi.
+- [x] Ekip branch'leri fetch ile yeniden okundu; dokuz branch'in her biri için `git merge-base --is-ancestor` başarılıydı. Bağımsız commit bulunmadı.
+- [x] Dokuz açık hedef ref'e `git push --atomic origin ...` uygulandı; hiçbir force seçeneği veya zorlayıcı refspec kullanılmadı. Bütün güncellemeler fast-forward oldu; yerel branch değiştirilmedi ve merge commit'i oluşmadı.
+- [x] Sonraki `git ls-remote --heads origin` sorgusu aşağıdaki yayın durumunu doğruladı. Main `b8582181804dc923cb8bdf2c66836a8e6a4a39ee` üzerinde korundu.
+
+| Uzak branch | İlk yayından sonra doğrulanan commit |
+|---|---|
+| `dev` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/environment` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/uninformed-search` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/informed-search` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/minimax` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/alpha-beta` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/knowledge-base` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/inference-engine` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/fuzzy-logic` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+| `feat/gui-demo` | `03fd5980ba7535f9a3e1fb4a44eb068282fcf30d` |
+
+Bu tablo kapanış belge commit'inden önce gerçekten gözlenen ilk yayının kaydıdır. Sonraki yalnız belge güncellemesinin kendi commit kimliği dosyaya yazılarak kendine referans verilmez; güncel dev/ekip ref'leri Git üzerinden yeniden doğrulanır. Böylece tarihsel yayın kanıtı son commit kimliğiyle karıştırılmaz.
+
+Yayın sonrasında mevcut depo dışı MapPoint tanılama programı güncel Core DLL'iyle çalıştırıldı: `dotnet run --project %TEMP%/SmartHospital-MapPointCheck-6584acc7580c44378c0df9052d9faea4/MapPointAcceptanceCheck.csproj --no-restore`, çıkış 0. NAV-01 **5/5**, NAV-02 **7/7**, yalnız okunabilir özellikler **2/2**; toplam **14/14** başarılı. Bu sonuç kalıcı test projesi veya dotnet test sonucu değildir. Program önceden vardı; yeni test/öğrenci kaynağı üretilmedi. Diğer altı boş modelin kabul kontrolleri hâlâ bekliyor; UI kullanım kabulü yapılmadı.
+
+İlk commit denemesi Git yazar kimliği ayarlı olmadığı için başarısız oldu; staging ve dosyalar korundu. Bağlı GitHub hesabı `aknycL44` olarak doğrulandı. Önceki depo commit'lerindeki aynı ad/e-posta yalnız commit komutuna `git -c user.name=... -c user.email=...` ile verildi; global/depo Git kimlik ayarı değiştirilmedi. Yeniden deneme ve push başarılı oldu.
+
+### Bundan sonraki teslim ve inceleme düzeni
+
+1. Üyeler kendi branch'lerindeki TASKS paketlerini uygular; kaynakları kendileri yazar. Uzak branch'in eşitlenmesi üyelerin bilgisayarlarındaki kaydedilmemiş çalışmaları değiştirmez; kendi kopyalarını bunları koruyarak güncellerler.
+2. Tamamlanan paket kendi branch'inden `dev` hedefli PR ile sunulur. İlgili görev, değişen sözleşmeler, gerçek build/test kanıtı ve bilinen eksikler PR'da belirtilir.
+3. Rol 1 yeni teslimi mimari, dosya sahipliği, ortak sözleşmeler, bağımlılık döngüleri, Core/Solution derlemesi ve ilgili kabul kriterleri yönünden inceler. İnceleme, kabul ve entegrasyon ayrı kaydedilir.
+4. Uygun olmayan teslimin dosyası, hatası, beklenen/gözlenen sonucu ve düzeltme gerekçesi ilgili üyeye PR incelemesinde bildirilir. Öğrencinin yerine teslim kodu yazılmaz; eksik görev tamamlandı gösterilmez.
+5. Yetkili entegrasyon sonrasında derlemeler ve etkilenen mevcut regresyon kontrolleri çalıştırılır; gerekli UI davranışı elle değerlendirilir. Başarılı build tek başına kabul testi değildir.
+6. PROGRESS yalnız gerçek PR/commit, komut ve sonuçlarla güncellenir. Henüz yeni PR teslimi incelenmedi veya birleştirilmedi. Şimdiki devam noktası **ekip teslimlerini beklemektir**; otomatik model/algoritma geliştirmesi yapılmaz.
+
+### Kapanıştaki kişisel ve ekip durumu
+
+| İş | Durum |
+|---|---|
+| Rol 1 teknik başlangıç: kapsam, mimari, klasör/sözleşme/kabul koordinasyonu | Tamamlandı; ekip başlangıcı için yeterli ve yayımlanmış |
+| Modül 1 tasarım notları: PEAS, beş ortam özelliği, ajan ve veri akışı | Başlangıç düzeyinde yeterli; yeni rapor/kod hazırlanmadı |
+| Öğrencinin kendi vaka örneği ve kişisel sözlü savunması | Henüz doğrulanmadı; tamamlandı sayılmıyor |
+| Başlangıç P0 branch paketleri | Branch bazında kesin, geliştirmeye hazır; kişi adları bildirilmemişse uydurulmadı |
+| Simulation/Persistence/Learning ek sorumluları | Öneriler mevcut; kesin kişi/ekip teyidi bekliyor. Simulation koordinasyonu P0-05 öncesinde çözülmeli |
+| Navigation ve diğer ekip modelleri/algoritmaları | Öğrenci geliştirmesi bekleniyor; MapPoint dışında boş iskeletler kabul edilmiş model sayılmıyor |
+| Sonraki koordinasyon | Kendi branch'lerinden dev'e gelen ekip PR'larını inceleme ve yetkili entegrasyon sonrası regresyon; yeni teslim bekleniyor |
 
 ## Ekipte bekleyen geliştirme
 

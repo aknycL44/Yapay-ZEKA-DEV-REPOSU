@@ -55,3 +55,14 @@ Kullanıcının daha sonraki açık talimatı bu notların önündedir. Onaylanm
 - Öğrenciler kaynakları uyguladıktan sonra Core ve Solution build sonuçları kontrol edilir; test projesi eklendiğinde ilgili kabul testleri çalıştırılır.
 - Boş tests klasörü veya sıfır test çalıştıran komut, test başarısı değildir. Planlanan, uygulanan, derlenen ve test edilen işi ayrı raporla.
 - İş sonunda değişen dosyaları, doğrulama sonuçlarını ve varsa kalan engeli açıkça belirt. PROGRESS.md'yi yalnızca eldeki kanıt ve yetkilendirilen değişiklik kapsamında güncelle.
+
+## Başlangıç sonrası çalışma düzeni: ekip teslimlerini bekle
+
+- Başlangıç altyapısı ve MapPoint yayımlanmıştır. Güncel çalışma modu yeni ekip teslimlerini beklemek, geldiğinde Rol 1 kapsamında incelemektir. Ekip adına kaynak kodu/algoritma geliştirmeye veya tamamlanmamış Core modellerini kullanıcıya yüklemeye devam etme.
+- Ekip üyeleri TASKS.md'deki kendi branch'lerinde ve kendilerine ayrılan dosyalarda çalışır. Tamamlanan paketler kendi branch'lerinden hedefi `dev` olan pull request ile sunulur; `main` hedeflenmez. Her PR kapsamı, ilgili görev/kabul koşullarını, çalıştırılan komutları, gerçek test sayılarını ve kalan eksikleri belirtir.
+- Yeni teslimde PR'ın güncel commit'ini, dosya sahipliğini, onaylı 21 özellik/P0–P1–P2 sınırını, ortak model/birim uyumunu ve proje bağımlılıklarını incele. Core bağımsız kalır; veri akışı yeni modül referansı gerektirmez. Core ve Solution build'lerini, teslimle ilgili gerçekten uygulanmış kabul kontrollerini doğrula.
+- Uygun olmayan teslimde somut dosya, beklenen/gözlenen davranış, yeniden üretim adımı ve düzeltme gerekçesini ilgili ekip üyesine PR incelemesinde bildir. Çalışmayan testi başarılı gösterme, eksik modülü tamamlandı sayma ve öğrencinin yerine teslim kodu yazma.
+- İnceleme kabulü tek başına otomatik merge yetkisi değildir. Birleştirme, ilgili görevde verilen yetkiyle ve kabul kanıtları üzerinden yapılır. Çakışma veya bağımsız çalışma kaybı riski varsa durumu bildir; zorla push/reset veya dosya silerek çözme.
+- Yetkili entegrasyondan sonra Core/Solution derlemelerini ve değişiklikten etkilenen mevcut regresyon kontrollerini çalıştır. İlgili P0/P1 davranışlarının korunmasını incele; UI kabulünü gerektiğinde elle doğrula. Test projesi yoksa bunu açıkça yaz; sıfır test başarı kanıtı değildir.
+- PROGRESS.md'ye yalnız gerçekleşen işlem, tarih, ilgili PR/commit, komut, sonuç, test kapsamı ve kalan işi yaz. PR açılması, incelenmesi, kabulü ve dev'e entegrasyonu ayrı durumlardır. Yeni teslim yokken yapılmamış çalışma veya varsayılan başarı kaydı oluşturma.
+- Başlangıçtaki dokuz branch eşitlemesi tek seferlik açık kullanıcı talimatıdır. Sonraki bağımsız ekip çalışmalarının üzerine dev yazma; güncelleme gereğinde önce commit farkını incele. Yalnız fast-forward yetkisinde bağımsız commit içeren branch'i değiştirme.
