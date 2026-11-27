@@ -16,17 +16,19 @@ Kullanıcının daha sonraki açık talimatı bu notların önündedir. Onaylanm
 
 - Önce bu altı yönetim dosyasını oku; yalnız sohbet geçmişine dayanarak aşama belirleme.
 - Git durumunu, aktif branch'i ve gerektiğinde uzak dev durumunu doğrula. Git çakışması varsa işlemi durdur, dosyaları koru ve bildir.
-- PROGRESS.md içindeki son kanıtlanmış durumu TASKS.md ve mevcut öğrenci dosyalarıyla karşılaştır; tamamlanmamış ilk adımdan devam et. Belge tarihinden sonraki commit/push durumunu Git üzerinden doğrula.
-- Her model için öğrenci uygulamasını incele; ilgili doğrulamaları, Core ve Solution derlemesini tamamladıktan sonra bir sonraki modele geç. Kod veya test yoksa bunu açıkça kaydet; tamamlandı sayma.
+- PROGRESS.md içindeki son kanıtlanmış durumu TASKS.md ve mevcut öğrenci dosyalarıyla karşılaştır; kullanıcının sorumluluğu içindeki tamamlanmamış ilk adımdan devam et. Belge tarihinden sonraki commit/push durumunu Git üzerinden doğrula. Tarihli eski devam notlarını güncel görev dağılımı yerine kullanma.
+- Geliştirmeyi aşama bazında toplu yönet. İlgili öğrenci modellerini birlikte incele; Core/Solution derlemelerini ve mevcut kabul kontrollerini aşama için çalıştır. Yetkilendirilmiş her küçük işlem veya model için ayrı onay isteme. Kod veya test yoksa bunu açıkça kaydet; tamamlandı sayma.
 - PROGRESS.md'ye yalnız gerçekten tamamlanan işlem ve gözlenen sonuçları yaz; planı, uygulamayı, derlemeyi ve kabul testini ayrı tut.
 
 ## Mevcut çalışma modu
 
+- Kullanıcı yalnız **Rol 1 — Proje Koordinatörü ve Sistem Mimarı** ve **Modül 1 — Ajan Mimarisi ve PEAS Tasarımı** sorumlusudur. Bütün Core modellerini kullanıcıya yükleme. Navigation/graf uygulaması Rol 2 / `feat/environment`, Heuristic uygulaması Rol 4 / `feat/informed-search` kapsamındadır; tamamlanmış MapPoint korunur.
+- Diğer branch paketlerinin dosya sahipliği ve Simulation/Persistence/Learning dağılım önerisi TASKS.md'dedir. Öneriyi kesin kişi ataması sayma. Kullanıcının önceliği PEAS/ajan açıklaması, sözleşme incelemesi ve ekip koordinasyonudur; diğer rollerin teslim kaynaklarını geliştirme.
 - Öğrencilerin uygulayabileceği görev, veri modeli, doğrulama ve kabul testi rehberi hazırla; mevcut öğrenci kodunu ve sonuçlarını inceleyebilirsin.
 - Kullanıcı bu sınırı açıkça değiştirmedikçe teslim edilecek kaynak kodunu, algoritma uygulamalarını veya öğrenci teknik raporunu üretme. Test planı ile çalıştırılabilir test kodunu birbirine karıştırma.
 - Açıkça istenen belge düzenlemelerini ve gerekli salt okunur kontrolleri kapsam içinde tamamla. Her rutin adım için yeni onay akışı oluşturma.
 - Gerçekte çalıştırmadığın build/test/fetch işlemini yapılmış gibi bildirme. Kaynak, deney, çıktı veya başarı kanıtı uydurma.
-- Geçerli rehberlik modunda kaynak, XAML, proje dosyası, paket, veritabanı şeması ve README değiştirilmez. Öğrenci uygulamaları incelenir; istenen koordinasyon notları ve rehber güncellenir.
+- Geçerli rehberlik modunda mevcut öğrenci kaynakları, XAML, proje dosyası, paket, veritabanı şeması ve README korunur. Açıkça istenen boş klasör/dosya iskeletleri oluşturulabilir; bu izin model veya algoritma uygulaması üretme yetkisi değildir. Öğrenci uygulamaları incelenir; istenen koordinasyon notları ve rehber güncellenir.
 
 ## Depo ve dosya güvenliği
 
@@ -34,6 +36,7 @@ Kullanıcının daha sonraki açık talimatı bu notların önündedir. Onaylanm
 - İzlenen/izlenmeyen dosyaları ve staging değişikliklerini koru. Mevcut dosyayı okumadan üzerine yazma; kullanıcının değişikliklerini silme veya geri alma.
 - Senkronizasyon yalnızca görev gerektiriyorsa yapılır. Önce uzak/yerel farkı ve çakışma riskini incele; dosya kaybıyla çakışma çözme. Ayrıntılar CONSTRAINTS.md içindedir.
 - Kullanıcı açıkça istemedikçe commit, push, otomatik staging veya gizli stash yapma.
+- Yerelde hazır dosyalar ile origin/dev üzerinde yayımlanmış dosyaları ayır. TASKS.md'deki ekip eşitleme adımları plandır; bu plan tek başına fetch, branch değiştirme, birleştirme veya push yetkisi değildir. Ekip branch'leri ve main üzerinde kendiliğinden işlem yapma.
 - README'yi açık bir düzenleme isteği olmadan değiştirme. Var olmayan branch'i veya atanmadığı bilinmeyen ekip sorumlusunu gerçekmiş gibi yazma.
 
 ## Teknik sınırlar
@@ -47,8 +50,8 @@ Kullanıcının daha sonraki açık talimatı bu notların önündedir. Onaylanm
 
 ## İlk uygulama görevi ve doğrulama
 
-- Öğrencilerin ilk P0 görevi TASKS.md içindeki **P0-01**'dir: MapPoint, Node, Edge, Graph, HeuristicKind ve HeuristicOptions veri sözleşmeleri.
-- İlk dört model `src/Core/Navigation/`, sezgisel tipler `src/Core/Search/` altında planlanır. Rehber ARCHITECTURE.md içindedir; bu dosya model veya algoritma kodu değildir.
+- Öğrencilerin ilk P0 görevi TASKS.md içindeki **P0-01**'dir: MapPoint, NodeKind, Node, Edge, Graph, HeuristicKind ve HeuristicOptions veri sözleşmeleri. MapPoint kabul edilmiştir; kalan modellerin uygulaması Rol 2 ve Rol 4'ündür.
+- Navigation tipleri `src/Core/Navigation/`, sezgisel tipler `src/Core/Search/` altındadır. Rehber ARCHITECTURE.md içindedir; bu dosya model veya algoritma kodu değildir.
 - Öğrenciler kaynakları uyguladıktan sonra Core ve Solution build sonuçları kontrol edilir; test projesi eklendiğinde ilgili kabul testleri çalıştırılır.
 - Boş tests klasörü veya sıfır test çalıştıran komut, test başarısı değildir. Planlanan, uygulanan, derlenen ve test edilen işi ayrı raporla.
 - İş sonunda değişen dosyaları, doğrulama sonuçlarını ve varsa kalan engeli açıkça belirt. PROGRESS.md'yi yalnızca eldeki kanıt ve yetkilendirilen değişiklik kapsamında güncelle.

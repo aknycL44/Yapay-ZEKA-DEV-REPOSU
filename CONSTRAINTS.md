@@ -88,7 +88,7 @@ Kapsam ve öncelikler [PROJECT_PLAN.md](PROJECT_PLAN.md), model sözleşmeleri [
 - Senkronizasyon istendiğinde fetch sonrası commit farkı ve dosya çakışmaları incelenir. Uygun durumda fast-forward tercih edilir. Çakışma dosya kaybıyla çözülmez; durum açıkça bildirilir.
 - İstisnai bir Git baş/indeks eşitlemesi gerekiyorsa içerik eşitliği, yerel commit kaybı olmaması ve staging değişikliklerinin korunması önce doğrulanır. Çalışma dosyalarının korunduğu hash/diff kontrolüyle gösterilir.
 - Yerel değişiklikleri ortadan kaldırmak için hard reset, clean, zorla checkout veya kontrolsüz taşıma/silme kullanılmaz. Gizli stash ya da otomatik staging yapılmaz.
-- Kullanıcı açıkça istemedikçe commit veya push yapılmaz. Yetkilendirilen belge commit'inde yalnız belirtilen altı Markdown dosyası staging alanına alınır; push yalnız dev → origin/dev yönündedir. Main ve diğer ekip branch'leri değiştirilmez. Git çakışmasında işlem durdurulur ve bildirilir.
+- Kullanıcı açıkça istemedikçe commit veya push yapılmaz; yalnız o görevde yetkilendirilmiş ilgili dosyalar staging alanına alınır. Önceki yalnız altı Markdown dosyasını ve dev push'unu kapsayan izin tarihsel belge yayınına aittir. Güncel başlangıç kapanışı talimatı, ilgili yönetim belgeleriyle mevcut MapPoint/boş iskeletlerin dev'e yayınını ve dokuz ekip branch'inin yalnız fast-forward eşitlenmesini açıkça kapsar. Bağımsız commit veya çakışma varsa ilgili branch'e müdahale edilmez; durum bildirilir. Main değişmez, force push yapılmaz. Bu tek seferlik eşitleme, gelecekteki ekip teslimlerini incelemeden birleştirme yetkisi değildir.
 - Var olmayan ekip branch'leri mevcutmuş gibi yazılmaz. Branch adları gerçek olabilir; kişi sahipliği ayrıca doğrulanmadıkça atanmış kabul edilmez.
 
 ## 9. Akademik dürüstlük ve kanıt

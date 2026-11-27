@@ -4,6 +4,8 @@ Kalıcı ekip içi ilerleme referansıdır; teslim edilecek teknik rapor değild
 
 Son kayıt tarihi: **27 Kasım 2026 — Europe/Istanbul**.
 
+**Güncel kişisel odak:** Kullanıcı yalnız Rol 1 (Proje Koordinatörü ve Sistem Mimarı) ve Modül 1 (Ajan Mimarisi ve PEAS Tasarımı) sorumlusudur. Navigation/graf uygulamaları Rol 2'ye, Heuristic uygulamaları Rol 4'e aittir. Aşağıdaki eski Navigation devam kayıtları tarihsel kanıttır; kullanıcının güncel kişisel görev listesi olarak okunmaz. Güncel çalışma **Başlangıç kapanışı ve ekip geliştirmesine geçiş** bölümündedir. Son açık talimatla mevcut hazırlığın dev'e yayını ve dokuz ekip branch'inin yalnız fast-forward eşitlemesi yetkilendirildi; gerçekleşen işlemler aşağıda ayrı kaydedilir.
+
 ## Taslakların hazırlanmasındaki doğrulanmış başlangıç durumu
 
 | Konu | Durum ve kanıt |
@@ -78,11 +80,216 @@ Bu kayıt yeni belge commit'i öncesindeki doğrulanmış durumu içerir. Yeni c
 
 Test projesi hâlâ yok; NAV-01/02 çalıştırılmadı. Başarılı mevcut build, MapPoint uygulaması veya kabulü olarak kaydedilmedi. P0-01 bekliyor.
 
-## Bekleyen geliştirme
+## P0-01 / MapPoint rehberliği — 27 Kasım 2026
+
+- [x] Altı kalıcı referans yeniden okundu; onaylı Navigation sırası ve MapPoint sözleşmesi esas alındı.
+- [x] Oturum başlangıcında aktif branch dev, çalışma ağacı temizdi. Yerel HEAD ve origin/dev kaydı `4386a7b9a160e06b52e9911b07bac8978f7fe874` değerindeydi. Bu oturumda uzak sunucu yeniden sorgulanmadı; bu bilgi canlı uzak durum iddiası değildir.
+- [x] Core proje dosyası ve mevcut kaynaklar incelendi: hedef net10.0, mevcut namespace SmartHospital.Core; MapPoint.cs ve test projesi bulunmuyor.
+- [x] MapPoint için öğrenci rehberi hazırlandı: `src/Core/Navigation/MapPoint.cs`, `SmartHospital.Core.Navigation` namespace'i, double türünde XMetres/YMetres, constructor'da iki parametrenin ayrı ayrı double.IsFinite ile doğrulanması ve yalnız okunabilir özellikler üzerinden değişmezlik. Hazır sınıf veya test kodu üretilmedi.
+
+| Adım | Gerçek durum |
+|---|---|
+| Öğrenci MapPoint uygulaması | Bekliyor; dosya henüz yok |
+| Kod incelemesi | Öğrenci uygulaması geldikten sonra yapılacak |
+| NAV-01 | Sıfır, pozitif, negatif ve kesirli sonlu koordinatları kabul etme ve değerleri koruma; henüz çalıştırılmadı |
+| NAV-02 | X ve Y ayrı ayrı NaN, pozitif/negatif sonsuz olduğunda reddetme; henüz çalıştırılmadı |
+| Core ve Solution build | Bu rehberlik turunda çalıştırılmadı; öğrenci kodundan sonra yapılacak |
+| Sonraki model | MapPoint doğrulanınca NodeKind, ardından Node; daha sonra Edge, Graph, HeuristicKind, HeuristicOptions |
+
+Bu tur yalnız ilerleme kaydı güncellendi; kaynak kodu değiştirilmedi. Staging, commit veya push yapılmadı. Kullanıcı bunlar için ayrıca talimat verecek. P0-01 ve MapPoint tamamlandı olarak işaretlenmedi.
+
+## P0-01 / MapPoint dosya incelemesi — 27 Kasım 2026
+
+- [x] Kullanıcının oluşturduğu `src/Core/Navigation/MapPoint.cs` bulundu ve okundu; dosya 0 bayt. Henüz namespace, model, özellik veya constructor kodu yok.
+- [x] Altı referans ve mevcut Git durumu kontrol edildi. Aktif branch dev; önceki PROGRESS.md değişikliği ile kullanıcının izlenmeyen Navigation dosyası korundu.
+- [x] `dotnet build src/Core/SmartHospital.Core.csproj`: çıkış kodu 0; 0 hata, 0 uyarı; MSBuild süresi 2,93 saniye.
+- [x] `dotnet build SmartHospital.sln`: çıkış kodu 0; 10 proje, 0 hata, 0 uyarı; MSBuild süresi 5,52 saniye.
+
+| Kabul | Sonuç ve gerekçe |
+|---|---|
+| NAV-01 | Değerlendirilemedi; geçerli koordinatları alıp koruyan MapPoint uygulaması yok |
+| NAV-02 | Değerlendirilemedi; NaN ve sonsuz değerleri reddeden doğrulama kodu yok |
+| Test yürütme | Test projesi hâlâ yok; NAV testleri çalıştırılmadı |
+
+Boş kaynak dosyası derlemeyi bozmadı; başarılı build MapPoint kabulü sayılmadı. Kullanıcıdan yazdığı kodu belirtilen dosyaya kaydetmesi istendi. **Devam noktası MapPoint kodunun incelenmesi ve NAV-01/02 doğrulamasıdır; NodeKind/Node'a henüz geçilmedi.** P0-01 tamamlanmadı. Kaynak dosyası değiştirilmedi; staging, commit ve push yapılmadı.
+
+## P0-01 / Ayrıntılı C# rehberliği — 27 Kasım 2026
+
+- [x] Kullanıcı MapPoint.cs dosyasının yalnız oluşturulduğunu, henüz kodlanmadığını açıkladı. Yeniden okumada dosyanın 0 bayt olduğu doğrulandı; önceki inceleme kaydı uygulama başarısı sayılmadı.
+- [x] Altı kalıcı referans esas alınarak constructor, double.IsFinite, yalnız okunabilir özellikler, değişmezlik ve NAV-01/02 için örnekli öğrenci rehberi hazırlandı. Tam MapPoint sınıfı, teslim kaynak kodu veya test uygulaması üretilmedi.
+- [x] Her model için amacı, modüllerle veri ilişkisini, işlem gerekçelerini ve örnek sözlü savunma sorularını ele alan rehberlik sırası belirlendi: MapPoint → NodeKind → Node → Edge → Graph → HeuristicKind → HeuristicOptions. Bu sıra onaylı görevlerin uygulama sırasıdır; yeni tasarım veya özellik eklenmedi.
+
+**Güncel devam noktası:** Öğrenci MapPoint'i uygulayacak. Sonrasında kod incelemesi, Core/Solution derlemesi ve NAV-01/02 kabul kontrolleri değerlendirilecek. Sonuçlar doğrulanmadan NodeKind/Node uygulama aşamasına geçilmeyecek. Sonraki modellerde de amaç ve gerekçe açıklaması, öğrenci uygulaması, inceleme, derleme ve kabul adımları izlenecek.
+
+Bu rehberlik turunda build veya test yeniden çalıştırılmadı. Önceki boş dosya build sonuçları yukarıdaki tarihsel inceleme kaydındadır; NAV-01/02 hâlâ çalıştırılmadı. Test projesi yok. Yalnız bu ilerleme kaydı güncellendi; mevcut kaynaklar ve diğer yerel değişiklikler korundu. Staging, commit ve push yapılmadı.
+
+## P0-01 / Yeniden uygulama kontrolü — 27 Kasım 2026
+
+Kullanıcının uygulamanın hazır olduğu bildirimi üzerine aynı oturumun ilk kontrolünde `src/Core/Navigation/MapPoint.cs` 0 bayttı. O anda çalışma alanında bin/obj/.git dışında başka MapPoint dosyası veya class/record/struct tanımı bulunmadı. Kaynaklara müdahale edilmedi; kullanıcıdan kodu bu dosyaya kaydetmesi veya farklı dosya konumunu belirtmesi istendi. Kullanıcının daha sonra kaydettiği uygulamanın sonuçları aşağıdaki kabul kaydındadır.
+
+- `dotnet build src/Core/SmartHospital.Core.csproj`: çıkış kodu 0; 0 hata, 0 uyarı; MSBuild süresi 0,90 saniye.
+- `dotnet build SmartHospital.sln`: çıkış kodu 0; 10 proje, 0 hata, 0 uyarı; MSBuild süresi 1,73 saniye.
+- NAV-01 ve NAV-02: uygulama bulunmadığından değerlendirilemedi; kabul testi çalıştırılmadı. Build başarısı MapPoint doğrulaması sayılmadı.
+
+Bu ilk kontrolde MapPoint uygulaması bekleniyordu ve NodeKind/Node aşamasına geçilmemişti. Staging, commit veya push yapılmadı.
+
+## P0-01 / MapPoint kabulü ve NodeKind–Node devam noktası — 27 Kasım 2026
+
+- [x] Kullanıcı MapPoint.cs uygulamasını diske kaydetti. İncelenen dosya 551 bayt; SHA-256: `292A1EE75B35B70C06F3FCB87D94B126FED1FE14596DCEC9F7C9DA61C8E2558B`. Kontrol sonunda aynı içerik doğrulandı.
+- [x] Namespace, public erişim, iki get-only double özellik, constructor'da ayrı IsFinite denetimleri, parametre adını belirten ArgumentOutOfRangeException ve doğru X/Y atamaları incelendi; sözleşmeye aykırılık bulunmadı.
+- [x] Yeni uygulamayla `dotnet build src/Core/SmartHospital.Core.csproj`: çıkış kodu 0, 0 hata, 0 uyarı; MSBuild 2,73 saniye.
+- [x] Yeni uygulamayla `dotnet build SmartHospital.sln`: çıkış kodu 0, 10 proje, 0 hata, 0 uyarı; MSBuild 2,73 saniye.
+
+| Gerçek çalışma zamanı kontrolü | Sonuç |
+|---|---|
+| NAV-01 | 5/5: (0,0), (12.5,8), (-3,4), (3,-4), (-3,-4) kabul edildi; X/Y değerleri korundu |
+| NAV-02 | 7/7: X ve Y için ayrı NaN/+sonsuz/-sonsuz ile iki NaN örneği reddedildi; exception ve parametre adı doğrulandı |
+| Yalnız okunabilir özellikler | 2/2: XMetres ve YMetres public double getter taşıyor, setter taşımıyor |
+
+Toplam **14/14 çalışma zamanı kontrolü başarılı**. Kontroller, derlenen Core DLL'ini referanslayan depo dışındaki geçici tanılama programıyla çalıştırıldı; ürün veya öğrenci test projesine kaynak eklenmedi. Geçici konum: `%TEMP%/SmartHospital-MapPointCheck-6584acc7580c44378c0df9052d9faea4/MapPointAcceptanceCheck.csproj`; yürütme `dotnet run --project <bu dosya> --no-restore`, çıkış kodu 0. Kalıcı tests klasöründe hâlâ test projesi yok; bu sonuç dotnet test çıktısı olarak sunulmuyor.
+
+**MapPoint alt görevi doğrulandı. Güncel devam noktası önce NodeKind, sonra Node öğrenci uygulamasıdır.** İki dosya henüz yok. ARCHITECTURE.md bölüm 7.2 esas alınacak; NAV-03 geçersiz kimlik/ad/tür/konum reddini, NAV-04 aynı ad ve farklı kimlik kabulünü doğrulayacak. Bu sonraki kontroller henüz çalıştırılmadı. P0-01'in tamamı bitmedi.
+
+Öğrencinin MapPoint kaynak kodu değiştirilmedi. Yalnız PROGRESS.md güncellendi; staging, commit ve push yapılmadı.
+
+## P0-01 / Toplu çalışma ve boş dosya iskeletleri — 27 Kasım 2026
+
+- [x] Kullanıcının yeni talimatına göre aşama bazında toplu inceleme akışı AGENTS.md ve TASKS.md'ye işlendi. Her model için ayrı teslim/onay beklenmeyecek; onaylı alanlar, mimari ve 21 özellik değişmedi.
+- [x] Mevcut Navigation klasörü korundu, `src/Core/Search` klasörü oluşturuldu. Eksik altı dosya var olan dosyaların üzerine yazılmadan oluşturuldu; her biri 0 bayt.
+- [x] MapPoint kaynağı korundu; SHA-256 değeri `292A1EE75B35B70C06F3FCB87D94B126FED1FE14596DCEC9F7C9DA61C8E2558B` olarak doğrulandı.
+- [x] Dosya bazında alanlar, doğrulama mantığı, modül ilişkileri, kabul kapsamı ve sözlü savunma bilgilerini içeren toplu öğrenci rehberi hazırlandı. TASKS.md içindeki paket, ARCHITECTURE.md bölüm 7'deki kesinleşmiş sözleşmelere bağlıdır.
+
+| Dosya | Gerçek durum |
+|---|---|
+| `src/Core/Navigation/MapPoint.cs` | Öğrenci uygulaması mevcut; kabulü doğrulanmış ve korunmuş |
+| `src/Core/Navigation/NodeKind.cs` | Boş dosya oluşturuldu; öğrenci uygulaması bekliyor |
+| `src/Core/Navigation/Node.cs` | Boş dosya oluşturuldu; öğrenci uygulaması bekliyor |
+| `src/Core/Navigation/Edge.cs` | Boş dosya oluşturuldu; öğrenci uygulaması bekliyor |
+| `src/Core/Navigation/Graph.cs` | Boş dosya oluşturuldu; öğrenci uygulaması bekliyor |
+| `src/Core/Search/HeuristicKind.cs` | Boş dosya oluşturuldu; öğrenci uygulaması bekliyor |
+| `src/Core/Search/HeuristicOptions.cs` | Boş dosya oluşturuldu; öğrenci uygulaması bekliyor |
+
+| Bu turdaki doğrulama | Sonuç |
+|---|---|
+| `dotnet build src/Core/SmartHospital.Core.csproj` | Çıkış kodu 0; 0 hata, 0 uyarı; MSBuild 0,86 saniye |
+| `dotnet build SmartHospital.sln` | Çıkış kodu 0; 10 proje, 0 hata, 0 uyarı; MSBuild 1,90 saniye |
+| Mevcut geçici MapPoint tanılama programı | Güncel Core DLL'i üzerinde yeniden çalıştırıldı; NAV-01 5/5, NAV-02 7/7, yalnız okunabilir özellikler 2/2; toplam 14/14 başarılı |
+| Yeni modellerin toplu kod incelemesi | Altı dosya boş; henüz incelenecek öğrenci uygulaması yok |
+| NAV-03–10 ve NAV-12–13 | Yeni modeller uygulanmadığı için çalıştırılmadı; başarılı sayılmadı |
+| NAV-11 ve NAV-14–16 | Onaylı P0-02/arama entegrasyonu kapsamındadır; bu turda çalıştırılmadı |
+
+**Devam noktası:** Öğrenciler kalan altı modeli toplu uygulayacak; sonraki inceleme bütün paket üzerinden yapılacak. MapPoint tamamdır; P0-01'in tamamı henüz bitmedi. Boş dosyaların derlenmesi model davranışlarının kabulü değildir. Depoya test uygulaması, algoritma, NuGet paketi veya proje referansı eklenmedi. Staging, commit ve push yapılmadı.
+
+## Rol 1 / Modül 1 sorumluluk düzeltmesi — 27 Kasım 2026
+
+- [x] Kullanıcının kişisel kapsamı Rol 1 ve Modül 1 olarak kaydedildi; bütün Core modellerinin uygulaması kullanıcıya yüklenmeyecek.
+- [x] TASKS.md'de Navigation/graf uygulaması Rol 2 / feat/environment, Heuristic uygulaması Rol 4 / feat/informed-search olarak ayrıldı; P0-01 dosya/kabul matrisi bu sahiplikle güncellendi.
+- [x] Diğer algoritmik modeller için mevcut branch'ler üzerinde dağıtıma hazır uygulama paketleri yazıldı. Bilinmeyen kişi ve rol numaraları atanmış gibi gösterilmedi; ekip üyelerine mesaj gönderilmedi.
+- [x] Tamamlanmış MapPoint, altı boş iskelet ve mevcut altyapı korundu; model alanları, mimari ve 21 özellik değiştirilmedi.
+
+### Kullanıcının tamamlanan ve eksik işleri
+
+| Kapsam | İş | Durum | Kanıt veya kalan adım |
+|---|---|---|---|
+| Rol 1 | 21 özellik ve P0/P1/P2 kapsamının kaydı | Tamamlandı | PROJECT_PLAN.md; 8 P0, 8 P1, 5 P2 |
+| Rol 1 | Modüler monolit, Core bağımsızlığı ve modül sözleşmeleri | Tasarım ve başlangıç altyapısı tamamlandı | ARCHITECTURE.md, mevcut Solution/proje referansları ve önceki başarılı build kayıtları |
+| Rol 1 | Kalıcı yönetim belgeleri ve kabul yaklaşımı | Hazır; bakım sürüyor | Altı referans, TASKS kabul koşulları, kanıta dayalı PROGRESS kayıtları |
+| Rol 1 | Kişisel kapsam ile Rol 2/Rol 4 uygulama ayrımı | Belgelerde tamamlandı | Güncel TASKS rol/branch ve dosya sahipliği tabloları |
+| Modül 1 | PEAS ve beş ortam özelliğinin onaylı tasarım notları | Mevcut ve onaylı | ARCHITECTURE.md bölüm 1; bu kayıt kişisel sözlü savunmanın yapıldığı anlamına gelmez |
+| Modül 1 | Algı → modül kararı → eylem → sonraki durum akışını kendi örneğiyle açıklama | Henüz doğrulanmadı | Mevcut sözleşmelerden hareketle öğrencinin kendi açıklaması; yeni model veya ajan framework'ü gerekmez |
+| Modül 1 | PEAS ve beş ortam kabulünü gerekçeleriyle sözlü savunma | Hazırlık/doğrulama bekliyor | Gözlenen/gizli bilgi, sabit arama/rastgele üretim, ardışıklık, P2 dinamizmi ve ajan kapsamı ayrımları |
+| Rol 1 | Diğer branch paketlerinin kişi/rol ve teslim sahiplerini kesinleştirme | Bekliyor | Görev paketleri hazır; paylaşılmayan insan atamaları tamamlanmış sayılmaz |
+| Rol 1 | Simulation, Persistence ve Learning uygulama sahipliğini koordine etme | Bekliyor | Mevcut branch'ler üzerinden uygulama sahibi belirlenmeli; kodlama görevi otomatik olarak kullanıcıya verilmez |
+| Rol 1 | Ekip teslimlerinin mimari uygunluk ve entegrasyon kabulü | Ekip teslimlerini bekliyor; sürekli sorumluluk | İlgili ekiplerin kodları ve gerçek build/test kanıtları üzerinden inceleme |
+
+MapPoint, tamamlanmış mevcut katkı olarak korunur; bu katkı kullanıcının kalan Navigation modellerini uygulama yükümlülüğü oluşturmaz. Önceki 14/14 kabul sonucu geçerli tarihsel kanıttır. Rol 2 mevcut MapPoint'i kullanarak NodeKind/Node/Edge/Graph paketini, Rol 4 HeuristicKind/HeuristicOptions paketini tamamlayacaktır. Bu paketler hâlâ boş iskelet durumundadır.
+
+**Kullanıcının sonraki çalışma odağı:** Modül 1 kapsamında mevcut ajan karar akışını ve PEAS/ortam gerekçelerini kendi örneğiyle açıklama hazırlığı; Rol 1 kapsamında branch paketlerinin insan sahipliğini ve teslim kanıtlarını koordine etme. Ekip modellerini kullanıcı adına kodlamaya devam edilmeyecek. Teslim edilecek teknik rapor veya kaynak kodu bu güncellemeyle üretilmedi.
+
+Bu tur yalnız TASKS.md ve PROGRESS.md düzenlendi. Kaynak/proje dosyası değişmediğinden build ve kabul testleri yeniden çalıştırılmadı; önceki sonuçlar yeni test sonucu olarak sunulmadı. Mevcut AGENTS.md değişikliği ve diğer yerel dosyalar korundu. Branch değiştirme, staging, commit veya push yapılmadı.
+
+## Ekip başlangıç hazırlığı — 27 Kasım 2026
+
+### Gerçekleştirilen belge ve görev kontrolleri
+
+- [x] Altı kalıcı referans mevcut dosyalardan okundu. AGENTS.md'nin genel devam talimatı, TASKS.md ve önceki PROGRESS kaydındaki kesin Rol 1/Modül 1 ayrımıyla açıkça eşleştirildi. NodeKind, ilk görev listesindeki destek enum'u olarak belirtildi; yeni özellik eklenmedi.
+- [x] TASKS.md'ye dokuz ekip branch'i ve dev koordinasyonu için klasör/dosya sahipliği, tüketilen ortak sözleşme, ilk teslim ve kabul kriterleri eklendi. Paylaşılan Search/GameTheory klasörlerinde dosya sahipleri ayrıldı.
+- [x] Simulation için feat/minimax, Persistence için feat/uninformed-search, Learning için feat/alpha-beta birincil uygulama sahipliği **önerildi**; destek ekipleri ve P0/P1/P2 sırası yazıldı. Bunlar kesin kişi ataması veya tamamlanmış uygulama değildir.
+- [x] Son hazırlıkların dev üzerinde yayımlanmasını ön koşul sayan ekip eşitleme planı hazırlandı. Plan yürütülmedi; hiçbir ekip branch'i değiştirilmedi.
+- [x] PROJECT_PLAN.md'deki 21 özellik korundu: 8 P0, 8 P1, 5 P2. ARCHITECTURE.md ve CONSTRAINTS.md değiştirilmedi. Modeller, mimari ve teknik standartlar yeniden tasarlanmadı.
+
+### Git ve dosya durumu
+
+| Kontrol | Gözlenen sonuç |
+|---|---|
+| Aktif branch / HEAD | `dev` / `4386a7b9a160e06b52e9911b07bac8978f7fe874`; değişmedi |
+| Uzak dev | `git ls-remote --heads origin` başarılı; origin/dev aynı commit'te. Bu kontrol fetch değildir |
+| Dokuz uzak feat branch'i | Hepsi `b8582181804dc923cb8bdf2c66836a8e6a4a39ee`; dev'in atası, 3 commit geride. Ancestry kontrolü çıkış 0; karşılıklı fark `0 3` |
+| Çalışma ağacı | Değişmiş üç izlenen dosya: AGENTS.md, TASKS.md, PROGRESS.md. İzlenmeyen yedi kaynak dosyası: MapPoint ve altı boş Navigation/Heuristic iskeleti; hepsi bu hazırlık öncesinde mevcuttu |
+| Staging / çakışma | Staging boş; çözülmemiş Git çakışması yok |
+| MapPoint | 551 bayt; SHA-256 `292A1EE75B35B70C06F3FCB87D94B126FED1FE14596DCEC9F7C9DA61C8E2558B`; önceki uygulama korundu |
+| Diğer kaynaklar ve altyapı | Başlangıç dosya hash'leriyle karşılaştırıldı; kaynak, XAML, proje, Solution, README, mevcut altı boş iskelet ve diğer referans dosyaları değişmedi |
+| Yerel / yayımlanmış hazırlık ayrımı | HEAD ağacında Navigation/Search dosyaları henüz yok. MapPoint, altı iskelet ve son üç belge değişikliği origin/dev'e ulaşmış sayılmaz |
+
+### Bu hazırlıkta çalıştırılan doğrulamalar
+
+| Kontrol | Gerçek sonuç |
+|---|---|
+| `dotnet build src/Core/SmartHospital.Core.csproj` | Çıkış 0; 0 hata, 0 uyarı; MSBuild 0,78 saniye |
+| `dotnet build SmartHospital.sln` | Çıkış 0; 10 proje, 0 hata, 0 uyarı; MSBuild 2,94 saniye |
+| Proje hedefleri ve referansları | Dokuz kütüphane net10.0, UI net10.0-windows. Core referanssız; diğer sekiz kütüphane yalnız Core'a, UI dokuz kütüphaneye bağlı. Döngü yok |
+| `git diff --check` | Çıkış 0; boşluk/çatışma işareti hatası yok. Git üç Markdown dosyası için LF → CRLF bildirimi verdi; satır sonu dönüştürme işlemi yapılmadı |
+| Belge bağlantıları ve kapsam | Altı referans arasındaki yerel Markdown bağlantıları çözümleniyor; kod blokları kapalı; 1–21 özellik numarası ve öncelikleri korunmuş |
+| MapPoint kabulü | Önceki NAV-01 5/5, NAV-02 7/7 ve değişmez özellik 2/2 sonucu tarihsel kanıt olarak korundu. Bu tur davranış kontrolleri yeniden çalıştırılmadı; kaynak değişmedi |
+| Diğer Navigation/Heuristic kabulü | Altı dosya hâlâ boş. NAV-03–10 ve NAV-12–13 uygulanmış/test edilmiş sayılmadı; NAV-11 ve NAV-14–16 sonraki entegrasyonda bekliyor |
+| Otomatik test ve UI | tests altında yalnız .gitkeep var; kalıcı test projesi yok. dotnet test ve WPF elle kullanım testi bu hazırlıkta çalıştırılmadı |
+
+Yardımcı proje referansı listeleme komutunun ilk PowerShell biçiminde pipeline sözdizimi hatası ve bir araç betiğinde parantez hatası oluştu. Salt okunur sorgular düzeltilerek tamamlandı; bunlar Core/Solution derleme hatası değildi ve kaynak dosyaları etkilemedi.
+
+### Kullanıcının güncel tamamlanan ve bekleyen işleri
+
+| Kapsam | İş | Güncel durum |
+|---|---|---|
+| Rol 1 | Yönetim dosyalarının görev tutarlılığı ve branch başlangıç paketleri | Yerelde hazır; klasör, ortak sözleşme ve kabul kriterleri kayıtlı |
+| Rol 1 | Mevcut altyapının derlenmesi ve MapPoint'in korunması | Bu hazırlıkta doğrulandı |
+| Rol 1 | Simulation/Persistence/Learning iş yükü dağılımı | Öneri hazır; kişi sahipliği ve ekip içi kesinleştirme bekliyor |
+| Rol 1 | Güncel hazırlığın dev'e yayımlanması ve ekiplerin eşitlenmesi | Plan hazır; işlem yapılmadı, ayrı Git talimatı bekleniyor |
+| Modül 1 | Kendi örneğiyle ajan akışı ve PEAS/beş ortam gerekçesini açıklama | Öğrencinin kişisel açıklaması ve sözlü savunma doğrulaması bekliyor |
+| Rol 1 | Ekiplerin gerçek kod, test ve entegrasyon teslimlerini inceleme | Öğrenci teslimlerini bekliyor; paket hazırlığı uygulama tamamlanması değildir |
+
+Bu hazırlıkta yalnız AGENTS.md, TASKS.md ve PROGRESS.md düzenlendi. Kaynak veya algoritma üretilmedi. Fetch, branch değiştirme, staging, commit, push veya merge yapılmadı; main ve ekip branch'lerine müdahale edilmedi. Sonraki kullanıcı odağı Rol 1/Modül 1'dir; kalan Core modelleri ilgili ekiplerde bekler.
+
+## Başlangıç kapanışı ve ekip geliştirmesine geçiş — 27 Kasım 2026
+
+### Yayın öncesi son denetim
+
+| Alan | Sonuç / kalan hazırlık |
+|---|---|
+| Kapsam ve mimari | Altı kalıcı referans okundu. 21 özellik, P0/P1/P2 ve mevcut modüler monolit korundu; yeni mimari/model/algoritma üretilmedi |
+| PEAS | ARCHITECTURE.md bölüm 1'de performans, ortam, eyleyiciler ve algılar mevcut; ekip başlangıcı için yeterli |
+| Beş ortam özelliği | Tam/kısmi gözlem, deterministik/stokastik, epizodik/ardışık, statik/dinamik, tekli/çoklu ajan gerekçeleri mevcut; canlı simülasyon ile sabit karşılaştırma ayrılmış |
+| Ajan mimarisi / veri akışı | ARCHITECTURE.md bölüm 1–2 ve 4–5; Simulation koordinasyonu, UI bileşimi ve Core sözleşmeleri yeterli. Gözlem → modül sonucu → kabul edilmiş eylem → sonraki durum izlenebilir; seçim/rota/tahsis ve gizli senaryo sınırları açık |
+| Kişisel öğrenci hazırlığı | Kendi vaka örneğiyle akışı açıklama ve PEAS/beş ortam gerekçelerini sözlü savunma henüz doğrulanmadı. Tasarım notlarının yeterliliği kişisel savunmanın tamamlandığı anlamına gelmez |
+| Başlangıç görev sahipliği | TASKS.md'de dokuz branch'in dosya sahipliği, ortak sözleşmeleri ve kabul kriterleri branch düzeyinde kesinleştirildi. Kişi isimleri bildirilmedi; uydurulmadı |
+| Atanmamış ek modüller | Simulation → feat/minimax, Persistence → feat/uninformed-search, Learning → feat/alpha-beta hâlâ öneri. Kesin kişi/ekip teyidi bekliyor. Simulation koordinasyonu P0-05 öncesinde, diğerleri ilgili P1/P2 başlangıcında kesinleşmeli |
+| Mevcut kaynak | MapPoint korundu; diğer altı dosya boş iskelet. Başka ekip üyesi adına kaynak kodu geliştirilmedi |
+
+Git kontrolünde dev ve origin/dev `4386a7b9a160e06b52e9911b07bac8978f7fe874` olarak eşitti. `git fetch origin` çalıştırıldı. Depo yalnız dev'i izleyecek şekilde yapılandırıldığı için dokuz feat branch'i ve main ayrıca açık refspec ile fetch edildi. Dokuz ekip branch'i `b8582181804dc923cb8bdf2c66836a8e6a4a39ee` üzerinde; her biri dev'in atası ve 3 commit gerisinde, bağımsız commit yok. Main aynı eski commit'te; değiştirilmeyecek. Çalışma ağacında çözülmemiş çakışma ve önceden stage edilmiş dosya yok.
+
+| Bu kapanışta çalıştırılan kontrol | Sonuç |
+|---|---|
+| `dotnet build src/Core/SmartHospital.Core.csproj` | Başarılı; çıkış 0, 0 hata, 0 uyarı; MSBuild 0,80 saniye |
+| `dotnet build SmartHospital.sln` | Başarılı; çıkış 0, 10 proje, 0 hata, 0 uyarı; MSBuild 2,41 saniye |
+| Proje referansları | Core bağımsız; sekiz diğer kütüphane yalnız Core'a; UI bütün kütüphanelere bağlı. Döngü yok |
+| Kalıcı testler | tests/.gitkeep dışında test projesi yok. Boş modeller için kabul başarısı kaydedilmedi |
+
+Bu kayıt yayın öncesi gözlemleri içerir. İlgili dört yönetim belgesi (AGENTS, TASKS, PROGRESS, CONSTRAINTS), öğrencinin mevcut MapPoint'i ve altı boş iskelet yetkili yayın kapsamındadır. Önceki belge yayınına özgü Git sınırı güncel açık kullanıcı talimatıyla uyumlu hale getirildi. Commit, push ve branch eşitleme sonuçları gerçekleştikten sonra eklenecektir.
+
+## Ekipte bekleyen geliştirme
 
 | Görev | Durum | Tamamlanma kanıtı |
 |---|---|---|
-| P0-01 Navigation veri sözleşmeleri | Bekliyor; ilk öğrenci görevi | Altı ana tip ve NodeKind; Core/Solution build; model düzeyi NAV kabul kontrolleri |
+| P0-01 Navigation veri sözleşmeleri | Rol 2 Navigation/graf, Rol 4 Heuristic uygulaması bekliyor; MapPoint doğrulandı, altı boş iskelet hazır | İlgili ekip teslimleri; Rol 1 sözleşme ve entegrasyon kabulünü koordine eder |
 | P0-02 Arama girdileri, sonuçlar, izler ve karşılaştırma | Bekliyor | Ortak sözleşmeler; daha sonra beş algoritma entegrasyon kabulü |
 | P0-03 Oyun ortak modelleri | Bekliyor | Ortak ağaç/senaryo ve sayaçlar; Minimax/Alfa-Beta entegrasyon kabulü |
 | P0-04 Çıkarım ve bulanık açıklama sözleşmeleri | Bekliyor | Gizli veriden ayrılmış girdi, kural/üyelik izleri ve ilgili kabul testleri |
