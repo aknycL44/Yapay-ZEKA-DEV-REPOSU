@@ -333,6 +333,22 @@ Yayın sonrasında mevcut depo dışı MapPoint tanılama programı güncel Core
 | Navigation ve diğer ekip modelleri/algoritmaları | Öğrenci geliştirmesi bekleniyor; MapPoint dışında boş iskeletler kabul edilmiş model sayılmıyor |
 | Sonraki koordinasyon | Kendi branch'lerinden dev'e gelen ekip PR'larını inceleme ve yetkili entegrasyon sonrası regresyon; yeni teslim bekleniyor |
 
+## Ekip başlangıcı için son yayın kontrolü — 27 Kasım 2026
+
+Kullanıcının `chore: finalize project setup for team development` mesajıyla yayın talebi üzerine kontroller yenilendi. Başlangıçta çalışma ağacı ve staging temizdi; mevcut kaynaklar ve yönetim belgeleri zaten izleniyor ve yayımlanmıştı. Yeni kaynak veya mimari değişikliği yapılmadı; bu yayın için yalnız gerçekleşen kontrol sonuçları bu dosyaya eklendi.
+
+| Yayın öncesi kontrol | Gerçek sonuç |
+|---|---|
+| Uzak Git kontrolü | Bütün uzak başlar fetch edildi. Yerel dev, origin/dev ve dokuz feat branch'i `8e258eedf6a8f2963103e5a1f8238c3d4574a80d` üzerinde eşitti; bağımsız ekip commit'i veya çakışma yoktu |
+| Main | `b8582181804dc923cb8bdf2c66836a8e6a4a39ee`; yayın hedefi değil |
+| Core derlemesi | `dotnet build src/Core/SmartHospital.Core.csproj`: çıkış 0; 0 hata, 0 uyarı; MSBuild 2,81 saniye |
+| Solution derlemesi | `dotnet build SmartHospital.sln`: çıkış 0; 10 proje, 0 hata, 0 uyarı; MSBuild 3,51 saniye |
+| Kaynakların korunması | MapPoint 551 bayt; önceki uygulama korundu. Altı diğer Navigation/Heuristic dosyası izlenen boş iskelet; uygulanmış sayılmıyor |
+| Yayın dosyaları | İzlenen 44 dosyada bin/obj, derleme çıktısı veya geçici dosya yok. Mevcut .gitignore kurallarının bin/obj/tmp/log dışlamaları doğrulandı |
+| Kabul testleri | Bu tekrarda davranış testleri çalıştırılmadı. Önceki MapPoint 14/14 sonucu tarihsel kayıttır; yeni build sonucu kabul testi yerine geçmez |
+
+Bu kayıt commit öncesinde gerçekleşen kontrolleri belgeler. İstenen mesajlı commit sonrasında dev yayını ve yalnız fast-forward yapılabilen ekip branch'lerinin eşitlemesi uygulanır; bağımsız commit bulunan branch korunur. Nihai commit ve uzak branch eşitliği yayın sonrasında Git üzerinden doğrulanıp işlem sonucunda bildirilir. Main değişmez, force push kullanılmaz. Çalışma odağı yeni ekip PR teslimlerini beklemek olarak kalır.
+
 ## Ekipte bekleyen geliştirme
 
 | Görev | Durum | Tamamlanma kanıtı |
