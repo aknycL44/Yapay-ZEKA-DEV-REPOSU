@@ -1,0 +1,59 @@
+name: Independent navigation validation
+on:
+  pull_request:
+    branches: [feat/environment]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e9f4f17f38e032d7a62f96611ea5480db894868
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Core build
+        run: dotnet build src/Core/SmartHospital.Core.csproj
+      - name: Solution build
+        run: dotnet build SmartHospital.sln
+      - name: Independent NAV scenario checks outside repository
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $core = Join-Path $env:GITHUB_WORKSPACE 'src/Core/SmartHospital.Core.csproj'
+          $temp = Join-Path $env:RUNNER_TEMP 'NavigationReview'
+          dotnet new console --framework net10.0 -o $temp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet add "$temp/NavigationReview.csproj" reference $core
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          using System;
+          using System.Collections.Generic;
+          using System.Linq;
+          using SmartHospital.Core.Navigation;
+          var failures = 0; var count = 0;
+          void Check(string name, Action run) { count++; try { run(); Console.WriteLine("PASS " + name); } catch(Exception ex) { failures++; Console.WriteLine("FAIL " + name + ": " + ex); } }
+          void Assert(bool condition) { if (!condition) throw new Exception("Assertion failed"); }
+          void Reject(Action run) { try { run(); } catch (ArgumentException) { return; } throw new Exception("Expected ArgumentException"); }
+          var a = new Node(Guid.NewGuid(), "A", NodeKind.Intersection, new MapPoint(0,0));
+          var b = new Node(Guid.NewGuid(), "A", NodeKind.HospitalEntrance, new MapPoint(3,4));
+          var c = new Node(Guid.NewGuid(), "C", NodeKind.AmbulanceStation, new MapPoint(10,10));
+          Edge E(double length=5, double speed=2) => new Edge(Guid.NewGuid(),a.NodeId,b.NodeId,length,speed);
+          Graph G(IEnumerable<Node> ns, IEnumerable<Edge> es) => new Graph(Guid.NewGuid(),ns,es);
+          Check("NAV-01 coordinates", () => { var p=new MapPoint(-3,4); Assert(p.XMetres==-3 && p.YMetres==4); });
+          Check("NAV-02 nonfinite coordinates", () => { foreach(var v in new[]{double.NaN,double.PositiveInfinity,double.NegativeInfinity}) { Reject(()=>new MapPoint(v,0)); Reject(()=>new MapPoint(0,v)); } });
+          Check("NAV-03 invalid node", () => { Reject(()=>new Node(Guid.Empty,"A",NodeKind.Intersection,a.Position)); foreach(var s in new string[]{null!,""," "}) Reject(()=>new Node(Guid.NewGuid(),s,NodeKind.Intersection,a.Position)); Reject(()=>new Node(Guid.NewGuid(),"A",(NodeKind)99,a.Position)); Reject(()=>new Node(Guid.NewGuid(),"A",NodeKind.Intersection,null!)); });
+          Check("NAV-04 same name", () => Assert(G(new[]{a,b},Array.Empty<Edge>()).Nodes.Count==2));
+          Check("NAV-05 invalid edge", () => { Reject(()=>new Edge(Guid.Empty,a.NodeId,b.NodeId,5,2)); Reject(()=>new Edge(Guid.NewGuid(),Guid.Empty,b.NodeId,5,2)); Reject(()=>new Edge(Guid.NewGuid(),a.NodeId,Guid.Empty,5,2)); Reject(()=>new Edge(Guid.NewGuid(),a.NodeId,a.NodeId,5,2)); foreach(var v in new[]{0d,-1d,double.NaN,double.PositiveInfinity,double.NegativeInfinity}) { Reject(()=>E(v,2)); Reject(()=>E(5,v)); } Reject(()=>E(double.MaxValue,double.Epsilon)); Assert(E().FreeFlowDurationSeconds==2.5); });
+          Check("NAV-06 directed", () => {var g=G(new[]{a,b},new[]{E()}); Assert(g.Edges.Count==1 && g.Edges.Values.Single().FromNodeId==a.NodeId && g.Edges.Values.Single().ToNodeId==b.NodeId); });
+          Check("NAV-07 parallel edges", () => Assert(G(new[]{a,b},new[]{E(),E(6)}).Edges.Count==2));
+          Check("NAV-08 invalid graph", () => { var e=E(); Reject(()=>G(new[]{a},new[]{e})); Reject(()=>G(new[]{b},new[]{e})); Reject(()=>G(new[]{a,a,b},new[]{e})); Reject(()=>G(new[]{a,b},new[]{e,e})); Reject(()=>G(null!,Array.Empty<Edge>())); Reject(()=>G(new[]{a,b},null!)); Reject(()=>G(new Node[]{null!},Array.Empty<Edge>())); Reject(()=>G(new[]{a,b},new Edge[]{null!})); Reject(()=>new Graph(Guid.Empty,new[]{a,b},new[]{e})); var g=G(new[]{a,b},new[]{e}); Assert(g.Nodes.All(x=>x.Key==x.Value.NodeId)&&g.Edges.All(x=>x.Key==x.Value.EdgeId)); });
+          Check("NAV-09 disconnected and empty", () => { Assert(G(new[]{a,b,c},new[]{E()}).Nodes.Count==3); Assert(G(Array.Empty<Node>(),Array.Empty<Edge>()).Nodes.Count==0); });
+          Check("NAV-10 distance", () => { Reject(()=>G(new[]{a,b},new[]{E(4)})); Assert(G(new[]{a,b},new[]{E(5)}).Edges.Count==1); });
+          Console.WriteLine($"RESULT {count-failures}/{count} scenario groups passed"); return failures==0?0:1;
+          '@ | Set-Content -Encoding utf8 "$temp/Program.cs"
+          dotnet run --project "$temp/NavigationReview.csproj"
+          exit $LASTEXITCODE
