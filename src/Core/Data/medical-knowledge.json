@@ -1,0 +1,97 @@
+{
+  "Diseases": [
+    {
+      "DiseaseId": "D001",
+      "Name": "Influenza"
+    },
+    {
+      "DiseaseId": "D002",
+      "Name": "Type 2 Diabetes"
+    },
+    {
+      "DiseaseId": "D003",
+      "Name": "Migraine"
+    }
+  ],
+  "Rules": [
+    {
+      "RuleName": "InfluenzaRule",
+      "Conditions": [
+        {
+          "Subject": "FEVER",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "COUGH",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Disease",
+        "Predicate": "PossibleDiagnosis",
+        "Value": "D001"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleName": "DiabetesRule",
+      "Conditions": [
+        {
+          "Subject": "EXCESSIVE_THIRST",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "FREQUENT_URINATION",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Disease",
+        "Predicate": "PossibleDiagnosis",
+        "Value": "D002"
+      },
+      "Priority": 2
+    },
+    {
+      "RuleName": "MigraineRule",
+      "Conditions": [
+        {
+          "Subject": "HEADACHE",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "LIGHT_SENSITIVITY",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Disease",
+        "Predicate": "PossibleDiagnosis",
+        "Value": "D003"
+      },
+      "Priority": 1
+    },
+    {
+      "RuleName": "ChestPainReferralRule",
+      "Conditions": [
+        {
+          "Subject": "CHEST_PAIN",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Patient",
+        "Predicate": "Referral",
+        "Value": "UrgentEvaluation"
+      },
+      "Priority": 5
+    }
+  ]
+}
