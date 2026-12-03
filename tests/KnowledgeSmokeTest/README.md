@@ -1,108 +1,74 @@
 
+# Knowledge Base - Independent Acceptance Tests
 
-\# Knowledge Base - Independent Acceptance Tests
+## Purpose
 
-
-
-\## Purpose
-
-
-
-This project tests the Role 7 knowledge base independently
-
-from the inference engine.
-
-
-
-\## How to Run
-
-
-
-Run the following command from the repository root:
-
-
-
-```powershell
-
-dotnet run --project ".\\tests\\KnowledgeSmokeTest\\KnowledgeSmokeTest.csproj" -- ".\\data\\medical-knowledge.json"
-
-```
-
-
-
-\## Implemented Tests
-
-
-
-1\. Valid JSON catalog
-
-2\. Duplicate DiseaseId detection
-
-3\. Duplicate RuleId detection
-
-4\. Invalid disease reference detection
-
-5\. Higher-priority rule selection
-
-6\. Deterministic RuleId tie-breaking
-
-7\. Read-only Conditions collection
-
-8\. Read-only Symptoms collection
-
-
-
-\## Results
-
-
-
-All 8 tests passed on December 3, 2026.
-
-
-
-See test-results.txt for the recorded output.
-
-
-
-\## Additional Scenarios
-
-
-
-See patient-scenarios.md for synthetic patient examples.
-
-
-
-The catalog includes a rule chain:
-
-R001 -> R006 -> R007
-
-
-
-The chain structure has been checked separately.
-
-End-to-end inference execution is not yet tested.
-
-
-
-\## Scope
-
-
-
-These tests cover the knowledge base models,
-
-catalog validation and conflict resolution.
-
-
-
-Forward/backward chaining and explanation generation
-
-belong to Role 8.
-
-
+Independent tests for the Role 7 medical knowledge base.
 
 All medical examples are synthetic and educational.
-
 They are not clinically validated.
 
+## How to Run
 
+Run from the repository root:
 
+dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -- data/medical-knowledge.json
+
+## Test Results
+
+13/13 tests passed on December 3, 2026.
+
+### Catalog Validation
+
+1. Valid catalog
+2. Duplicate DiseaseId detection
+3. Duplicate RuleId detection
+4. Invalid disease reference detection
+
+### Conflict Resolution
+
+5. Higher-priority rule selection
+6. Deterministic RuleId tie-breaking
+
+### Read-Only Collections
+
+7. Conditions collection protection
+8. Symptoms collection protection
+
+### Comparison Validation
+
+9. Valid numeric comparison
+10. Invalid operator rejection
+11. Non-numeric value rejection
+12. Operator on status rejection
+13. Validation of five catalog comparison conditions
+
+## Knowledge Base
+
+The catalog currently contains:
+- 3 diseases
+- 11 rules
+- 5 numeric comparison conditions
+
+Rule chain structure:
+
+R008 -> R001 -> R006 -> R007
+
+The rule-chain structure is defined in the catalog.
+End-to-end inference execution is not yet tested.
+
+## Evidence
+
+See test-results.txt for the recorded test output.
+
+See patient-scenarios.md for synthetic patient scenarios.
+
+## Responsibility
+
+Role 7 provides the knowledge base, rule definitions,
+catalog validation and conflict resolution.
+
+Role 8 implements inference execution and explanations.
+
+Numeric comparison execution and integration
+remain pending.

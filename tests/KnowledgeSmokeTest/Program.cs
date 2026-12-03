@@ -1,4 +1,5 @@
 ﻿using SmartHospital.Core.Patients;
+using System.Text.Json;
 using System;
 using System.IO;
 using SmartHospital.Core.Knowledge;
@@ -150,3 +151,95 @@ Console.WriteLine(symptomsProtected
 
 if (!conditionsProtected || !symptomsProtected)
     Environment.ExitCode = 1;
+
+void CheckComparison(
+    string testName,
+    string predicate,
+    string value,
+    string? op,
+    bool shouldSucceed)
+{
+    bool succeeded;
+
+    try
+    {
+        _ = new MedicalFact(
+            "BodyTemperature",
+            predicate,
+            value,
+            op);
+
+        succeeded = true;
+    }
+    catch (ArgumentException)
+    {
+        succeeded = false;
+    }
+
+    bool passed = succeeded == shouldSucceed;
+
+    Console.WriteLine(
+        $"{(passed ? "PASS" : "FAIL")}: {testName}");
+
+    if (!passed)
+        Environment.ExitCode = 1;
+}
+
+CheckComparison(
+    "Valid numeric comparison",
+    "Comparison", "38.0", ">=", true);
+
+CheckComparison(
+    "Invalid comparison operator rejected",
+    "Comparison", "38.0", "INVALID", false);
+
+CheckComparison(
+    "Non-numeric comparison rejected",
+    "Comparison", "abc", ">=", false);
+
+CheckComparison(
+    "Operator on status rejected",
+    "Status", "Present", ">=", false);
+
+using var catalog = JsonDocument.Parse(json);
+
+int comparisonCount = 0;
+bool comparisonsValid = true;
+
+foreach (var rule in catalog.RootElement
+    .GetProperty("Rules").EnumerateArray())
+{
+    foreach (var condition in rule
+        .GetProperty("Conditions").EnumerateArray())
+    {
+        if (condition.GetProperty("Predicate").GetString()
+            != "Comparison")
+            continue;
+
+        try
+        {
+            var fact = new MedicalFact(
+                condition.GetProperty("Subject").GetString()!,
+                condition.GetProperty("Predicate").GetString()!,
+                condition.GetProperty("Value").GetString()!,
+                condition.GetProperty("Operator").GetString());
+
+            comparisonCount++;
+        }
+        catch (ArgumentException)
+        {
+            comparisonsValid = false;
+        }
+    }
+}
+
+bool catalogComparisonsPassed =
+    comparisonsValid && comparisonCount == 5;
+
+Console.WriteLine(catalogComparisonsPassed
+    ? "PASS: All 5 catalog comparisons are valid"
+    : "FAIL: Catalog comparison validation");
+
+if (!catalogComparisonsPassed)
+    Environment.ExitCode = 1;
+

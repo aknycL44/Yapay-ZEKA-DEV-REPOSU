@@ -152,6 +152,84 @@
         "Value": "ClinicalReview"
       },
       "Priority": 4
+    },
+    {
+      "RuleId": "R008",
+      "RuleName": "TemperatureToFeverRule",
+      "Conditions": [
+        {
+          "Subject": "BodyTemperature",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "38.0"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "FEVER",
+        "Predicate": "Status",
+        "Value": "Present"
+      },
+      "Priority": 4
+    },
+    {
+      "RuleId": "R009",
+      "RuleName": "AgeGroupRule",
+      "Conditions": [
+        {
+          "Subject": "Age",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "65"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "AgeGroup",
+        "Predicate": "Status",
+        "Value": "OlderAdult"
+      },
+      "Priority": 2
+    },
+    {
+      "RuleId": "R010",
+      "RuleName": "BloodPressureReviewRule",
+      "Conditions": [
+        {
+          "Subject": "SystolicBloodPressure",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "140"
+        },
+        {
+          "Subject": "DiastolicBloodPressure",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "90"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "BloodPressure",
+        "Predicate": "ReviewStatus",
+        "Value": "ElevatedReading"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleId": "R011",
+      "RuleName": "GlucoseReviewRule",
+      "Conditions": [
+        {
+          "Subject": "Lab.GlucoseMgDl",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "180"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Laboratory",
+        "Predicate": "ReviewStatus",
+        "Value": "GlucoseReviewRequired"
+      },
+      "Priority": 2
     }
   ]
 }
