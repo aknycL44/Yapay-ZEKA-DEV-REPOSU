@@ -96,6 +96,62 @@
         "Value": "UrgentEvaluation"
       },
       "Priority": 5
+    },
+    {
+      "RuleId": "R005",
+      "RuleName": "FeverCoughReviewRule",
+      "Conditions": [
+        {
+          "Subject": "FEVER",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "COUGH",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Patient",
+        "Predicate": "ReviewStatus",
+        "Value": "NeedsReview"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleId": "R006",
+      "RuleName": "InfluenzaReviewRiskRule",
+      "Conditions": [
+        {
+          "Subject": "Disease",
+          "Predicate": "PossibleDiagnosis",
+          "Value": "D001"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Risk",
+        "Predicate": "Status",
+        "Value": "NeedsClinicalReview"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleId": "R007",
+      "RuleName": "ClinicalReviewReferralRule",
+      "Conditions": [
+        {
+          "Subject": "Risk",
+          "Predicate": "Status",
+          "Value": "NeedsClinicalReview"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Patient",
+        "Predicate": "Referral",
+        "Value": "ClinicalReview"
+      },
+      "Priority": 4
     }
   ]
 }
