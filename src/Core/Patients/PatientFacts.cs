@@ -7,7 +7,7 @@ namespace SmartHospital.Core.Patients
     {
         public int Age { get; set; }
 
-        public bool ChestPain { get; set; }
+        public SymptomStatus ChestPain { get; set; } = SymptomStatus.Unknown;
 
         public List<string> LabResults { get; set; } = new List<string>();
     }

@@ -14,7 +14,7 @@ namespace SmartHospital.Core.Patients
 
         public int? PainScore { get; }
 
-        public List<SymptomObservation> Symptoms { get; }
+        public IReadOnlyList<SymptomObservation> Symptoms { get; }
 
         public VitalSigns(
             int systolicBloodPressure,
@@ -40,13 +40,16 @@ namespace SmartHospital.Core.Patients
 
             for (int i = 0; i < symptoms.Count; i++)
             {
-                if (symptoms[i] == null)
+                if (symptoms[i] is null)
                 {
                     throw new ArgumentException(
                         "Symptoms cannot contain null items.",
                         nameof(symptoms));
                 }
+            }
 
+            for (int i = 0; i < symptoms.Count; i++)
+            {
                 for (int j = i + 1; j < symptoms.Count; j++)
                 {
                     if (symptoms[i].SymptomCode ==
@@ -63,7 +66,8 @@ namespace SmartHospital.Core.Patients
             DiastolicBloodPressure = diastolicBloodPressure;
             BodyTemperature = bodyTemperature;
             PainScore = painScore;
-            Symptoms = new List<SymptomObservation>(symptoms);
+
+            Symptoms = new List<SymptomObservation>(symptoms).AsReadOnly();
         }
     }
 }
