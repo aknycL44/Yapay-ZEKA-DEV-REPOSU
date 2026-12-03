@@ -363,3 +363,14 @@ Bu kayıt commit öncesinde gerçekleşen kontrolleri belgeler. İstenen mesajl�
 | P2-01…P2-05 | Bekliyor | Trafik, risk boyama, istatistik/kümeler, filo ve ansiklopedi kabulü |
 
 Öğrenciler her görev sonunda tarih, branch/commit veya yerel değişiklik bağlamı, çalıştırılan komut, sonuç ve kalan sorunları kaydeder. Planlanan, uygulanmış ve doğrulanmış çalışmalar ayrı işaretlenir. Ayrıntılı sıra [TASKS.md](TASKS.md) içindedir.
+
+
+## Ekip teslimleri — 1–3 Aralık 2026
+
+| Teslim | Kanıt ve durum |
+|---|---|
+| Rol 2 / PR #1 | Öğrenci commit'i 8e9f4f1; Windows Actions 46670881097: Core/Solution 0 hata, 0 uyarı; NAV-01–10 bağımsız senaryo grupları 10/10. Merge d5812de. |
+| Rol 3 / PR #3 | Öğrenci commit'i f879574; Windows Actions 47025277127: Core/Solution 0 hata, 0 uyarı; bağımsız arama senaryo grupları 9/9. Merge 15f6ad4. |
+| Rol 7 / PR #5 | fe7ecb4 üzerinde taslak PR açıldı; model ve veri sözleşmesi düzeltmeleri PR yorumunda belirtildi. Derleme öğrenci tarafından bildirildi; bağımsız kabul yapılmadı, merge yok. |
+
+Rol 3 testleri minimum adım, derin rota, UCS optimum maliyet ve OPEN güncellemesi, paralel kenarlar ve maliyet birimleri, erişilemeyen hedef/başlangıç=hedef, yönlülük, iz kopyaları ve sırası, UCS OPEN sırası, rota ve süre tutarlılığını kapsar. Testler geçici CI doğrulaması olup öğrenci teslim kodu değildir. PR #2 ve #4 birleştirilmeden kapatıldı. Actions Node.js sürüm uyarısı C# derleme uyarısı değildir. Rol 4 HeuristicOptions, NAV-11 ve beş algoritmanın tam karşılaştırma entegrasyonu henüz bekliyor. Merge sonrası ayrı regresyon koşusu henüz yapılmadı. Ekip branch'leri kendiliğinden değiştirilmedi.
