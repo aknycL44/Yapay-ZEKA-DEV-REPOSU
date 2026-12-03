@@ -374,3 +374,11 @@ Bu kayıt commit öncesinde gerçekleşen kontrolleri belgeler. İstenen mesajl�
 | Rol 7 / PR #5 | fe7ecb4 üzerinde taslak PR açıldı; model ve veri sözleşmesi düzeltmeleri PR yorumunda belirtildi. Derleme öğrenci tarafından bildirildi; bağımsız kabul yapılmadı, merge yok. |
 
 Rol 3 testleri minimum adım, derin rota, UCS optimum maliyet ve OPEN güncellemesi, paralel kenarlar ve maliyet birimleri, erişilemeyen hedef/başlangıç=hedef, yönlülük, iz kopyaları ve sırası, UCS OPEN sırası, rota ve süre tutarlılığını kapsar. Testler geçici CI doğrulaması olup öğrenci teslim kodu değildir. PR #2 ve #4 birleştirilmeden kapatıldı. Actions Node.js sürüm uyarısı C# derleme uyarısı değildir. Rol 4 HeuristicOptions, NAV-11 ve beş algoritmanın tam karşılaştırma entegrasyonu henüz bekliyor. Merge sonrası ayrı regresyon koşusu henüz yapılmadı. Ekip branch'leri kendiliğinden değiştirilmedi.
+
+
+## Rol 7 — 3 Aralık 2026 kabul güncellemesi
+
+- PR #5: 2ce3806 düzeltmeleri, dev be79fb2 ile birleşim adayı 39cd459 üzerinde doğrulandı. Actions 47152700053: Core ve Solution 0 hata/0 uyarı; depodaki KnowledgeSmokeTest programının 13 kontrolü PASS. https://github.com/aknycL44/Yapay-ZEKA-DEV-REPOSU/actions/runs/47152700053
+- PR #5 merge: c5e0757. Birleştirilen Git ağacı test edilen adayla birebir aynı (6a361a267bbfe0ac9a77109d9603b63160d4bc05). Geçici CI PR #6 birleştirilmeden kapatıldı.
+- Rol 7 ilk bilgi tabanı paketi kabul edildi. PatientFacts/InferenceInput tekilleştirme, sayısal koşulların yürütülmesi, çelişkilerin yönetimi ve çok adımlı çıkarımın uçtan uca doğrulanması Rol 7–8 entegrasyonunda bekliyor. Smoke testleri çıkarım motorunun tamamlandığını kanıtlamaz. Rol 2/3 davranış testleri bu koşuda yeniden çalıştırılmadı.
+- Main ve ekip branch'leri değiştirilmedi.
