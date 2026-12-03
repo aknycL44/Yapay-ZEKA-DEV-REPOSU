@@ -1,0 +1,235 @@
+{
+  "Diseases": [
+    {
+      "DiseaseId": "D001",
+      "Name": "Influenza"
+    },
+    {
+      "DiseaseId": "D002",
+      "Name": "Type 2 Diabetes"
+    },
+    {
+      "DiseaseId": "D003",
+      "Name": "Migraine"
+    }
+  ],
+  "Rules": [
+    {
+      "RuleId": "R001",
+      "RuleName": "InfluenzaRule",
+      "Conditions": [
+        {
+          "Subject": "FEVER",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "COUGH",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Disease",
+        "Predicate": "PossibleDiagnosis",
+        "Value": "D001"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleId": "R002",
+      "RuleName": "DiabetesRule",
+      "Conditions": [
+        {
+          "Subject": "EXCESSIVE_THIRST",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "FREQUENT_URINATION",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Disease",
+        "Predicate": "PossibleDiagnosis",
+        "Value": "D002"
+      },
+      "Priority": 2
+    },
+    {
+      "RuleId": "R003",
+      "RuleName": "MigraineRule",
+      "Conditions": [
+        {
+          "Subject": "HEADACHE",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "LIGHT_SENSITIVITY",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Disease",
+        "Predicate": "PossibleDiagnosis",
+        "Value": "D003"
+      },
+      "Priority": 1
+    },
+    {
+      "RuleId": "R004",
+      "RuleName": "ChestPainReferralRule",
+      "Conditions": [
+        {
+          "Subject": "CHEST_PAIN",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Patient",
+        "Predicate": "Referral",
+        "Value": "UrgentEvaluation"
+      },
+      "Priority": 5
+    },
+    {
+      "RuleId": "R005",
+      "RuleName": "FeverCoughReviewRule",
+      "Conditions": [
+        {
+          "Subject": "FEVER",
+          "Predicate": "Status",
+          "Value": "Present"
+        },
+        {
+          "Subject": "COUGH",
+          "Predicate": "Status",
+          "Value": "Present"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Patient",
+        "Predicate": "ReviewStatus",
+        "Value": "NeedsReview"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleId": "R006",
+      "RuleName": "InfluenzaReviewRiskRule",
+      "Conditions": [
+        {
+          "Subject": "Disease",
+          "Predicate": "PossibleDiagnosis",
+          "Value": "D001"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Risk",
+        "Predicate": "Status",
+        "Value": "NeedsClinicalReview"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleId": "R007",
+      "RuleName": "ClinicalReviewReferralRule",
+      "Conditions": [
+        {
+          "Subject": "Risk",
+          "Predicate": "Status",
+          "Value": "NeedsClinicalReview"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Patient",
+        "Predicate": "Referral",
+        "Value": "ClinicalReview"
+      },
+      "Priority": 4
+    },
+    {
+      "RuleId": "R008",
+      "RuleName": "TemperatureToFeverRule",
+      "Conditions": [
+        {
+          "Subject": "BodyTemperature",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "38.0"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "FEVER",
+        "Predicate": "Status",
+        "Value": "Present"
+      },
+      "Priority": 4
+    },
+    {
+      "RuleId": "R009",
+      "RuleName": "AgeGroupRule",
+      "Conditions": [
+        {
+          "Subject": "Age",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "65"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "AgeGroup",
+        "Predicate": "Status",
+        "Value": "OlderAdult"
+      },
+      "Priority": 2
+    },
+    {
+      "RuleId": "R010",
+      "RuleName": "BloodPressureReviewRule",
+      "Conditions": [
+        {
+          "Subject": "SystolicBloodPressure",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "140"
+        },
+        {
+          "Subject": "DiastolicBloodPressure",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "90"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "BloodPressure",
+        "Predicate": "ReviewStatus",
+        "Value": "ElevatedReading"
+      },
+      "Priority": 3
+    },
+    {
+      "RuleId": "R011",
+      "RuleName": "GlucoseReviewRule",
+      "Conditions": [
+        {
+          "Subject": "Lab.GlucoseMgDl",
+          "Predicate": "Comparison",
+          "Operator": ">=",
+          "Value": "180"
+        }
+      ],
+      "Conclusion": {
+        "Subject": "Laboratory",
+        "Predicate": "ReviewStatus",
+        "Value": "GlucoseReviewRequired"
+      },
+      "Priority": 2
+    }
+  ]
+}
