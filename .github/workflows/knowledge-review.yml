@@ -1,0 +1,21 @@
+name: Knowledge integration validation
+on:
+  pull_request:
+    branches: [feat/knowledge-base]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 39cd459fa3167e151748c8b92140be84ab0f10ff
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build src/Core/SmartHospital.Core.csproj
+      - run: dotnet build SmartHospital.sln
+      - name: Student knowledge smoke tests
+        run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -- data/medical-knowledge.json
