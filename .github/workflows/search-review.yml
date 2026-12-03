@@ -1,0 +1,59 @@
+name: Independent search validation
+on:
+  pull_request:
+    branches: [feat/uninformed-search]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: f8795741b7bb62fb2f48c829595bbfb4cc8f10bd
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build src/Core/SmartHospital.Core.csproj
+      - run: dotnet build SmartHospital.sln
+      - name: Independent search checks
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $search = Join-Path $env:GITHUB_WORKSPACE 'src/Search/SmartHospital.Search.csproj'
+          $temp = Join-Path $env:RUNNER_TEMP 'SearchReview'
+          dotnet new console --framework net10.0 -o $temp
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet add "$temp/SearchReview.csproj" reference $search
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          @'
+          using System;
+          using System.Linq;
+          using SmartHospital.Core.Navigation;
+          using SmartHospital.Core.Search;
+          using SmartHospital.Core.Contracts;
+          using SmartHospital.Search.Uninformed;
+          int n=0,fail=0;
+          void Check(string name,Action test){n++;try{test();Console.WriteLine("PASS "+name);}catch(Exception ex){fail++;Console.WriteLine("FAIL "+name+": "+ex);}}
+          void Assert(bool b){if(!b)throw new Exception("Assertion failed");}
+          Node N(string name)=>new Node(Guid.NewGuid(),name,NodeKind.Intersection,new MapPoint(0,0));
+          var a=N("A");var b=N("B");var c=N("C");var d=N("D");var z=N("Z");
+          Edge E(Node x,Node y,double l,double s=1)=>new Edge(Guid.NewGuid(),x.NodeId,y.NodeId,l,s);
+          var ab=E(a,b,2);var bd=E(b,d,10);var ac=E(a,c,3);var cd=E(c,d,4);var ad=E(a,d,20);var ba=E(b,a,2);
+          var g=new Graph(Guid.NewGuid(),new[]{a,b,c,d,z},new[]{ab,bd,ac,cd,ad,ba});
+          ISearchAlgorithm[] algs={new BreadthFirstSearch(),new DepthFirstSearch(),new UniformCostSearch()};
+          SearchResult R(ISearchAlgorithm alg,Graph graph,Node start,Node goal,CostMetric metric=CostMetric.Distance,bool trace=true)=>alg.Search(new SearchRequest(graph,start.NodeId,goal.NodeId,alg.Algorithm,metric,recordSteps:trace));
+          Check("BFS minimum hops",()=>{var r=R(algs[0],g,a,d);Assert(r.Status==SearchStatus.PathFound&&r.RouteSegments.Count==1&&r.TotalCost==20);});
+          Check("DFS deterministic deep route",()=>{var r=R(algs[1],g,a,d);Assert(r.Status==SearchStatus.PathFound&&r.TotalCost==12&&r.RouteSegments.Count==2);});
+          Check("UCS decrease-key and optimum",()=>{var r=R(algs[2],g,a,d);Assert(r.Status==SearchStatus.PathFound&&r.TotalCost==7&&r.RouteSegments.Select(x=>x.EdgeId).SequenceEqual(new[]{ac.EdgeId,cd.EdgeId}));});
+          Check("parallel edge distance vs time",()=>{var p=E(a,b,100,5);var q=E(a,b,150,15);var gg=new Graph(Guid.NewGuid(),new[]{a,b},new[]{p,q});foreach(var alg in algs){Assert(R(alg,gg,a,b).RouteSegments.Single().EdgeId==p.EdgeId);Assert(R(alg,gg,a,b,CostMetric.Duration).RouteSegments.Single().EdgeId==q.EdgeId);}});
+          Check("same node and unreachable",()=>{foreach(var alg in algs){var r=R(alg,g,a,a);Assert(r.Status==SearchStatus.AlreadyAtGoal&&r.TotalCost==0&&r.ExpandedNodeCount==0);r=R(alg,g,a,z);Assert(r.Status==SearchStatus.TargetUnreachable&&r.TotalCost==null&&r.RouteSegments.Count==0);}});
+          Check("directed edges",()=>{var gg=new Graph(Guid.NewGuid(),new[]{a,b},new[]{ab});foreach(var alg in algs)Assert(R(alg,gg,b,a).Status==SearchStatus.TargetUnreachable);});
+          Check("trace order and snapshots",()=>{foreach(var alg in algs){var r=R(alg,g,a,d);Assert(r.Steps.Count>1&&r.Steps[0].OpenList.Count==1&&r.Steps[0].ClosedList.Count==0);Assert(r.Steps.All(s=>s.OpenList.All(e=>e.H==null&&e.F==null)));Assert(R(alg,g,a,d,trace:false).Steps.Count==0);for(int i=0;i<r.Steps.Count;i++)Assert(r.Steps[i].StepNumber==i);}});
+          Check("UCS frontier sorted",()=>{var r=R(algs[2],g,a,d);foreach(var s in r.Steps)Assert(s.OpenList.Select(e=>e.G).SequenceEqual(s.OpenList.Select(e=>e.G).OrderBy(x=>x)));});
+          Check("route consistency and timing",()=>{foreach(var alg in algs){var r=R(alg,g,a,d);Assert(r.RouteSegments.First().FromNodeId==a.NodeId&&r.RouteSegments.Last().ToNodeId==d.NodeId&&r.TotalDistanceMetres==r.RouteSegments.Sum(s=>s.LengthMetres)&&r.EstimatedTravelSeconds==r.RouteSegments.Sum(s=>s.DurationSeconds)&&r.ElapsedMilliseconds>=0);for(int i=1;i<r.RouteSegments.Count;i++)Assert(r.RouteSegments[i-1].ToNodeId==r.RouteSegments[i].FromNodeId);}});
+          Console.WriteLine($"RESULT {n-fail}/{n} scenario groups passed");return fail==0?0:1;
+          '@ | Set-Content -Encoding utf8 "$temp/Program.cs"
+          dotnet run --project "$temp/SearchReview.csproj"
+          exit $LASTEXITCODE
