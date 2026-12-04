@@ -382,3 +382,9 @@ Rol 3 testleri minimum adım, derin rota, UCS optimum maliyet ve OPEN güncellem
 - PR #5 merge: c5e0757. Birleştirilen Git ağacı test edilen adayla birebir aynı (6a361a267bbfe0ac9a77109d9603b63160d4bc05). Geçici CI PR #6 birleştirilmeden kapatıldı.
 - Rol 7 ilk bilgi tabanı paketi kabul edildi. PatientFacts/InferenceInput tekilleştirme, sayısal koşulların yürütülmesi, çelişkilerin yönetimi ve çok adımlı çıkarımın uçtan uca doğrulanması Rol 7–8 entegrasyonunda bekliyor. Smoke testleri çıkarım motorunun tamamlandığını kanıtlamaz. Rol 2/3 davranış testleri bu koşuda yeniden çalıştırılmadı.
 - Main ve ekip branch'leri değiştirilmedi.
+
+## 4 Aralık 2026 — Rol 5 kabulü ve dil düzeni
+
+- PR #7: öğrenci commit'i 19e9538, birleşim adayı 1e6635c. Actions 47412672477 koşusunda Solution 0 hata/0 uyarı, Minimax 28/28 ve bilgi tabanı 13/13. Merge 78eff36; test edilen ve birleştirilen ağaç aynı (67b58fd10df94097cd733708c2dd0f9a8d566939). Geçici PR #8 birleştirilmeden kapatıldı.
+- PR #9 (Rol 6) taslak: aynı GameTree ve GameSearchResult ile entegrasyon ve gerçek budanan düğüm sayısı bekleniyor. PR #10 (Rol 9) taslak: üç model geldi; namespace yazımı ve diğer sözleşmeler, üyelik, Mamdani ve durulaştırma bekleniyor. İnceleme yorumları PR'lara yazıldı.
+- Bilgi tabanı entegrasyon belgesi, test çalıştırma rehberi ve hasta senaryolarının açıklama metinleri Türkçeye çevrildi. Kaynak kodu, şema değerleri ve ham test kanıtları değiştirilmedi. README ve CONSTRAINTS dil standardı ile güncellendi. Belgeler, mevcut öğrenci metinlerinin çevirisidir; teknik rapor değildir.

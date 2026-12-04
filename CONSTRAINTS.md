@@ -108,3 +108,11 @@ Kapsam ve öncelikler [PROJECT_PLAN.md](PROJECT_PLAN.md), model sözleşmeleri [
 - UI kabul kontrolleri elle yapılabilir; otomatik test sonucu gibi sunulmaz. Performans ölçümünde girdi, ölçüm sınırı ve sayaç tanımları belirtilir.
 - Belge değişikliği, kaynak kodunun yeniden derlendiği iddiasına dayanak değildir. Çalıştırılmayan komutlar plan olarak işaretlenir; önceki başarılı build güncel doğrulama gibi gösterilmez.
 - Yeni değişiklik, hata veya açık risk gerektirmedikçe aynı testler tekrar tekrar çalıştırılmaz. P2 davranışları eklendiğinde ilgili P0/P1 kabul koşulları da korunmalıdır.
+
+## 11. Dil ve yerelleştirme
+
+- Arayüzde görülen başlıklar, düğmeler, hata ve uyarı mesajları, karar açıklamaları ve testlerin açıklama metinleri Türkçe olmalıdır. Türkçe karakterler doğru kullanılmalıdır.
+- Ekip içi belgelerin açıklama metinleri ve kaynak yorumları Türkçe olmalıdır. BFS, DFS, UCS, A*, Minimax, Alfa-Beta, WPF, JSON, .NET gibi standart teknik adlar korunabilir.
+- Ortak C# sınıf, yöntem, özellik, enum, namespace, dosya yolu ve JSON şema anahtarları bir çeviri gerekçesiyle tek taraflı değiştirilmez. Kullanıcıya sunulan karşılıklar ayrı gösterim metinleriyle sağlanır.
+- Kaynak kodundaki yerelleştirmeyi ilgili rol sahibi yapar ve test eder; öğrencilerin algoritmalarına koordinasyon sırasında müdahale edilmez. Ham test kayıtları ve geçmiş commitler korunur.
+- Yeni PR incelemelerinde kullanıcıya görünen metinlerin Türkçeliği ve ortak sözleşme uyumluluğu kontrol edilir.

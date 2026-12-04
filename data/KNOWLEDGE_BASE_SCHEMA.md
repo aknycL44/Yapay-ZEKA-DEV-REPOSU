@@ -1,262 +1,118 @@
+# Bilgi tabanı — Entegrasyon sözleşmesi
 
+## Rol 7 / Rol 8
 
-\# Knowledge Base - Integration Contract
+Rol 7 tıbbi olguları, kural tanımlarını, katalog doğrulamasını ve çakışma çözümünü sağlar.
+Rol 8 kural değerlendirmesini, ileri/geri zincirlemeyi ve açıklama izlerini uygular.
 
+## Katalog konumu
 
+`data/medical-knowledge.json`
 
-\## Role 7 / Role 8
+Katalog şu anda 3 hastalık ve 11 kural içerir.
 
+## MedicalFact yapısı
 
+- `Subject`: metin
+- `Predicate`: metin
+- `Value`: metin
+- `Operator`: isteğe bağlı metin
 
-Role 7 provides the medical facts, rule definitions,
+## Desteklenen koşullar
 
-catalog validation and conflict resolution.
+### Belirti durumu
 
-
-
-Role 8 implements rule evaluation, forward/backward
-
-chaining and explanation traces.
-
-
-
-\## Catalog Location
-
-
-
-data/medical-knowledge.json
-
-
-
-The catalog currently contains 3 diseases and 11 rules.
-
-
-
-\## MedicalFact Structure
-
-
-
-\- Subject: string
-
-\- Predicate: string
-
-\- Value: string
-
-\- Operator: optional string
-
-
-
-\## Supported Conditions
-
-
-
-\### Status
-
-
-
+```json
 {
-
-&#x20; "Subject": "CHEST\_PAIN",
-
-&#x20; "Predicate": "Status",
-
-&#x20; "Value": "Present"
-
+  "Subject": "CHEST_PAIN",
+  "Predicate": "Status",
+  "Value": "Present"
 }
+```
 
+Olası belirti durumları:
 
+- `Unknown`: Bilinmiyor
+- `Present`: Var
+- `Absent`: Yok
 
-Possible symptom states:
+Bilinmeyen durum, belirtinin yokluğu olarak değerlendirilmemelidir.
 
-\- Unknown
+### Sayısal karşılaştırma
 
-\- Present
-
-\- Absent
-
-
-
-Unknown must not be treated as Absent.
-
-
-
-\### Numeric Comparison
-
-
-
+```json
 {
-
-&#x20; "Subject": "BodyTemperature",
-
-&#x20; "Predicate": "Comparison",
-
-&#x20; "Operator": ">=",
-
-&#x20; "Value": "38.0"
-
+  "Subject": "BodyTemperature",
+  "Predicate": "Comparison",
+  "Operator": ">=",
+  "Value": "38.0"
 }
+```
 
+Desteklenen işleçler: `>`, `>=`, `<`, `<=`, `==`, `!=`.
 
+Sayısal değerler kültürden bağımsız ondalık biçiminde yazılır. Karşılaştırmaları Rol 8'in çıkarım motoru değerlendirir.
 
-Supported operators:
+## Sayısal girdi adları
 
->, >=, <, <=, ==, !=
+- `Age`: Yaş
+- `BodyTemperature`: Vücut sıcaklığı
+- `SystolicBloodPressure`: Sistolik kan basıncı
+- `DiastolicBloodPressure`: Diyastolik kan basıncı
+- `Lab.GlucoseMgDl`: Laboratuvar glikoz değeri (mg/dL)
 
+Laboratuvar girdi verilerinin `Lab.GlucoseMgDl` ile eşleştirilmesi henüz entegrasyon gerektirir.
 
+## Kural değerlendirmesi
 
-Numeric values use invariant decimal formatting.
+Bir kuralın sonucu çıkarılmadan önce bütün koşulları sağlanmalıdır. Türetilen bir sonuç, başka bir kuralın koşulu olarak kullanılabilir.
 
-Rule 8's inference engine evaluates comparisons.
+Örnek zincir:
 
+`R008 → R001 → R006 → R007`
 
+- `BodyTemperature >= 38.0`: Vücut sıcaklığı en az 38,0
+- `FEVER Present`: Ateş var
+- `PossibleDiagnosis D001`: Olası tanı D001
+- `NeedsClinicalReview`: Klinik değerlendirme gerekli
+- `ClinicalReview`: Klinik değerlendirmeye yönlendirme
 
-\## Numeric Input Names
+Bu, eğitim amaçlı bir örnektir; klinik olarak doğrulanmış bir tanı yolu değildir.
 
+## Çakışma çözümü
 
+`MedicalRule.ResolveConflict` kullanılır.
 
-\- Age
+1. Önceliği (`Priority`) yüksek olan kural seçilir.
+2. Öncelikler eşitse, `string.CompareOrdinal` kullanılarak sözlüksel sıralamada küçük olan `RuleId` seçilir.
+3. `RuleId` değerleri sabit genişlikli kimliklerdir: R001, R002 vb.
 
-\- BodyTemperature
+Rol 8 aday kuralları ve seçim gerekçesini açıklama izine kaydeder.
 
-\- SystolicBloodPressure
+## Katalog doğrulaması
 
-\- DiastolicBloodPressure
+`MedicalKnowledgeCatalogValidator.Validate(json)` kullanılır.
 
-\- Lab.GlucoseMgDl
+Doğrulama şu durumları reddeder:
 
+- Tekrarlanan `DiseaseId`
+- Tekrarlanan `RuleId`
+- Bilinmeyen `DiseaseId` değerlerine başvuran hastalık sonuçları
 
+JSON yükleme bileşeni doğrulamayı çağırmalıdır. Dosya yükleme ve veriyi model nesnelerine dönüştürme bu doğrulayıcıda uygulanmamıştır.
 
-The mapping of laboratory input data to
+## Test
 
-Lab.GlucoseMgDl still requires integration.
+Depo kök dizininden çalıştırılır:
 
-
-
-\## Rule Evaluation
-
-
-
-All conditions in a rule must be satisfied
-
-before its conclusion can be inferred.
-
-
-
-A derived conclusion can be used as a condition
-
-for another rule.
-
-
-
-Example chain:
-
-
-
-R008 -> R001 -> R006 -> R007
-
-
-
-BodyTemperature >= 38.0
-
-\-> FEVER Present
-
-\-> PossibleDiagnosis D001
-
-\-> NeedsClinicalReview
-
-\-> ClinicalReview referral
-
-
-
-This is an educational example, not a
-
-clinically validated diagnostic pathway.
-
-
-
-\## Conflict Resolution
-
-
-
-Use MedicalRule.ResolveConflict.
-
-
-
-1\. Higher Priority wins.
-
-2\. If priorities are equal, the lexicographically
-
-&#x20;  smaller RuleId wins using string.CompareOrdinal.
-
-3\. RuleId values use fixed-width identifiers:
-
-&#x20;  R001, R002, etc.
-
-
-
-Role 8 records candidate rules and the
-
-selection reason in the explanation trace.
-
-
-
-\## Catalog Validation
-
-
-
-Use MedicalKnowledgeCatalogValidator.Validate(json).
-
-
-
-Validation rejects:
-
-\- Duplicate DiseaseId
-
-\- Duplicate RuleId
-
-\- Disease conclusions referencing unknown DiseaseId
-
-
-
-The JSON loading component must invoke validation.
-
-File loading and model deserialization are not
-
-implemented by this validator.
-
-
-
-\## Testing
-
-
-
-Run from the repository root:
-
-
-
+```sh
 dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -- data/medical-knowledge.json
+```
 
+3 Aralık 2026 tarihinde 13 bağımsız temel kontrolün geçtiği kaydedilmiştir.
 
+`tests/KnowledgeSmokeTest/test-results.txt` dosyasına bakılabilir. Uçtan uca çıkarım entegrasyonu henüz test edilmemiştir.
 
-13 independent smoke checks passed on December 3, 2026.
+## Önemli
 
-
-
-See tests/KnowledgeSmokeTest/test-results.txt.
-
-
-
-End-to-end inference integration is not yet tested.
-
-
-
-\## Important
-
-
-
-All medical rules and thresholds are synthetic
-
-educational examples, not clinical recommendations.
-
-
-
+Bütün tıbbi kurallar ve eşikler sentetik eğitim örnekleridir; klinik öneri değildir.
