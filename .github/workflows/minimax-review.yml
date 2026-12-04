@@ -1,0 +1,23 @@
+name: Minimax integration validation
+on:
+  pull_request:
+    branches: [feat/minimax]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1e6635c786c3acab150ddb732c928a9f2e2d8ef2
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Solution derlemesi
+        run: dotnet build SmartHospital.sln
+      - name: Minimax kabul testleri
+        run: dotnet run --project tests/MinimaxSmokeTest/MinimaxSmokeTest.csproj
+      - name: Bilgi tabani regresyonu
+        run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -- data/medical-knowledge.json
