@@ -116,3 +116,6 @@ Kapsam ve öncelikler [PROJECT_PLAN.md](PROJECT_PLAN.md), model sözleşmeleri [
 - Ortak C# sınıf, yöntem, özellik, enum, namespace, dosya yolu ve JSON şema anahtarları bir çeviri gerekçesiyle tek taraflı değiştirilmez. Kullanıcıya sunulan karşılıklar ayrı gösterim metinleriyle sağlanır.
 - Kaynak kodundaki yerelleştirmeyi ilgili rol sahibi yapar ve test eder; öğrencilerin algoritmalarına koordinasyon sırasında müdahale edilmez. Ham test kayıtları ve geçmiş commitler korunur.
 - Yeni PR incelemelerinde kullanıcıya görünen metinlerin Türkçeliği ve ortak sözleşme uyumluluğu kontrol edilir.
+- Yeni teslimlerde bu dil standardı başlangıçtan itibaren uygulanır; ayrı bir çeviri aşaması beklenmez. Grafik eksenleri, tablo sütunları, menüler ve durum göstergeleri de Türkçedir.
+- C# sınıf, yöntem ve özellik adları İngilizce ve mevcut .NET adlandırma biçimine uygun kalır. Kaynak dosyaları UTF-8 kullanır; ortak sözleşmeler korunur.
+- Commit ve pull request başlıkları kısa, teknik ve Türkçe; görev açıklamaları somut gereksinim, hata veya kabul koşulu odaklı olmalıdır. Geçmiş kayıtların doğruluğu ve katkı bilgileri korunur.
