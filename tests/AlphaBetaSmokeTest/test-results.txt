@@ -1,0 +1,15 @@
+2026-12-04 - feat-alpha-beta ZIP
+dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj
+Exit code: 0
+
+PASS MAX selects the first branch with score 5
+PASS MIN cutoff skips one leaf
+PASS MIN selects the first branch with score 2
+PASS MAX cutoff skips one leaf
+PASS Depth limit evaluates child scores
+PASS Depth zero evaluates the root only
+PASS Terminal root has no selected child
+PASS Ties keep the first child
+PASS Counters reset between calls
+PASS Non-finite evaluation is rejected
+Result: 10/10 checks passed.
