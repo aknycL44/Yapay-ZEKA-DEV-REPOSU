@@ -1,6 +1,6 @@
 using System;
 
-namespace Smarthospital.Core.Fuzzy
+namespace SmartHospital.Core.Fuzzy
 {
     public class FuzzyPoint
     {
@@ -11,12 +11,12 @@ namespace Smarthospital.Core.Fuzzy
         {
             if (!double.IsFinite(x))
             {
-                throw new ArgumentOutOfRangeException(nameof(x), "X sonlu bir sayi olmalidir.");
+                throw new ArgumentOutOfRangeException(nameof(x), "X sonlu bir sayı olmalıdır.");
             }
 
             if (!double.IsFinite(membership) || membership < 0 || membership > 1)
             {
-                throw new ArgumentOutOfRangeException(nameof(membership), "Uyelik 0 ile 1 arasinda olmalidir.");
+                throw new ArgumentOutOfRangeException(nameof(membership), "Üyelik 0 ile 1 arasında olmalıdır.");
             }
 
             X = x;
