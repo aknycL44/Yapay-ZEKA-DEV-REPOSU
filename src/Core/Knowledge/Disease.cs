@@ -14,10 +14,10 @@ namespace SmartHospital.Core.Knowledge
         public Disease(string diseaseId, string name)
         {
             if (string.IsNullOrWhiteSpace(diseaseId))
-                throw new ArgumentException("Disease ID cannot be empty.", nameof(diseaseId));
+                throw new ArgumentException("Hastalık kimliği boş olamaz.", nameof(diseaseId));
 
             if (string.IsNullOrWhiteSpace(name))
-                throw new ArgumentException("Disease name cannot be empty.", nameof(name));
+                throw new ArgumentException("Hastalık adı boş olamaz.", nameof(name));
 
             DiseaseId = diseaseId.Trim();
             Name = name.Trim();

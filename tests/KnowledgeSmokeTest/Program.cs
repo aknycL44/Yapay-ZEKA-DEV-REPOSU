@@ -1,71 +1,127 @@
-﻿using SmartHospital.Core.Patients;
-using System.Text.Json;
+
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
+using System.Text.Json;
+using System.Text.Json.Nodes;
 using SmartHospital.Core.Knowledge;
+using SmartHospital.Core.Patients;
+
+if (args.Length == 0 || !File.Exists(args[0]))
+{
+    Console.WriteLine("BAŞARISIZ: Katalog dosyası bulunamadı");
+    Environment.ExitCode = 1;
+    return;
+}
 
 string json = File.ReadAllText(args[0]);
-int passed = 0;
 
-void Test(string name, string data, bool shouldPass)
+int passed = 0;
+int total = 0;
+
+void Check(string name, bool success)
+{
+    total++;
+
+    if (success)
+        passed++;
+    else
+        Environment.ExitCode = 1;
+
+    Console.WriteLine(
+        $"{(success ? "BAŞARILI" : "BAŞARISIZ")}: {name}");
+}
+
+bool Throws<TException>(Action action)
+    where TException : Exception
 {
     try
     {
-        MedicalKnowledgeCatalogValidator.Validate(data);
-
-        if (shouldPass)
-        {
-            Console.WriteLine($"PASS: {name}");
-            passed++;
-        }
-        else
-        {
-            Console.WriteLine($"FAIL: {name}");
-        }
+        action();
+        return false;
     }
-    catch (InvalidDataException)
+    catch (TException)
     {
-        if (!shouldPass)
-        {
-            Console.WriteLine($"PASS: {name}");
-            passed++;
-        }
-        else
-        {
-            Console.WriteLine($"FAIL: {name}");
-        }
+        return true;
     }
 }
 
-Test("Valid catalog", json, true);
+void TestCatalog(
+    string name,
+    string data,
+    bool shouldPass)
+{
+    bool succeeded;
 
-Test("Duplicate DiseaseId",
-    json.Replace("\"DiseaseId\": \"D002\"",
-                 "\"DiseaseId\": \"D001\""), false);
+    try
+    {
+        MedicalKnowledgeCatalogValidator.Validate(data);
+        succeeded = true;
+    }
+    catch (InvalidDataException)
+    {
+        succeeded = false;
+    }
 
-Test("Duplicate RuleId",
-    json.Replace("\"RuleId\": \"R002\"",
-                 "\"RuleId\": \"R001\""), false);
+    Check(name, succeeded == shouldPass);
+}
 
-Test("Invalid disease reference",
-    json.Replace("\"Value\": \"D002\"",
-                 "\"Value\": \"D999\""), false);
+// 1. Katalog doğrulaması
 
-Console.WriteLine($"Tests passed: {passed}/4");
+TestCatalog("Geçerli katalog", json, true);
 
-if (passed != 4)
-    Environment.ExitCode = 1;
+TestCatalog(
+    "Tekrarlanan DiseaseId reddedildi",
+    json.Replace(
+        "\"DiseaseId\": \"D002\"",
+        "\"DiseaseId\": \"D001\""),
+    false);
+
+TestCatalog(
+    "Tekrarlanan RuleId reddedildi",
+    json.Replace(
+        "\"RuleId\": \"R002\"",
+        "\"RuleId\": \"R001\""),
+    false);
+
+TestCatalog(
+    "Geçersiz hastalık başvurusu reddedildi",
+    json.Replace(
+        "\"Value\": \"D002\"",
+        "\"Value\": \"D999\""),
+    false);
+
+// Yeni: Kural sonuçlarında Comparison yasaktır
+
+JsonNode invalidConclusion = JsonNode.Parse(json)!;
+
+invalidConclusion["Rules"]![0]!["Conclusion"]!["Predicate"]
+    = "Comparison";
+
+TestCatalog(
+    "Kural sonucunda Comparison reddedildi",
+    invalidConclusion.ToJsonString(),
+    false);
+
+// 2. Kural önceliği ve çakışma çözümü
 
 MedicalRule CreateRule(string id, int priority)
 {
     return new MedicalRule(
         id,
         id,
-        new System.Collections.Generic.List<MedicalFact>
+        new List<MedicalFact>
         {
-            new MedicalFact("FEVER", "Status", "Present")
+            new MedicalFact(
+                "FEVER",
+                "Status",
+                "Present")
         },
-        new MedicalFact("Disease", "PossibleDiagnosis", "D001"),
+        new MedicalFact(
+            "Disease",
+            "PossibleDiagnosis",
+            "D001"),
         priority
     );
 }
@@ -74,93 +130,84 @@ var lowPriority = CreateRule("R010", 2);
 var highPriority = CreateRule("R020", 5);
 
 var priorityWinner = MedicalRule.ResolveConflict(
-    new System.Collections.Generic.List<MedicalRule>
+    new List<MedicalRule>
     {
-        lowPriority, highPriority
+        lowPriority,
+        highPriority
     });
 
-bool priorityPassed = priorityWinner.RuleId == "R020";
-
-Console.WriteLine(priorityPassed
-    ? "PASS: Higher priority wins"
-    : "FAIL: Higher priority wins");
+Check(
+    "Yüksek öncelikli kural seçildi",
+    priorityWinner.RuleId == "R020");
 
 var ruleA = CreateRule("R002", 3);
 var ruleB = CreateRule("R001", 3);
 
 var winner1 = MedicalRule.ResolveConflict(
-    new System.Collections.Generic.List<MedicalRule> { ruleA, ruleB });
+    new List<MedicalRule> { ruleA, ruleB });
 
 var winner2 = MedicalRule.ResolveConflict(
-    new System.Collections.Generic.List<MedicalRule> { ruleB, ruleA });
+    new List<MedicalRule> { ruleB, ruleA });
 
-bool tiePassed = winner1.RuleId == "R001" &&
-                 winner2.RuleId == "R001";
+Check(
+    "RuleId eşitlik çözümü tutarlı",
+    winner1.RuleId == "R001" &&
+    winner2.RuleId == "R001");
 
-Console.WriteLine(tiePassed
-    ? "PASS: RuleId tie-breaking is deterministic"
-    : "FAIL: RuleId tie-breaking is deterministic");
-
-if (!priorityPassed || !tiePassed)
-    Environment.ExitCode = 1;
+// 3. Salt okunur koleksiyonlar
 
 var testRule = CreateRule("R100", 1);
 
-bool conditionsProtected = false;
+bool conditionsProtected =
+    Throws<NotSupportedException>(() =>
+    {
+        var list = (IList<MedicalFact>)
+            testRule.Conditions;
 
-try
+        list.Add(
+            new MedicalFact(
+                "COUGH",
+                "Status",
+                "Present"));
+    });
+
+Check(
+    "Koşullar salt okunur",
+    conditionsProtected);
+
+var symptoms = new List<SymptomObservation>
 {
-    var list = (System.Collections.Generic.IList<MedicalFact>)
-        testRule.Conditions;
-
-    list.Add(new MedicalFact("COUGH", "Status", "Present"));
-}
-catch (NotSupportedException)
-{
-    conditionsProtected = true;
-}
-
-Console.WriteLine(conditionsProtected
-    ? "PASS: Conditions are read-only"
-    : "FAIL: Conditions are read-only");
-
-var symptoms = new System.Collections.Generic.List<SymptomObservation>
-{
-    new SymptomObservation("COUGH", SymptomStatus.Present)
+    new SymptomObservation(
+        "COUGH",
+        SymptomStatus.Present)
 };
 
-var vitalSigns = new VitalSigns(120, 80, 37.0m, null, symptoms);
+var vitalSigns = new VitalSigns(
+    120, 80, 37.0m, null, symptoms);
 
-bool symptomsProtected = false;
+bool symptomsProtected =
+    Throws<NotSupportedException>(() =>
+    {
+        var list = (IList<SymptomObservation>)
+            vitalSigns.Symptoms;
 
-try
-{
-    var list = (System.Collections.Generic.IList<SymptomObservation>)
-        vitalSigns.Symptoms;
+        list.Add(
+            new SymptomObservation(
+                "FEVER",
+                SymptomStatus.Present));
+    });
 
-    list.Add(new SymptomObservation("FEVER", SymptomStatus.Present));
-}
-catch (NotSupportedException)
-{
-    symptomsProtected = true;
-}
+Check(
+    "Belirtiler salt okunur",
+    symptomsProtected);
 
-Console.WriteLine(symptomsProtected
-    ? "PASS: Symptoms are read-only"
-    : "FAIL: Symptoms are read-only");
+// 4. Karşılaştırma doğrulaması
 
-if (!conditionsProtected || !symptomsProtected)
-    Environment.ExitCode = 1;
-
-void CheckComparison(
-    string testName,
+bool ComparisonAccepted(
     string predicate,
     string value,
-    string? op,
-    bool shouldSucceed)
+    string? op)
 {
-    bool succeeded;
-
     try
     {
         _ = new MedicalFact(
@@ -169,37 +216,35 @@ void CheckComparison(
             value,
             op);
 
-        succeeded = true;
+        return true;
     }
     catch (ArgumentException)
     {
-        succeeded = false;
+        return false;
     }
-
-    bool passed = succeeded == shouldSucceed;
-
-    Console.WriteLine(
-        $"{(passed ? "PASS" : "FAIL")}: {testName}");
-
-    if (!passed)
-        Environment.ExitCode = 1;
 }
 
-CheckComparison(
-    "Valid numeric comparison",
-    "Comparison", "38.0", ">=", true);
+Check(
+    "Geçerli sayısal karşılaştırma",
+    ComparisonAccepted(
+        "Comparison", "38.0", ">="));
 
-CheckComparison(
-    "Invalid comparison operator rejected",
-    "Comparison", "38.0", "INVALID", false);
+Check(
+    "Geçersiz karşılaştırma işleci reddedildi",
+    !ComparisonAccepted(
+        "Comparison", "38.0", "INVALID"));
 
-CheckComparison(
-    "Non-numeric comparison rejected",
-    "Comparison", "abc", ">=", false);
+Check(
+    "Sayısal olmayan karşılaştırma reddedildi",
+    !ComparisonAccepted(
+        "Comparison", "abc", ">="));
 
-CheckComparison(
-    "Operator on status rejected",
-    "Status", "Present", ">=", false);
+Check(
+    "Durum bilgisinde işleç reddedildi",
+    !ComparisonAccepted(
+        "Status", "Present", ">="));
+
+// 5. Katalog sayısal koşulları
 
 using var catalog = JsonDocument.Parse(json);
 
@@ -212,17 +257,28 @@ foreach (var rule in catalog.RootElement
     foreach (var condition in rule
         .GetProperty("Conditions").EnumerateArray())
     {
-        if (condition.GetProperty("Predicate").GetString()
-            != "Comparison")
+        if (condition
+            .GetProperty("Predicate")
+            .GetString() != "Comparison")
+        {
             continue;
+        }
 
         try
         {
-            var fact = new MedicalFact(
-                condition.GetProperty("Subject").GetString()!,
-                condition.GetProperty("Predicate").GetString()!,
-                condition.GetProperty("Value").GetString()!,
-                condition.GetProperty("Operator").GetString());
+            _ = new MedicalFact(
+                condition
+                    .GetProperty("Subject")
+                    .GetString()!,
+                condition
+                    .GetProperty("Predicate")
+                    .GetString()!,
+                condition
+                    .GetProperty("Value")
+                    .GetString()!,
+                condition
+                    .GetProperty("Operator")
+                    .GetString());
 
             comparisonCount++;
         }
@@ -233,13 +289,118 @@ foreach (var rule in catalog.RootElement
     }
 }
 
-bool catalogComparisonsPassed =
-    comparisonsValid && comparisonCount == 5;
+Check(
+    "Katalogdaki 5 karşılaştırma geçerli",
+    comparisonsValid && comparisonCount == 5);
 
-Console.WriteLine(catalogComparisonsPassed
-    ? "PASS: All 5 catalog comparisons are valid"
-    : "FAIL: Catalog comparison validation");
+// 6. Yeni: Boş olabilen yaşamsal ölçümler
 
-if (!catalogComparisonsPassed)
+var unknownVitals = new VitalSigns(
+    null,
+    null,
+    null,
+    null,
+    new List<SymptomObservation>());
+
+Check(
+    "Eksik yaşamsal ölçümler kabul edildi",
+    unknownVitals.SystolicBloodPressure == null &&
+    unknownVitals.DiastolicBloodPressure == null &&
+    unknownVitals.BodyTemperature == null);
+
+Check(
+    "Sıfır kan basıncı reddedildi",
+    Throws<ArgumentException>(() =>
+    {
+        _ = new VitalSigns(
+            0, 80, 37.0m, null,
+            new List<SymptomObservation>());
+    }));
+
+Check(
+    "Geçersiz kan basıncı sıralaması reddedildi",
+    Throws<ArgumentException>(() =>
+    {
+        _ = new VitalSigns(
+            80, 120, 37.0m, null,
+            new List<SymptomObservation>());
+    }));
+
+Check(
+    "Negatif vücut sıcaklığı reddedildi",
+    Throws<ArgumentException>(() =>
+    {
+        _ = new VitalSigns(
+            120, 80, -1m, null,
+            new List<SymptomObservation>());
+    }));
+
+// 7. Yeni: Türkçe kültüründe kod normalleştirmesi
+
+CultureInfo originalCulture =
+    CultureInfo.CurrentCulture;
+
+bool normalizationPassed;
+
+try
+{
+    CultureInfo.CurrentCulture =
+        CultureInfo.GetCultureInfo("tr-TR");
+
+    var observation = new SymptomObservation(
+        "chest_pain",
+        SymptomStatus.Present);
+
+    normalizationPassed =
+        observation.SymptomCode == "CHEST_PAIN";
+}
+finally
+{
+    CultureInfo.CurrentCulture = originalCulture;
+}
+
+Check(
+    "Belirti kodu kültürden bağımsız büyük harfe dönüştürüldü",
+    normalizationPassed);
+
+// 8. Yeni: Laboratuvar sonuçları
+
+var labResult = new LabResult(
+    "GlucoseMgDl",
+    175m,
+    "mg/dL");
+
+Check(
+    "LabResult değerleri doğru saklıyor",
+    labResult.LabCode == "GlucoseMgDl" &&
+    labResult.Value == 175m &&
+    labResult.Unit == "mg/dL");
+
+Check(
+    "Boş LabCode reddedildi",
+    Throws<ArgumentException>(() =>
+    {
+        _ = new LabResult(
+            "",
+            175m,
+            "mg/dL");
+    }));
+
+Check(
+    "Boş laboratuvar birimi reddedildi",
+    Throws<ArgumentException>(() =>
+    {
+        _ = new LabResult(
+            "GlucoseMgDl",
+            175m,
+            "");
+    }));
+
+// Sonuçlar
+
+Console.WriteLine();
+Console.WriteLine(
+    $"TOPLAM: {passed}/{total} test başarıyla tamamlandı");
+
+if (passed != total)
     Environment.ExitCode = 1;
-
