@@ -1,63 +1,71 @@
+using System.Diagnostics;
+using SmartHospital.Core.GameTheory;
+using SmartHospital.GameTheory.Common;
+
 namespace SmartHospital.GameTheory.AlphaBeta;
 
-public sealed class AlphaBetaSearch
+public class AlphaBetaSearch
 {
-    public AlphaBetaResult<TNode> Search<TNode>(
-        TNode root,
-        int depthLimit,
-        Func<TNode, bool> isMax,
-        Func<TNode, IReadOnlyList<TNode>> children,
-        Func<TNode, double> evaluate) where TNode : class
+    public GameSearchResult Search(GameTree tree, Guid? comparisonSessionId = null)
     {
-        ArgumentNullException.ThrowIfNull(root);
-        ArgumentOutOfRangeException.ThrowIfNegative(depthLimit);
-        ArgumentNullException.ThrowIfNull(isMax);
-        ArgumentNullException.ThrowIfNull(children);
-        ArgumentNullException.ThrowIfNull(evaluate);
+        if (tree is null)
+        {
+            throw new ArgumentNullException(nameof(tree), "Oyun ağacı boş olamaz.");
+        }
 
         int visited = 0;
-        int evaluated = 0;
-        int cutoffs = 0;
-        // Arama başlangıçta tüm puan aralığını kapsar.
-        double score = Value(root, depthLimit, double.NegativeInfinity, double.PositiveInfinity, out var bestChild);
-        return new AlphaBetaResult<TNode>(score, bestChild, visited, evaluated, cutoffs);
+        int expanded = 0;
+        int leaves = 0;
+        int reachedDepth = 0;
 
-        double Value(TNode node, int remainingDepth, double alpha, double beta, out TNode? selected)
+        var stopwatch = Stopwatch.StartNew();
+        double utility = Value(tree.Root, double.NegativeInfinity, double.PositiveInfinity, out var bestMove);
+        stopwatch.Stop();
+
+        return new GameSearchResult(
+            GameAlgorithm.AlphaBeta,
+            tree.Root.IsLeaf ? GameSearchStatus.RootIsTerminal : GameSearchStatus.Completed,
+            tree.GameTreeId,
+            comparisonSessionId,
+            tree.Scenario.DepthLimit,
+            reachedDepth,
+            bestMove,
+            utility,
+            visited,
+            expanded,
+            leaves,
+            // Derinlik sınırı içindeki ziyaret edilmeyen tüm düğümler.
+            prunedNodeCount: tree.TotalNodeCount - visited,
+            elapsedMilliseconds: stopwatch.Elapsed.TotalMilliseconds);
+
+        double Value(GameTreeNode node, double alpha, double beta, out ResourceGameMove? move)
         {
             visited++;
-            selected = null;
-            var next = remainingDepth == 0 ? Array.Empty<TNode>() : children(node);
+            reachedDepth = Math.Max(reachedDepth, node.State.Depth);
+            move = null;
 
-            // Yaprakta veya derinlik sınırında düğümü puanla.
-            if (next.Count == 0)
+            if (node.IsLeaf)
             {
-                evaluated++;
-                double utility = evaluate(node);
-                if (!double.IsFinite(utility))
-                {
-                    throw new ArgumentException("Evaluation must return a finite score.", nameof(evaluate));
-                }
-
-                return utility;
+                leaves++;
+                return node.LeafUtility!.Value;
             }
 
-            bool maximize = isMax(node);
-            double best = maximize ? double.NegativeInfinity : double.PositiveInfinity;
+            expanded++;
+            bool isMax = node.State.CurrentPlayer == GamePlayer.Max;
+            double best = isMax ? double.NegativeInfinity : double.PositiveInfinity;
 
-            for (int index = 0; index < next.Count; index++)
+            foreach (var child in node.Children)
             {
-                var child = next[index];
-                double value = Value(child, remainingDepth - 1, alpha, beta, out _);
+                double value = Value(child, alpha, beta, out _);
 
                 // Eşit puanda ilk hamleyi koru.
-                if (maximize ? value > best : value < best)
+                if (isMax ? value > best : value < best)
                 {
                     best = value;
-                    selected = child;
+                    move = child.MoveFromParent;
                 }
 
-                // MAX alt sınırı, MIN üst sınırı günceller.
-                if (maximize)
+                if (isMax)
                 {
                     alpha = Math.Max(alpha, best);
                 }
@@ -66,10 +74,9 @@ public sealed class AlphaBetaSearch
                     beta = Math.Min(beta, best);
                 }
 
-                // Kalan hamleler sonucu iyileştiremiyorsa dalı buda.
-                if (alpha >= beta && index + 1 < next.Count)
+                // Sınırlar kesiştiğinde kalan kardeşleri atla.
+                if (alpha >= beta)
                 {
-                    cutoffs++;
                     break;
                 }
             }
