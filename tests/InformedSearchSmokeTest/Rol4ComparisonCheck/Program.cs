@@ -70,6 +70,7 @@ Edge MakeEdge(Node from, Node to,
         speed);
 }
 
+// İki alternatif rota, aynı graf üzerinde farklı seçim davranışlarını gösterir.
 var s = MakeNode("S", 0, 0);
 var a = MakeNode("A", 4, 0);
 var b = MakeNode("B", 0, 3);
@@ -87,6 +88,7 @@ var graph = new Graph(
     new[] { s, a, b, goal },
     new[] { sa, ah, sb, bh });
 
+// Tek karşılaştırma oturumunda beş algoritmaya aynı arama koşulları verilir.
 SearchResult[] Compare(
     Node start,
     Node target,
@@ -105,6 +107,7 @@ SearchResult[] Compare(
 
     var results = new List<SearchResult>();
 
+    // Sezgisel ayarlar yalnızca Greedy ve A* isteklerine eklenir.
     foreach (var algorithm in algorithms)
     {
         bool informed =
@@ -160,6 +163,7 @@ SearchResult[] Compare(
     return results.ToArray();
 }
 
+// Maliyet, algoritmanın bildirdiği değerden bağımsız olarak graf kenarlarından toplanır.
 void VerifyFoundRoute(SearchResult result)
 {
     Check(result.Status == SearchStatus.PathFound,
@@ -236,6 +240,7 @@ void PrintResults(SearchResult[] results)
     Console.WriteLine();
 }
 
+// İki sezgisel ve iki maliyet ölçütü ayrı ayrı karşılaştırılır.
 foreach (var kind in Enum.GetValues<HeuristicKind>())
 {
     foreach (var metric in Enum.GetValues<CostMetric>())
@@ -276,6 +281,7 @@ foreach (var kind in Enum.GetValues<HeuristicKind>())
 
             PrintResults(results);
 
+            // İz açık ve kapalı çalıştırmalarda rota, maliyet ve düğüm sayısı aynı kalmalıdır.
             var withoutTrace = Compare(
                 s, goal, metric, kind, false);
 

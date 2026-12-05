@@ -17,15 +17,18 @@ ISearchAlgorithm[] algorithms =
     new AStarSearch()
 };
 
+// Her algoritma için 5 ısınma ve 21 ölçüm turu yapılır.
 const int warmupCount = 5;
 const int repeatCount = 21;
 
+// Tekil zaman sıçramalarının etkisini azaltmak için 21 ölçümün ortancası alınır.
 double Median(IEnumerable<double> values)
 {
     var sorted = values.OrderBy(x => x).ToArray();
     return sorted[sorted.Length / 2];
 }
 
+// Sabit rastgelelik tohumu, 10 m uzunluğunda çift yönlü yollar ve değişken hızlar kullanılır.
 (Graph Graph, Guid Start, Guid Goal) CreateGrid(int size)
 {
     var random = new Random(42);
@@ -89,6 +92,7 @@ double Median(IEnumerable<double> values)
 
 int measurementCount = 0;
 
+// 2 graf boyutu x 2 maliyet ölçütü x 5 algoritma x 21 tekrar = 420 ölçüm.
 foreach (int size in new[] { 15, 35 })
 {
     var data = CreateGrid(size);
@@ -105,6 +109,7 @@ foreach (int size in new[] { 15, 35 })
         var options = new HeuristicOptions(
             HeuristicKind.Euclidean, 8);
 
+        // Tüm algoritmalar aynı graf ve oturumda, iz kaydı kapalı olarak çalıştırılır.
         var requests = algorithms.Select(algorithm =>
             new SearchRequest(
                 data.Graph,
@@ -146,11 +151,14 @@ foreach (int size in new[] { 15, 35 })
         {
             for (int offset = 0; offset < algorithms.Length; offset++)
             {
+                // Başlangıç sırası her turda kaydırılır; bir algoritma hep ilk sırada ölçülmez.
                 int i = (repeat + offset) % algorithms.Length;
 
+                // Tahsis ölçümü yalnızca bu iş parçacığındaki yeni bellek tahsislerini kapsar; RAM değildir.
                 long beforeBytes =
                     GC.GetAllocatedBytesForCurrentThread();
 
+                // Dış süre Search çağrısının tamamını, iç süre algoritmanın kendi sayacını gösterir.
                 long start = Stopwatch.GetTimestamp();
 
                 var result = algorithms[i].Search(requests[i]);
@@ -167,6 +175,7 @@ foreach (int size in new[] { 15, 35 })
                 if (result.Steps.Count != 0)
                     throw new Exception("İz kaydı kapalı değil.");
 
+                // Tekrarlar arasında toplam maliyetin ve genişletilen düğüm sayısının değişmemesi beklenir.
                 if (results[i] is SearchResult previous)
                 {
                     if (previous.TotalCost != result.TotalCost ||
@@ -211,6 +220,7 @@ foreach (int size in new[] { 15, 35 })
                 $"{result.ExpandedNodeCount,8}");
         }
 
+        // Dört senaryoda da A* ve UCS maliyetlerinin eşitliği kontrol edilir.
         double ucsCost = results.Single(
             r => r?.Algorithm == SearchAlgorithm.Ucs)
             ?.TotalCost

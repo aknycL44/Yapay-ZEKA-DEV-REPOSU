@@ -102,6 +102,7 @@ SearchRequest Request(
             kind, maximumSpeed));
 }
 
+// Sadece toplam maliyet değil, rotanın kenar sırası ve bağlantısı da kontrol edilir.
 void VerifyRoute(
     SearchResult result,
     Node start,
@@ -155,6 +156,7 @@ void VerifyRoute(
         "Geçersiz işlem süresi.");
 }
 
+// A hedefe daha yakın görünür; fakat A üzerinden gidilen rota daha pahalıdır.
 var s = MakeNode("S", 0, 0);
 var a = MakeNode("A", 4, 0);
 var b = MakeNode("B", 0, 3);
@@ -204,6 +206,7 @@ Test("Greedy ve UCS: süre karşılaştırması", () =>
     Equal(optimal.TotalCost, 2.2);
 });
 
+// Adım kayıtları üzerinden Greedy seçiminin gerçekten h ile yapıldığı sınanır.
 Test("OPEN/CLOSED kayıtları ve seçim sırası", () =>
 {
     var result = greedy.Search(Request(graph, s, goal));
@@ -234,6 +237,7 @@ Test("OPEN/CLOSED kayıtları ve seçim sırası", () =>
     Equal(result.Steps[^1].ClosedList[^1].G, 24);
     Equal(result.Steps[^1].ClosedList[^1].H, 0);
 
+    // Her adımda OPEN/CLOSED ayrımı, h sırası ve kullanılmayan f alanı kontrol edilir.
     for (int i = 0; i < result.Steps.Count; i++)
     {
         var step = result.Steps[i];
@@ -268,6 +272,7 @@ Test("OPEN/CLOSED kayıtları ve seçim sırası", () =>
     }
 });
 
+// İz kaydını kapatmak bulunan rotayı değiştirmemelidir.
 Test("RecordSteps kapalı iken sonuç korunur", () =>
 {
     var result = greedy.Search(
@@ -334,6 +339,7 @@ Test("Döngü ve kopuk grafta arama sonlanır", () =>
         "Döngüdeki düğümler tekrar genişletildi.");
 });
 
+// Aynı iki düğüm arasındaki yolların en kısa olanı en hızlı olanı olmayabilir.
 Test("Paralel kenarlar maliyet ölçütüne uygun seçilir", () =>
 {
     var shortEdge = MakeEdge(s, goal, 5, 1);
@@ -356,6 +362,7 @@ Test("Paralel kenarlar maliyet ölçütüne uygun seçilir", () =>
     Equal(durationResult.TotalCost, 1);
 });
 
+// Eşit h durumunda aynı seçim sırası tekrar üretilebilmelidir.
 Test("Eşit h değerinde deterministik seçim", () =>
 {
     var left = MakeNode("A", 4, 0);

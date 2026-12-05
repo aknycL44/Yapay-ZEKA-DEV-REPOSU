@@ -8,6 +8,7 @@ using SmartHospital.Search.Uninformed;
 int passed = 0;
 int failed = 0;
 
+// HeuristicEvaluator internal olduğu için doğrudan erişim yerine reflection kullanılır.
 var evaluatorType = typeof(UniformCostSearch).Assembly.GetType(
     "SmartHospital.Search.Informed.HeuristicEvaluator",
     throwOnError: true)!;
@@ -28,6 +29,7 @@ void Test(string name, Action action)
     }
 }
 
+// Ondalıklı hesaplarda küçük yuvarlama farklarına izin verilir.
 void Equal(double actual, double expected)
 {
     if (!double.IsFinite(actual) ||
@@ -52,6 +54,7 @@ void Reject<T>(Action action) where T : Exception
     throw new Exception("Beklenen istisna oluşmadı.");
 }
 
+// (0,0) ve (3,4) noktaları arasında Manhattan 7 m, Euclidean 5 m olur.
 (Graph Graph, Guid Start, Guid Goal) MakeGraph(
     double length, double speed)
 {
@@ -97,6 +100,7 @@ SearchRequest Request(
         heuristicOptions: options);
 }
 
+// Reflection istisnaları sarmalayabilir; asıl hatayı test etmek için iç istisna alınır.
 object CreateEvaluator(SearchRequest request)
 {
     try
@@ -129,6 +133,7 @@ double Estimate(SearchRequest request, Guid nodeId)
     }
 }
 
+// Kenar uzunluğu ve hız değiştirilerek geçerli ve geçersiz graflar oluşturulur.
 var normal = MakeGraph(7, 5);
 var diagonal = MakeGraph(5, 5);
 var fast = MakeGraph(7, 8);
@@ -282,6 +287,7 @@ Test("Greedy ve A* aynı sezgisel hesabı kullanır", () =>
     }
 });
 
+// Yeni sezgisel parametre, bilgisiz aramaların eski kullanımını bozmamalıdır.
 ISearchAlgorithm[] algorithms =
 {
     new BreadthFirstSearch(),
@@ -322,6 +328,7 @@ foreach (var algorithm in algorithms)
 }
 
 Console.WriteLine();
+// Geometrik toleransla kabul edilen kısa kenarda h gerçek maliyeti aşmamalıdır.
 Test("Euclidean tolerans: mesafe alt sınırı", () =>
 {
     var data = MakeGraph(4.9999995, 5);
@@ -361,6 +368,7 @@ Test("Euclidean tolerans: süre alt sınırı", () =>
         throw new Exception("Süre tahmini gerçek süreyi aştı.");
 });
 
+// Tutarlılık kontrolü: h(A), A-B kenar maliyeti ile h(B) toplamını aşmamalıdır.
 Test("Çok kenarlı grafta sezgisel tutarlılık", () =>
 {
     var a = new Node(Guid.NewGuid(), "A",
@@ -428,6 +436,7 @@ Test("Manhattan geçersiz geometri reddedilir", () =>
                 CostMetric.Distance, manhattan)));
 });
 
+// Aşırı küçük uzunluk ve büyük hız, süreyi sayısal olarak sıfıra indirebilir.
 Test("Sıfıra yuvarlanan yolculuk süresi reddedilir", () =>
 {
     var a = new Node(Guid.NewGuid(), "A",

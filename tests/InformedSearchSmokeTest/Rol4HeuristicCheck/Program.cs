@@ -4,6 +4,7 @@ using SmartHospital.Core.Search;
 int passed = 0;
 int failed = 0;
 
+// Her test ayrı çalışır; bir hata diğer testlerin çalışmasını engellemez.
 void Test(string name, Action action)
 {
     try
@@ -19,6 +20,7 @@ void Test(string name, Action action)
     }
 }
 
+// Geçerli ayarların nesneye doğru aktarıldığı kontrol edilir.
 void ExpectAccepted(HeuristicKind kind, double? speed)
 {
     var options = new HeuristicOptions(kind, speed);
@@ -30,6 +32,7 @@ void ExpectAccepted(HeuristicKind kind, double? speed)
     }
 }
 
+// Geçersiz girdi için doğru parametrenin reddedilmesi de beklenir.
 void ExpectRejected(
     HeuristicKind kind,
     double? speed,
@@ -52,6 +55,7 @@ void ExpectRejected(
     throw new Exception("Geçersiz değer kabul edildi.");
 }
 
+// Hız mesafe hesabında isteğe bağlıdır; verilirse geçerli olmalıdır.
 Test("NAV-12: Manhattan seçimi", () =>
     ExpectAccepted(HeuristicKind.Manhattan, 10));
 

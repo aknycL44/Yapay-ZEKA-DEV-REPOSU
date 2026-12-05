@@ -114,6 +114,7 @@ double EdgeCost(Edge edge, CostMetric metric)
         : edge.FreeFlowDurationSeconds;
 }
 
+// Dönen rotanın gerçek kenarları, yönü, döngüsüz oluşu ve maliyeti ayrı ayrı doğrulanır.
 void VerifyRoute(
     SearchResult result,
     Graph graph,
@@ -190,12 +191,14 @@ double ReferenceCost(
     Guid goal,
     CostMetric metric)
 {
+    // Bellman-Ford: başlangıç dışındaki düğümlerin maliyeti ilk anda sonsuzdur.
     var costs = graph.Nodes.Keys.ToDictionary(
         id => id,
         id => double.PositiveInfinity);
 
     costs[start] = 0;
 
+    // En fazla düğüm sayısı eksi bir turda kenarlar gevşetilir; değişim yoksa durulur.
     for (int i = 0; i < graph.Nodes.Count - 1; i++)
     {
         bool changed = false;
@@ -220,6 +223,7 @@ double ReferenceCost(
     return costs[goal];
 }
 
+// A* maliyeti hem UCS hem de bağımsız Bellman-Ford hesabıyla karşılaştırılır.
 void CompareWithReferences(
     Graph graph,
     Node start,
@@ -247,6 +251,7 @@ void CompareWithReferences(
     Check(result.Status == ucsResult.Status,
         "A* ve UCS durumları uyuşmuyor.");
 
+    // Sonsuz referans maliyeti, hedefe ulaşan bir yol olmadığını gösterir.
     if (double.IsPositiveInfinity(expected))
     {
         Check(
@@ -280,6 +285,7 @@ void CompareWithReferences(
         "Kapalı iz ayarına rağmen adım kaydı var.");
 }
 
+// İlk bulunan hedef yolu 24 m, daha sonra bulunan alternatif yol 11 m maliyetlidir.
 var s = MakeNode("S", 0, 0);
 var a = MakeNode("A", 4, 0);
 var b = MakeNode("B", 0, 3);
@@ -334,6 +340,7 @@ Test("Süre optimalitesi: A* = UCS = 2.2 s", () =>
     }
 });
 
+// Hedefin OPEN kaydında hem ilk g değeri hem de iyileştirilmiş g değeri aranır.
 Test("Daha düşük g bulununca OPEN kaydı güncellenir", () =>
 {
     var result = astar.Search(Request(graph, s, goal));
@@ -354,6 +361,7 @@ Test("Daha düşük g bulununca OPEN kaydı güncellenir", () =>
     Equal(result.TotalCost, 11);
 });
 
+// Her adımda tekil düğümler, OPEN/CLOSED ayrımı ve f = g + h ilişkisi sınanır.
 Test("OPEN/CLOSED ve g-h-f tutarlılığı", () =>
 {
     var result = astar.Search(Request(graph, s, goal));
@@ -567,6 +575,7 @@ Test("96 otomatik A*/UCS/Bellman-Ford karşılaştırması", () =>
 {
     int[] speeds = { 1, 2, 4, 8 };
 
+    // 24 sabit tohum ile tekrarlanabilir graf örnekleri oluşturulur.
     for (int seed = 0; seed < 24; seed++)
     {
         var random = new Random(seed);
@@ -587,6 +596,7 @@ Test("96 otomatik A*/UCS/Bellman-Ford karşılaştırması", () =>
                 if (from == to || random.NextDouble() >= 0.3)
                     continue;
 
+                // Kenar uzunluğu Manhattan uzaklığından az tutulmaz; iki sezgisel de geçerli kalır.
                 double geometricLength =
                     Math.Abs(
                         nodes[from].Position.XMetres -
@@ -613,6 +623,7 @@ Test("96 otomatik A*/UCS/Bellman-Ford karşılaştırması", () =>
 
         var testGraph = MakeGraph(nodes, edges.ToArray());
 
+        // Her graf için iki sezgisel ve iki maliyet ölçütü: 24 x 2 x 2 = 96 karşılaştırma.
         foreach (var kind in Enum.GetValues<HeuristicKind>())
         {
             foreach (var metric in Enum.GetValues<CostMetric>())
