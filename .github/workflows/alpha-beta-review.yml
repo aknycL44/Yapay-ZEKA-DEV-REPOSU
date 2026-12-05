@@ -1,0 +1,23 @@
+name: Alfa-Beta kabul kontrolü
+on:
+  pull_request:
+    branches: [feat/alpha-beta]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fbb748d81f457b68ea648e927f1c0185e372f623
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: git rev-parse HEAD
+      - run: dotnet build src/Core/SmartHospital.Core.csproj
+      - run: dotnet build SmartHospital.sln
+      - run: dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj
+      - run: dotnet run --project tests/MinimaxSmokeTest/MinimaxSmokeTest.csproj
+      - run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -- data/medical-knowledge.json
