@@ -92,7 +92,7 @@ TestCatalog(
         "\"Value\": \"D999\""),
     false);
 
-// Yeni: Kural sonuçlarında Comparison yasaktır
+// Kural sonuçlarında Comparison yasaktır
 
 JsonNode invalidConclusion = JsonNode.Parse(json)!;
 
@@ -125,6 +125,58 @@ MedicalRule CreateRule(string id, int priority)
         priority
     );
 }
+
+// MedicalRule seviyesinde Comparison kontrolü
+
+bool comparisonConclusionRejected =
+    Throws<ArgumentException>(() =>
+    {
+        _ = new MedicalRule(
+            "R101",
+            "Karşılaştırma sonucu içeren geçersiz kural",
+            new List<MedicalFact>
+            {
+                new MedicalFact(
+                    "FEVER",
+                    "Status",
+                    "Present")
+            },
+            new MedicalFact(
+                "BodyTemperature",
+                "Comparison",
+                "38.0",
+                ">="),
+            1);
+    });
+
+Check(
+    "MedicalRule sonucunda Comparison reddedildi",
+    comparisonConclusionRejected);
+
+bool comparisonConditionAccepted =
+    !Throws<ArgumentException>(() =>
+    {
+        _ = new MedicalRule(
+            "R102",
+            "Karşılaştırma koşulu içeren geçerli kural",
+            new List<MedicalFact>
+            {
+                new MedicalFact(
+                    "BodyTemperature",
+                    "Comparison",
+                    "38.0",
+                    ">=")
+            },
+            new MedicalFact(
+                "Disease",
+                "PossibleDiagnosis",
+                "D001"),
+            1);
+    });
+
+Check(
+    "MedicalRule koşulunda Comparison kabul edildi",
+    comparisonConditionAccepted);
 
 var lowPriority = CreateRule("R010", 2);
 var highPriority = CreateRule("R020", 5);
@@ -201,6 +253,7 @@ Check(
     "Belirtiler salt okunur",
     symptomsProtected);
 
+
 // 4. Karşılaştırma doğrulaması
 
 bool ComparisonAccepted(
@@ -225,9 +278,29 @@ bool ComparisonAccepted(
 }
 
 Check(
-    "Geçerli sayısal karşılaştırma",
+    "Geçerli ondalık karşılaştırma",
     ComparisonAccepted(
-        "Comparison", "38.0", ">="));
+        "Comparison", "38.5", ">="));
+
+Check(
+    "Tam sayı karşılaştırması kabul edildi",
+    ComparisonAccepted(
+        "Comparison", "38", ">="));
+
+Check(
+    "Sıfır karşılaştırma değeri kabul edildi",
+    ComparisonAccepted(
+        "Comparison", "0", ">="));
+
+Check(
+    "Virgüllü ondalık değer reddedildi",
+    !ComparisonAccepted(
+        "Comparison", "38,5", ">="));
+
+Check(
+    "Negatif sayısal değer reddedildi",
+    !ComparisonAccepted(
+        "Comparison", "-38.5", ">="));
 
 Check(
     "Geçersiz karşılaştırma işleci reddedildi",
@@ -243,6 +316,7 @@ Check(
     "Durum bilgisinde işleç reddedildi",
     !ComparisonAccepted(
         "Status", "Present", ">="));
+
 
 // 5. Katalog sayısal koşulları
 
@@ -293,7 +367,7 @@ Check(
     "Katalogdaki 5 karşılaştırma geçerli",
     comparisonsValid && comparisonCount == 5);
 
-// 6. Yeni: Boş olabilen yaşamsal ölçümler
+// 6. Boş olabilen yaşamsal ölçümler
 
 var unknownVitals = new VitalSigns(
     null,
@@ -335,7 +409,7 @@ Check(
             new List<SymptomObservation>());
     }));
 
-// 7. Yeni: Türkçe kültüründe kod normalleştirmesi
+// 7. Türkçe kültüründe kod normalleştirmesi
 
 CultureInfo originalCulture =
     CultureInfo.CurrentCulture;
@@ -363,7 +437,7 @@ Check(
     "Belirti kodu kültürden bağımsız büyük harfe dönüştürüldü",
     normalizationPassed);
 
-// 8. Yeni: Laboratuvar sonuçları
+// 8. Laboratuvar sonuçları
 
 var labResult = new LabResult(
     "GlucoseMgDl",

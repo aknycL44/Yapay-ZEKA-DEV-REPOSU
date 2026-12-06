@@ -30,6 +30,7 @@ namespace SmartHospital.Core.Knowledge
                     "Değer boş olamaz.", nameof(value));
 
             string normalizedPredicate = predicate.Trim();
+
             string? normalizedOperator =
                 string.IsNullOrWhiteSpace(@operator)
                     ? null
@@ -47,12 +48,12 @@ namespace SmartHospital.Core.Knowledge
 
                 if (!decimal.TryParse(
                     value.Trim(),
-                    NumberStyles.Number,
+                    NumberStyles.AllowDecimalPoint,
                     CultureInfo.InvariantCulture,
                     out _))
                 {
                     throw new ArgumentException(
-                        "Karşılaştırma değeri sayısal olmalıdır.",
+                        "Karşılaştırma değeri pozitif veya sıfır olmalı ve ondalık ayırıcı olarak yalnızca nokta kullanılmalıdır.",
                         nameof(value));
                 }
             }

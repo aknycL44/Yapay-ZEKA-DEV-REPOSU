@@ -44,6 +44,17 @@ namespace SmartHospital.Core.Knowledge
                     "Kural sonucu boş olamaz.",
                     nameof(conclusion));
 
+            // Comparison türü kural sonucu olarak kullanılamaz.
+            if (string.Equals(
+                conclusion.Predicate,
+                "Comparison",
+                StringComparison.Ordinal))
+            {
+                throw new ArgumentException(
+                    "Kural sonucunda Comparison kullanılamaz.",
+                    nameof(conclusion));
+            }
+
             RuleId = ruleId.Trim();
             RuleName = ruleName.Trim();
             Conditions = new List<MedicalFact>(conditions).AsReadOnly();
