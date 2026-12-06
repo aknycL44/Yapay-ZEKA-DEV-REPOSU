@@ -1,0 +1,21 @@
+name: Bulanık mantık ortak model kontrolü
+on:
+  pull_request:
+    branches: [feat/fuzzy-logic]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: e29befa6c6e490c57126671dda8c01ab32baf57d
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: git rev-parse HEAD
+      - run: dotnet build SmartHospital.sln -c Release
+      - run: dotnet run --project tests/FuzzySmokeTest/FuzzySmokeTest.csproj -c Release -- data/fuzzy-triage.json
+      - run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -c Release -- data/medical-knowledge.json
