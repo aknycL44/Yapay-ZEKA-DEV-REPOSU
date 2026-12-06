@@ -1,0 +1,16 @@
+Bulanık Mantık Doğrulama Testleri
+---------------------------------
+[GEÇTİ] T01 - Üçgen üyelik fonksiyonu hesabı
+[GEÇTİ] T02 - Yamuk üyelik fonksiyonu hesabı
+[GEÇTİ] T03 - 0-1 dışı üyelik değerinin reddedilmesi
+[GEÇTİ] T04 - JSON okuma ve üyeliklerin 0-1 aralığında kalması
+[GEÇTİ] T05 - Normal bulgularda Low öncelik
+[GEÇTİ] T06 - Hafif ateşte Medium öncelik
+[GEÇTİ] T07 - Yüksek ateşte High öncelik
+[GEÇTİ] T08 - AND kuralında min hesabı ve Critical öncelik
+[GEÇTİ] T09 - OR kuralında max hesabı
+[GEÇTİ] T10 - Null ağrı değerinin sıfır sayılmaması
+[GEÇTİ] T11 - Kırpma, birleşim ve Centroid tutarlılığı
+[GEÇTİ] T12 - Sıfır paydada null puan ve Indeterminate öncelik
+---------------------------------
+Sonuç: 12/12 test geçti.

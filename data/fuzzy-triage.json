@@ -156,6 +156,36 @@
         { "Variable": "DiastolicBloodPressure", "Term": "Normal" }
       ],
       "OutputTerm": "Low"
+    },
+    {
+      "RuleId": "F011",
+      "RuleText": "Yüksek ateş VE yüksek büyük tansiyon birlikteyse aciliyet kritiktir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "HighFever" },
+        { "Variable": "SystolicBloodPressure", "Term": "High" }
+      ],
+      "OutputTerm": "Critical"
+    },
+    {
+      "RuleId": "F012",
+      "RuleText": "Hafif ateş VE yüksek büyük tansiyon birlikteyse aciliyet yüksektir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "MildFever" },
+        { "Variable": "SystolicBloodPressure", "Term": "High" }
+      ],
+      "OutputTerm": "High"
+    },
+    {
+      "RuleId": "F013",
+      "RuleText": "Küçük tansiyon yüksek VE ateş normalse aciliyet orta düzeydedir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "DiastolicBloodPressure", "Term": "High" },
+        { "Variable": "BodyTemperature", "Term": "Normal" }
+      ],
+      "OutputTerm": "Medium"
     }
   ]
 }
