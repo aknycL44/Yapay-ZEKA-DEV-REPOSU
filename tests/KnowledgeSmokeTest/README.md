@@ -1,74 +1,70 @@
+# Bilgi tabanı — Bağımsız kabul testleri
 
-# Knowledge Base - Independent Acceptance Tests
+## Amaç
 
-## Purpose
+Rol 7'nin tıbbi bilgi tabanı için bağımsız testler.
 
-Independent tests for the Role 7 medical knowledge base.
+Bütün tıbbi örnekler sentetik ve eğitim amaçlıdır. Klinik olarak doğrulanmamıştır.
 
-All medical examples are synthetic and educational.
-They are not clinically validated.
+## Çalıştırma
 
-## How to Run
+Depo kök dizininden:
 
-Run from the repository root:
-
+```sh
 dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -- data/medical-knowledge.json
+```
 
-## Test Results
+## Test sonuçları
 
-13/13 tests passed on December 3, 2026.
+3 Aralık 2026 tarihinde 13/13 test geçti.
 
-### Catalog Validation
+### Katalog doğrulaması
 
-1. Valid catalog
-2. Duplicate DiseaseId detection
-3. Duplicate RuleId detection
-4. Invalid disease reference detection
+1. Geçerli katalog
+2. Tekrarlanan `DiseaseId` değerinin saptanması
+3. Tekrarlanan `RuleId` değerinin saptanması
+4. Geçersiz hastalık başvurusunun saptanması
 
-### Conflict Resolution
+### Çakışma çözümü
 
-5. Higher-priority rule selection
-6. Deterministic RuleId tie-breaking
+5. Önceliği yüksek kuralın seçilmesi
+6. Eşitlikte `RuleId` ile belirlenimci seçim
 
-### Read-Only Collections
+### Salt okunur koleksiyonlar
 
-7. Conditions collection protection
-8. Symptoms collection protection
+7. `Conditions` koleksiyonunun korunması
+8. `Symptoms` koleksiyonunun korunması
 
-### Comparison Validation
+### Karşılaştırma doğrulaması
 
-9. Valid numeric comparison
-10. Invalid operator rejection
-11. Non-numeric value rejection
-12. Operator on status rejection
-13. Validation of five catalog comparison conditions
+9. Geçerli sayısal karşılaştırma
+10. Geçersiz işlecin reddedilmesi
+11. Sayısal olmayan değerin reddedilmesi
+12. Belirti durumunda işleç kullanımının reddedilmesi
+13. Katalogdaki beş karşılaştırma koşulunun doğrulanması
 
-## Knowledge Base
+## Bilgi tabanı
 
-The catalog currently contains:
-- 3 diseases
-- 11 rules
-- 5 numeric comparison conditions
+Katalog şu anda:
 
-Rule chain structure:
+- 3 hastalık
+- 11 kural
+- 5 sayısal karşılaştırma koşulu
 
-R008 -> R001 -> R006 -> R007
+içerir.
 
-The rule-chain structure is defined in the catalog.
-End-to-end inference execution is not yet tested.
+Kural zinciri: `R008 → R001 → R006 → R007`.
 
-## Evidence
+Kural zincirinin yapısı katalogda tanımlıdır. Uçtan uca çıkarım yürütümü henüz test edilmemiştir.
 
-See test-results.txt for the recorded test output.
+## Kanıt
 
-See patient-scenarios.md for synthetic patient scenarios.
+Kaydedilen test çıktısı için `test-results.txt` dosyasına; sentetik hasta senaryoları için `patient-scenarios.md` dosyasına bakılabilir.
 
-## Responsibility
+## Sorumluluk
 
-Role 7 provides the knowledge base, rule definitions,
-catalog validation and conflict resolution.
+Rol 7 bilgi tabanını, kural tanımlarını, katalog doğrulamasını ve çakışma çözümünü sağlar.
 
-Role 8 implements inference execution and explanations.
+Rol 8 çıkarım yürütümünü ve açıklamaları uygular.
 
-Numeric comparison execution and integration
-remain pending.
+Sayısal karşılaştırmaların yürütülmesi ve entegrasyon henüz tamamlanmamıştır.
