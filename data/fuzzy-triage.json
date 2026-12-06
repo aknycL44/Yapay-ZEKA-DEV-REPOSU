@@ -1,0 +1,191 @@
+{
+  "SampleStep": 1.0,
+  "Inputs": [
+    {
+      "VariableName": "BodyTemperature",
+      "Min": 32.0,
+      "Max": 42.5,
+      "Terms": [
+        { "Name": "Low", "Shape": "Trapezoid", "Points": [32.0, 32.0, 35.0, 35.8] },
+        { "Name": "Normal", "Shape": "Trapezoid", "Points": [35.5, 36.2, 37.0, 37.5] },
+        { "Name": "MildFever", "Shape": "Triangle", "Points": [37.1, 37.9, 38.6] },
+        { "Name": "HighFever", "Shape": "Trapezoid", "Points": [38.2, 39.0, 42.5, 42.5] }
+      ]
+    },
+    {
+      "VariableName": "SystolicBloodPressure",
+      "Min": 50.0,
+      "Max": 240.0,
+      "Terms": [
+        { "Name": "Low", "Shape": "Trapezoid", "Points": [50.0, 50.0, 85.0, 95.0] },
+        { "Name": "Normal", "Shape": "Triangle", "Points": [90.0, 115.0, 135.0] },
+        { "Name": "High", "Shape": "Triangle", "Points": [130.0, 150.0, 175.0] },
+        { "Name": "CriticalHigh", "Shape": "Trapezoid", "Points": [165.0, 180.0, 240.0, 240.0] }
+      ]
+    },
+    {
+      "VariableName": "DiastolicBloodPressure",
+      "Min": 30.0,
+      "Max": 140.0,
+      "Terms": [
+        { "Name": "Low", "Shape": "Trapezoid", "Points": [30.0, 30.0, 55.0, 65.0] },
+        { "Name": "Normal", "Shape": "Triangle", "Points": [60.0, 75.0, 90.0] },
+        { "Name": "High", "Shape": "Trapezoid", "Points": [85.0, 100.0, 140.0, 140.0] }
+      ]
+    },
+    {
+      "VariableName": "PainScore",
+      "Min": 0.0,
+      "Max": 10.0,
+      "Terms": [
+        { "Name": "Mild", "Shape": "Trapezoid", "Points": [0.0, 0.0, 2.0, 4.0] },
+        { "Name": "Moderate", "Shape": "Triangle", "Points": [3.0, 5.0, 7.0] },
+        { "Name": "Severe", "Shape": "Trapezoid", "Points": [6.0, 8.0, 10.0, 10.0] }
+      ]
+    }
+  ],
+  "Output": {
+    "VariableName": "UrgencyScore",
+    "Min": 0.0,
+    "Max": 100.0,
+    "Terms": [
+      { "Name": "Low", "Shape": "Trapezoid", "Points": [0.0, 0.0, 15.0, 30.0] },
+      { "Name": "Medium", "Shape": "Triangle", "Points": [20.0, 45.0, 65.0] },
+      { "Name": "High", "Shape": "Triangle", "Points": [55.0, 72.0, 88.0] },
+      { "Name": "Critical", "Shape": "Trapezoid", "Points": [78.0, 90.0, 100.0, 100.0] }
+    ]
+  },
+  "Rules": [
+    {
+      "RuleId": "F001",
+      "RuleText": "Büyük tansiyon kritik yüksek VEYA düşükse aciliyet kritiktir.",
+      "Operator": "OR",
+      "Conditions": [
+        { "Variable": "SystolicBloodPressure", "Term": "CriticalHigh" },
+        { "Variable": "SystolicBloodPressure", "Term": "Low" }
+      ],
+      "OutputTerm": "Critical"
+    },
+    {
+      "RuleId": "F002",
+      "RuleText": "Yüksek ateş VE şiddetli ağrı birlikteyse aciliyet kritiktir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "HighFever" },
+        { "Variable": "PainScore", "Term": "Severe" }
+      ],
+      "OutputTerm": "Critical"
+    },
+    {
+      "RuleId": "F003",
+      "RuleText": "Vücut sıcaklığı düşük VEYA küçük tansiyon düşükse aciliyet kritiktir.",
+      "Operator": "OR",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "Low" },
+        { "Variable": "DiastolicBloodPressure", "Term": "Low" }
+      ],
+      "OutputTerm": "Critical"
+    },
+    {
+      "RuleId": "F004",
+      "RuleText": "Yüksek ateş VE normal tansiyon varsa aciliyet yüksektir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "HighFever" },
+        { "Variable": "SystolicBloodPressure", "Term": "Normal" }
+      ],
+      "OutputTerm": "High"
+    },
+    {
+      "RuleId": "F005",
+      "RuleText": "Büyük VE küçük tansiyon yüksekse aciliyet yüksektir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "SystolicBloodPressure", "Term": "High" },
+        { "Variable": "DiastolicBloodPressure", "Term": "High" }
+      ],
+      "OutputTerm": "High"
+    },
+    {
+      "RuleId": "F006",
+      "RuleText": "Şiddetli ağrı VE normal tansiyon varsa aciliyet yüksektir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "PainScore", "Term": "Severe" },
+        { "Variable": "SystolicBloodPressure", "Term": "Normal" }
+      ],
+      "OutputTerm": "High"
+    },
+    {
+      "RuleId": "F007",
+      "RuleText": "Hafif ateş VE normal büyük tansiyon varsa aciliyet orta düzeydedir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "MildFever" },
+        { "Variable": "SystolicBloodPressure", "Term": "Normal" }
+      ],
+      "OutputTerm": "Medium"
+    },
+    {
+      "RuleId": "F008",
+      "RuleText": "Orta düzey ağrı VE normal ateş varsa aciliyet orta düzeydedir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "PainScore", "Term": "Moderate" },
+        { "Variable": "BodyTemperature", "Term": "Normal" }
+      ],
+      "OutputTerm": "Medium"
+    },
+    {
+      "RuleId": "F009",
+      "RuleText": "Büyük tansiyon yüksek VE ateş normalse aciliyet orta düzeydedir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "SystolicBloodPressure", "Term": "High" },
+        { "Variable": "BodyTemperature", "Term": "Normal" }
+      ],
+      "OutputTerm": "Medium"
+    },
+    {
+      "RuleId": "F010",
+      "RuleText": "Ateş VE tansiyon değerleri normalse aciliyet düşüktür.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "Normal" },
+        { "Variable": "SystolicBloodPressure", "Term": "Normal" },
+        { "Variable": "DiastolicBloodPressure", "Term": "Normal" }
+      ],
+      "OutputTerm": "Low"
+    },
+    {
+      "RuleId": "F011",
+      "RuleText": "Yüksek ateş VE yüksek büyük tansiyon birlikteyse aciliyet kritiktir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "HighFever" },
+        { "Variable": "SystolicBloodPressure", "Term": "High" }
+      ],
+      "OutputTerm": "Critical"
+    },
+    {
+      "RuleId": "F012",
+      "RuleText": "Hafif ateş VE yüksek büyük tansiyon birlikteyse aciliyet yüksektir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "BodyTemperature", "Term": "MildFever" },
+        { "Variable": "SystolicBloodPressure", "Term": "High" }
+      ],
+      "OutputTerm": "High"
+    },
+    {
+      "RuleId": "F013",
+      "RuleText": "Küçük tansiyon yüksek VE ateş normalse aciliyet orta düzeydedir.",
+      "Operator": "AND",
+      "Conditions": [
+        { "Variable": "DiastolicBloodPressure", "Term": "High" },
+        { "Variable": "BodyTemperature", "Term": "Normal" }
+      ],
+      "OutputTerm": "Medium"
+    }
+  ]
+}
