@@ -20,19 +20,29 @@ namespace SmartHospital.Core.Knowledge
             int priority)
         {
             if (string.IsNullOrWhiteSpace(ruleId))
-                throw new ArgumentException("Rule ID cannot be empty.", nameof(ruleId));
+                throw new ArgumentException(
+                    "Kural kimliği boş olamaz.",
+                    nameof(ruleId));
 
             if (string.IsNullOrWhiteSpace(ruleName))
-                throw new ArgumentException("Rule name cannot be empty.", nameof(ruleName));
+                throw new ArgumentException(
+                    "Kural adı boş olamaz.",
+                    nameof(ruleName));
 
             if (conditions == null || conditions.Count == 0)
-                throw new ArgumentException("Conditions cannot be empty.", nameof(conditions));
+                throw new ArgumentException(
+                    "Kural koşulları boş olamaz.",
+                    nameof(conditions));
 
             if (conditions.Exists(fact => fact is null))
-                throw new ArgumentException("Conditions cannot contain null items.", nameof(conditions));
+                throw new ArgumentException(
+                    "Kural koşulları null öğe içeremez.",
+                    nameof(conditions));
 
             if (conclusion == null)
-                throw new ArgumentException("Conclusion cannot be empty.", nameof(conclusion));
+                throw new ArgumentException(
+                    "Kural sonucu boş olamaz.",
+                    nameof(conclusion));
 
             RuleId = ruleId.Trim();
             RuleName = ruleName.Trim();
@@ -45,10 +55,12 @@ namespace SmartHospital.Core.Knowledge
             List<MedicalRule> activatedRules)
         {
             if (activatedRules == null || activatedRules.Count == 0)
-                throw new ArgumentException("No activated rules.");
+                throw new ArgumentException(
+                    "Etkinleştirilmiş kural bulunamadı.");
 
             if (activatedRules.Exists(rule => rule is null))
-                throw new ArgumentException("Activated rules cannot contain null items.");
+                throw new ArgumentException(
+                    "Etkinleştirilmiş kurallar null öğe içeremez.");
 
             MedicalRule selectedRule = activatedRules[0];
 
@@ -59,7 +71,9 @@ namespace SmartHospital.Core.Knowledge
                     selectedRule = rule;
                 }
                 else if (rule.Priority == selectedRule.Priority &&
-                         string.CompareOrdinal(rule.RuleId, selectedRule.RuleId) < 0)
+                         string.CompareOrdinal(
+                             rule.RuleId,
+                             selectedRule.RuleId) < 0)
                 {
                     selectedRule = rule;
                 }

@@ -19,15 +19,15 @@ namespace SmartHospital.Core.Knowledge
         {
             if (string.IsNullOrWhiteSpace(subject))
                 throw new ArgumentException(
-                    "Subject cannot be empty.", nameof(subject));
+                    "Özne boş olamaz.", nameof(subject));
 
             if (string.IsNullOrWhiteSpace(predicate))
                 throw new ArgumentException(
-                    "Predicate cannot be empty.", nameof(predicate));
+                    "Yüklem boş olamaz.", nameof(predicate));
 
             if (string.IsNullOrWhiteSpace(value))
                 throw new ArgumentException(
-                    "Value cannot be empty.", nameof(value));
+                    "Değer boş olamaz.", nameof(value));
 
             string normalizedPredicate = predicate.Trim();
             string? normalizedOperator =
@@ -41,7 +41,7 @@ namespace SmartHospital.Core.Knowledge
                     (">" or ">=" or "<" or "<=" or "==" or "!="))
                 {
                     throw new ArgumentException(
-                        "Invalid comparison operator.",
+                        "Geçersiz karşılaştırma işleci.",
                         nameof(@operator));
                 }
 
@@ -52,14 +52,14 @@ namespace SmartHospital.Core.Knowledge
                     out _))
                 {
                     throw new ArgumentException(
-                        "Comparison value must be numeric.",
+                        "Karşılaştırma değeri sayısal olmalıdır.",
                         nameof(value));
                 }
             }
             else if (normalizedOperator != null)
             {
                 throw new ArgumentException(
-                    "Operator is only allowed for comparisons.",
+                    "İşleç yalnızca karşılaştırmalarda kullanılabilir.",
                     nameof(@operator));
             }
 

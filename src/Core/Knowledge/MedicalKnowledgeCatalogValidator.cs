@@ -11,32 +11,38 @@ namespace SmartHospital.Core.Knowledge
         public static void Validate(string json)
         {
             if (string.IsNullOrWhiteSpace(json))
-                throw new ArgumentException("Catalog JSON cannot be empty.", nameof(json));
+                throw new ArgumentException(
+                    "Bilgi tabanı JSON verisi boş olamaz.",
+                    nameof(json));
 
             using JsonDocument document = JsonDocument.Parse(json);
             JsonElement root = document.RootElement;
 
             if (root.ValueKind != JsonValueKind.Object)
-                throw new InvalidDataException("Catalog root must be an object.");
+                throw new InvalidDataException(
+                    "Bilgi tabanının kök yapısı nesne olmalıdır.");
 
             if (!root.TryGetProperty("Diseases", out JsonElement diseases) ||
                 diseases.ValueKind != JsonValueKind.Array)
-                throw new InvalidDataException("Diseases array is missing.");
+                throw new InvalidDataException(
+                    "Hastalıklar listesi bulunamadı.");
 
             if (!root.TryGetProperty("Rules", out JsonElement rules) ||
                 rules.ValueKind != JsonValueKind.Array)
-                throw new InvalidDataException("Rules array is missing.");
+                throw new InvalidDataException(
+                    "Kurallar listesi bulunamadı.");
 
             HashSet<string> diseaseIds = new HashSet<string>(
                 StringComparer.Ordinal);
 
             foreach (JsonElement disease in diseases.EnumerateArray())
             {
-                string diseaseId = GetRequiredString(disease, "DiseaseId");
+                string diseaseId = GetRequiredString(
+                    disease, "DiseaseId");
 
                 if (!diseaseIds.Add(diseaseId))
                     throw new InvalidDataException(
-                        $"Duplicate DiseaseId: {diseaseId}");
+                        $"Tekrarlanan hastalık kimliği: {diseaseId}");
             }
 
             HashSet<string> ruleIds = new HashSet<string>(
@@ -48,14 +54,23 @@ namespace SmartHospital.Core.Knowledge
 
                 if (!ruleIds.Add(ruleId))
                     throw new InvalidDataException(
-                        $"Duplicate RuleId: {ruleId}");
+                        $"Tekrarlanan kural kimliği: {ruleId}");
 
-                if (!rule.TryGetProperty("Conclusion", out JsonElement conclusion) ||
+                if (!rule.TryGetProperty(
+                    "Conclusion", out JsonElement conclusion) ||
                     conclusion.ValueKind != JsonValueKind.Object)
                     throw new InvalidDataException(
-                        $"Missing conclusion in rule: {ruleId}");
+                        $"Kural sonucu bulunamadı: {ruleId}");
 
-                string subject = GetRequiredString(conclusion, "Subject");
+                string subject = GetRequiredString(
+                    conclusion, "Subject");
+
+                string predicate = GetRequiredString(
+                    conclusion, "Predicate");
+
+                if (predicate == "Comparison")
+                    throw new InvalidDataException(
+                        $"Kural sonucunda Comparison kullanılamaz: {ruleId}");
 
                 if (subject == "Disease")
                 {
@@ -64,7 +79,7 @@ namespace SmartHospital.Core.Knowledge
 
                     if (!diseaseIds.Contains(referencedId))
                         throw new InvalidDataException(
-                            $"Rule {ruleId} references unknown disease: {referencedId}");
+                            $"Kural {ruleId} bilinmeyen hastalığa başvuruyor: {referencedId}");
                 }
             }
         }
@@ -73,12 +88,13 @@ namespace SmartHospital.Core.Knowledge
             JsonElement element, string propertyName)
         {
             if (element.ValueKind != JsonValueKind.Object ||
-                !element.TryGetProperty(propertyName, out JsonElement value) ||
+                !element.TryGetProperty(
+                    propertyName, out JsonElement value) ||
                 value.ValueKind != JsonValueKind.String ||
                 string.IsNullOrWhiteSpace(value.GetString()))
             {
                 throw new InvalidDataException(
-                    $"Missing or invalid property: {propertyName}");
+                    $"Eksik veya geçersiz alan: {propertyName}");
             }
 
             return value.GetString()!.Trim();
