@@ -24,7 +24,6 @@ namespace FuzzySmokeTest
             Yazdir("Bulanık Mantık Doğrulama Testleri");
             Yazdir("---------------------------------");
 
-            // Üçgen ve yamuk üyelik hesapları
             double ucgenTepe = MembershipFunctions.Triangle(37.9, 37.1, 37.9, 38.6);
             double ucgenOrta = MembershipFunctions.Triangle(37.5, 37.1, 37.9, 38.6);
             double ucgenDis = MembershipFunctions.Triangle(39.0, 37.1, 37.9, 38.6);
@@ -37,7 +36,6 @@ namespace FuzzySmokeTest
             KontrolEt("T02 - Yamuk üyelik fonksiyonu hesabı",
                 YakinMi(yamukSag, 1.0) && YakinMi(yamukSol, 1.0) && YakinMi(yamukEgim, 0.5));
 
-            // 0-1 dışındaki üyelik değerini reddetmeli
             bool hataYakalandi = false;
             try
             {
@@ -65,29 +63,40 @@ namespace FuzzySmokeTest
             }
             KontrolEt("T04 - JSON okuma ve üyeliklerin 0-1 aralığında kalması", uyeliklerSinirda);
 
-            // Farklı hasta profillerinde öncelik seviyeleri
-            KontrolEt("T05 - Normal bulgularda Low öncelik",
-                dusukSonuc.UrgencyScore.HasValue && dusukSonuc.Priority == TriagePriority.Low);
+            KontrolEt("T05 - Normal bulgularda Low öncelik ve Türkçe mesaj (Düşük)",
+                dusukSonuc.UrgencyScore.HasValue &&
+                dusukSonuc.Priority == TriagePriority.Low &&
+                dusukSonuc.StatusMessage.Contains("Düşük") &&
+                !dusukSonuc.StatusMessage.Contains("Low"));
 
             VitalSigns ortaHasta = new VitalSigns(115, 75, 37.9m, 2, new List<SymptomObservation>());
             TriageResult ortaSonuc = motor.Evaluate(new TriageInput(ortaHasta, 40));
-            KontrolEt("T06 - Hafif ateşte Medium öncelik",
-                ortaSonuc.UrgencyScore.HasValue && ortaSonuc.Priority == TriagePriority.Medium);
+            KontrolEt("T06 - Hafif ateşte Medium öncelik ve Türkçe mesaj (Orta)",
+                ortaSonuc.UrgencyScore.HasValue &&
+                ortaSonuc.Priority == TriagePriority.Medium &&
+                ortaSonuc.StatusMessage.Contains("Orta") &&
+                !ortaSonuc.StatusMessage.Contains("Medium"));
 
             VitalSigns yuksekHasta = new VitalSigns(115, 75, 39.2m, 2, new List<SymptomObservation>());
             TriageResult yuksekSonuc = motor.Evaluate(new TriageInput(yuksekHasta, 45));
-            KontrolEt("T07 - Yüksek ateşte High öncelik",
-                yuksekSonuc.UrgencyScore.HasValue && yuksekSonuc.Priority == TriagePriority.High);
+            KontrolEt("T07 - Yüksek ateşte High öncelik ve Türkçe mesaj (Yüksek)",
+                yuksekSonuc.UrgencyScore.HasValue &&
+                yuksekSonuc.Priority == TriagePriority.High &&
+                yuksekSonuc.StatusMessage.Contains("Yüksek") &&
+                !yuksekSonuc.StatusMessage.Contains("High"));
 
-            // Mamdani AND (min) ve OR (max) kontrolü
             VitalSigns andHasta = new VitalSigns(125, 80, 38.6m, 9, new List<SymptomObservation>());
             TriageResult andSonuc = motor.Evaluate(new TriageInput(andHasta, 50));
             FuzzyRuleTrace? f002 = KuralBul(andSonuc.RuleTraces, "F002");
 
             VitalSigns kritikHasta = new VitalSigns(190, 95, 39.5m, 9, new List<SymptomObservation>());
             TriageResult kritikSonuc = motor.Evaluate(new TriageInput(kritikHasta, 60));
-            KontrolEt("T08 - AND kuralında min hesabı ve Critical öncelik",
-                f002 != null && YakinMi(f002.FiringStrength, 0.5) && kritikSonuc.Priority == TriagePriority.Critical);
+            KontrolEt("T08 - AND kuralında min hesabı, Critical öncelik ve Türkçe mesaj (Kritik)",
+                f002 != null &&
+                YakinMi(f002.FiringStrength, 0.5) &&
+                kritikSonuc.Priority == TriagePriority.Critical &&
+                kritikSonuc.StatusMessage.Contains("Kritik") &&
+                !kritikSonuc.StatusMessage.Contains("Critical"));
 
             VitalSigns orHasta = new VitalSigns(174, 75, 36.6m, 1, new List<SymptomObservation>());
             TriageResult orSonuc = motor.Evaluate(new TriageInput(orHasta, 55));
@@ -95,20 +104,54 @@ namespace FuzzySmokeTest
             KontrolEt("T09 - OR kuralında max hesabı",
                 f001 != null && YakinMi(f001.FiringStrength, 0.6));
 
-            // Ağrı ölçülmemişse (null) sıfır kabul edilmemeli
-            VitalSigns agrisizHasta = new VitalSigns(115, 75, 36.6m, null, new List<SymptomObservation>());
-            TriageResult agrisizSonuc = motor.Evaluate(new TriageInput(agrisizHasta, 25));
-            bool agriEklenmedi = true;
-            for (int i = 0; i < agrisizSonuc.Memberships.Count; i++)
+            // Kısmi eksik ölçümlerde null alanlar sıfır sayılmamalı
+            VitalSigns kismiHasta1 = new VitalSigns(null, null, 39.5m, 9, new List<SymptomObservation>());
+            TriageResult kismiSonuc1 = motor.Evaluate(new TriageInput(kismiHasta1, 40));
+            bool tansiyonEklenmedi = true;
+            for (int i = 0; i < kismiSonuc1.Memberships.Count; i++)
             {
-                if (agrisizSonuc.Memberships[i].VariableName == "PainScore")
+                string ad = kismiSonuc1.Memberships[i].VariableName;
+                if (ad == "SystolicBloodPressure" || ad == "DiastolicBloodPressure")
                 {
-                    agriEklenmedi = false;
+                    tansiyonEklenmedi = false;
                 }
             }
-            KontrolEt("T10 - Null ağrı değerinin sıfır sayılmaması", agriEklenmedi);
 
-            // Kırpma, birleştirme ve Centroid (pay / payda) uyumu
+            VitalSigns kismiHasta2 = new VitalSigns(115, 75, null, null, new List<SymptomObservation>());
+            TriageResult kismiSonuc2 = motor.Evaluate(new TriageInput(kismiHasta2, 35));
+            bool sicaklikVeAgriEklenmedi = true;
+            for (int i = 0; i < kismiSonuc2.Memberships.Count; i++)
+            {
+                string ad = kismiSonuc2.Memberships[i].VariableName;
+                if (ad == "BodyTemperature" || ad == "PainScore")
+                {
+                    sicaklikVeAgriEklenmedi = false;
+                }
+            }
+            FuzzyRuleTrace? kismiF003 = KuralBul(kismiSonuc2.RuleTraces, "F003");
+
+            VitalSigns kismiHasta3 = new VitalSigns(190, null, null, null, new List<SymptomObservation>());
+            TriageResult kismiSonuc3 = motor.Evaluate(new TriageInput(kismiHasta3));
+
+            KontrolEt("T10 - Kısmi eksik ölçümlerin sıfır kabul edilmemesi",
+                tansiyonEklenmedi &&
+                kismiSonuc1.Priority == TriagePriority.Critical &&
+                sicaklikVeAgriEklenmedi &&
+                kismiF003 != null &&
+                YakinMi(kismiF003.FiringStrength, 0.0) &&
+                kismiSonuc2.Priority == TriagePriority.Indeterminate &&
+                kismiSonuc3.Priority == TriagePriority.Critical);
+
+            // Tamamen eksik ölçümlerde puan null ve durum Belirsiz olmalı
+            VitalSigns tamEksikHasta = new VitalSigns(null, null, null, null, new List<SymptomObservation>());
+            TriageResult tamEksikSonuc = motor.Evaluate(new TriageInput(tamEksikHasta));
+            KontrolEt("T11 - Tamamen eksik ölçümlerde null puan ve Belirsiz durumu",
+                tamEksikSonuc.Memberships.Count == 0 &&
+                tamEksikSonuc.CentroidDenominator == 0.0 &&
+                !tamEksikSonuc.UrgencyScore.HasValue &&
+                tamEksikSonuc.Priority == TriagePriority.Indeterminate &&
+                tamEksikSonuc.StatusMessage.Contains("Belirsiz"));
+
             bool ciktiTutarli = andSonuc.AggregatedOutput.Count > 0 && andSonuc.CentroidDenominator > 0;
             for (int p = 0; p < andSonuc.AggregatedOutput.Count; p++)
             {
@@ -124,58 +167,69 @@ namespace FuzzySmokeTest
                 }
             }
             double hesaplananPuan = andSonuc.CentroidNumerator / andSonuc.CentroidDenominator;
-            KontrolEt("T11 - Kırpma, birleşim ve Centroid tutarlılığı",
+            KontrolEt("T12 - Kırpma, birleşim ve Centroid tutarlılığı",
                 ciktiTutarli && andSonuc.UrgencyScore.HasValue && YakinMi(andSonuc.UrgencyScore.Value, hesaplananPuan));
 
-            // Hiçbir kural çalışmadığında payda 0, puan null olmalı
-            FuzzyTriageConfig tekKuralliAyar = new FuzzyTriageConfig();
-            tekKuralliAyar.SampleStep = 5.0;
-
-            FuzzyVariableDefinition agriDegiskeni = new FuzzyVariableDefinition
-            {
-                VariableName = "PainScore",
-                Min = 0.0,
-                Max = 10.0
-            };
-            agriDegiskeni.Terms.Add(new FuzzyTermDefinition
-            {
-                Name = "Severe",
-                Shape = "Trapezoid",
-                Points = new List<double> { 7.0, 8.0, 10.0, 10.0 }
-            });
-            tekKuralliAyar.Inputs.Add(agriDegiskeni);
-
-            tekKuralliAyar.Output = new FuzzyVariableDefinition
-            {
-                VariableName = "UrgencyScore",
-                Min = 0.0,
-                Max = 100.0
-            };
-            tekKuralliAyar.Output.Terms.Add(new FuzzyTermDefinition
-            {
-                Name = "Critical",
-                Shape = "Trapezoid",
-                Points = new List<double> { 80.0, 90.0, 100.0, 100.0 }
-            });
-
-            FuzzyRuleDefinition tekKural = new FuzzyRuleDefinition
-            {
-                RuleId = "Z001",
-                RuleText = "Şiddetli ağrı varsa aciliyet kritiktir.",
-                Operator = "AND",
-                OutputTerm = "Critical"
-            };
-            tekKural.Conditions.Add(new FuzzyConditionDefinition { Variable = "PainScore", Term = "Severe" });
-            tekKuralliAyar.Rules.Add(tekKural);
-
-            FuzzyTriageEngine sifirPaydaMotoru = new FuzzyTriageEngine(tekKuralliAyar);
+            FuzzyTriageEngine sifirPaydaMotoru = new FuzzyTriageEngine(OrnekAyarOlustur());
             VitalSigns hafifAgrili = new VitalSigns(120, 80, 36.6m, 2, new List<SymptomObservation>());
             TriageResult sifirSonuc = sifirPaydaMotoru.Evaluate(new TriageInput(hafifAgrili));
-
-            KontrolEt("T12 - Sıfır paydada null puan ve Indeterminate öncelik",
+            KontrolEt("T13 - Kural tetiklenmediğinde sıfır payda ve Indeterminate öncelik",
                 sifirSonuc.CentroidDenominator == 0.0 &&
                 !sifirSonuc.UrgencyScore.HasValue &&
                 sifirSonuc.Priority == TriagePriority.Indeterminate);
+
+            bool gecersizAralikEngellendi = false;
+            try
+            {
+                FuzzyTriageConfig hataliAralik = OrnekAyarOlustur();
+                hataliAralik.Inputs[0].Min = 20.0;
+                hataliAralik.Inputs[0].Max = 10.0;
+                FuzzyTriageEngine m1 = new FuzzyTriageEngine(hataliAralik);
+            }
+            catch (ArgumentException)
+            {
+                gecersizAralikEngellendi = true;
+            }
+            KontrolEt("T14 - Yapılandırmada geçersiz Min-Max aralığının engellenmesi", gecersizAralikEngellendi);
+
+            bool tanimsizTerimEngellendi = false;
+            bool tanimsizCikisEngellendi = false;
+            try
+            {
+                FuzzyTriageConfig hataliTerim = OrnekAyarOlustur();
+                hataliTerim.Rules[0].Conditions[0].Term = "OlmayanTerim";
+                FuzzyTriageEngine m2 = new FuzzyTriageEngine(hataliTerim);
+            }
+            catch (ArgumentException)
+            {
+                tanimsizTerimEngellendi = true;
+            }
+
+            try
+            {
+                FuzzyTriageConfig hataliCikis = OrnekAyarOlustur();
+                hataliCikis.Rules[0].OutputTerm = "OlmayanCikis";
+                FuzzyTriageEngine m3 = new FuzzyTriageEngine(hataliCikis);
+            }
+            catch (ArgumentException)
+            {
+                tanimsizCikisEngellendi = true;
+            }
+            KontrolEt("T15 - Yapılandırmada tanımsız giriş ve çıkış terimlerinin engellenmesi",
+                tanimsizTerimEngellendi && tanimsizCikisEngellendi);
+
+            bool kucukAdimEngellendi = false;
+            try
+            {
+                FuzzyTriageConfig kucukAdim = OrnekAyarOlustur();
+                kucukAdim.SampleStep = 0.0001;
+                FuzzyTriageEngine m4 = new FuzzyTriageEngine(kucukAdim);
+            }
+            catch (ArgumentException)
+            {
+                kucukAdimEngellendi = true;
+            }
+            KontrolEt("T16 - Yapılandırmada aşırı küçük örnekleme adımının engellenmesi", kucukAdimEngellendi);
 
             Yazdir("---------------------------------");
             Yazdir("Sonuç: " + gecenSayisi + "/" + toplamSayisi + " test geçti.");
@@ -191,6 +245,51 @@ namespace FuzzySmokeTest
             }
 
             return 1;
+        }
+
+        private static FuzzyTriageConfig OrnekAyarOlustur()
+        {
+            FuzzyTriageConfig ayar = new FuzzyTriageConfig();
+            ayar.SampleStep = 5.0;
+
+            FuzzyVariableDefinition agri = new FuzzyVariableDefinition
+            {
+                VariableName = "PainScore",
+                Min = 0.0,
+                Max = 10.0
+            };
+            agri.Terms.Add(new FuzzyTermDefinition
+            {
+                Name = "Severe",
+                Shape = "Trapezoid",
+                Points = new List<double> { 7.0, 8.0, 10.0, 10.0 }
+            });
+            ayar.Inputs.Add(agri);
+
+            ayar.Output = new FuzzyVariableDefinition
+            {
+                VariableName = "UrgencyScore",
+                Min = 0.0,
+                Max = 100.0
+            };
+            ayar.Output.Terms.Add(new FuzzyTermDefinition
+            {
+                Name = "Critical",
+                Shape = "Trapezoid",
+                Points = new List<double> { 80.0, 90.0, 100.0, 100.0 }
+            });
+
+            FuzzyRuleDefinition kural = new FuzzyRuleDefinition
+            {
+                RuleId = "Z001",
+                RuleText = "Şiddetli ağrı varsa aciliyet kritiktir.",
+                Operator = "AND",
+                OutputTerm = "Critical"
+            };
+            kural.Conditions.Add(new FuzzyConditionDefinition { Variable = "PainScore", Term = "Severe" });
+            ayar.Rules.Add(kural);
+
+            return ayar;
         }
 
         private static FuzzyRuleTrace? KuralBul(IReadOnlyList<FuzzyRuleTrace> izler, string kuralId)

@@ -4,13 +4,17 @@ Bulanık Mantık Doğrulama Testleri
 [GEÇTİ] T02 - Yamuk üyelik fonksiyonu hesabı
 [GEÇTİ] T03 - 0-1 dışı üyelik değerinin reddedilmesi
 [GEÇTİ] T04 - JSON okuma ve üyeliklerin 0-1 aralığında kalması
-[GEÇTİ] T05 - Normal bulgularda Low öncelik
-[GEÇTİ] T06 - Hafif ateşte Medium öncelik
-[GEÇTİ] T07 - Yüksek ateşte High öncelik
-[GEÇTİ] T08 - AND kuralında min hesabı ve Critical öncelik
+[GEÇTİ] T05 - Normal bulgularda Low öncelik ve Türkçe mesaj (Düşük)
+[GEÇTİ] T06 - Hafif ateşte Medium öncelik ve Türkçe mesaj (Orta)
+[GEÇTİ] T07 - Yüksek ateşte High öncelik ve Türkçe mesaj (Yüksek)
+[GEÇTİ] T08 - AND kuralında min hesabı, Critical öncelik ve Türkçe mesaj (Kritik)
 [GEÇTİ] T09 - OR kuralında max hesabı
-[GEÇTİ] T10 - Null ağrı değerinin sıfır sayılmaması
-[GEÇTİ] T11 - Kırpma, birleşim ve Centroid tutarlılığı
-[GEÇTİ] T12 - Sıfır paydada null puan ve Indeterminate öncelik
+[GEÇTİ] T10 - Kısmi eksik ölçümlerin sıfır kabul edilmemesi
+[GEÇTİ] T11 - Tamamen eksik ölçümlerde null puan ve Belirsiz durumu
+[GEÇTİ] T12 - Kırpma, birleşim ve Centroid tutarlılığı
+[GEÇTİ] T13 - Kural tetiklenmediğinde sıfır payda ve Indeterminate öncelik
+[GEÇTİ] T14 - Yapılandırmada geçersiz Min-Max aralığının engellenmesi
+[GEÇTİ] T15 - Yapılandırmada tanımsız giriş ve çıkış terimlerinin engellenmesi
+[GEÇTİ] T16 - Yapılandırmada aşırı küçük örnekleme adımının engellenmesi
 ---------------------------------
-Sonuç: 12/12 test geçti.
+Sonuç: 16/16 test geçti.
