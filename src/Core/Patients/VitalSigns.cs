@@ -6,35 +6,68 @@ namespace SmartHospital.Core.Patients
 {
     public class VitalSigns
     {
-        public int SystolicBloodPressure { get; }
+        public int? SystolicBloodPressure { get; }
 
-        public int DiastolicBloodPressure { get; }
+        public int? DiastolicBloodPressure { get; }
 
-        public decimal BodyTemperature { get; }
+        public decimal? BodyTemperature { get; }
 
         public int? PainScore { get; }
 
         public IReadOnlyList<SymptomObservation> Symptoms { get; }
 
         public VitalSigns(
-            int systolicBloodPressure,
-            int diastolicBloodPressure,
-            decimal bodyTemperature,
+            int? systolicBloodPressure,
+            int? diastolicBloodPressure,
+            decimal? bodyTemperature,
             int? painScore,
             List<SymptomObservation> symptoms)
         {
+            if (systolicBloodPressure.HasValue &&
+                systolicBloodPressure.Value <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(systolicBloodPressure),
+                    "Sistolik kan basıncı pozitif olmalıdır.");
+            }
+
+            if (diastolicBloodPressure.HasValue &&
+                diastolicBloodPressure.Value <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(diastolicBloodPressure),
+                    "Diyastolik kan basıncı pozitif olmalıdır.");
+            }
+
+            if (bodyTemperature.HasValue &&
+                bodyTemperature.Value <= 0)
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(bodyTemperature),
+                    "Vücut sıcaklığı pozitif olmalıdır.");
+            }
+
+            if (systolicBloodPressure.HasValue &&
+                diastolicBloodPressure.HasValue &&
+                diastolicBloodPressure.Value >=
+                systolicBloodPressure.Value)
+            {
+                throw new ArgumentException(
+                    "Diyastolik kan basıncı sistolik kan basıncından düşük olmalıdır.");
+            }
+
             if (painScore.HasValue &&
                 (painScore.Value < 0 || painScore.Value > 10))
             {
                 throw new ArgumentOutOfRangeException(
                     nameof(painScore),
-                    "Pain score must be between 0 and 10.");
+                    "Ağrı puanı 0 ile 10 arasında olmalıdır.");
             }
 
             if (symptoms == null)
             {
                 throw new ArgumentException(
-                    "Symptoms cannot be null.",
+                    "Belirti listesi null olamaz.",
                     nameof(symptoms));
             }
 
@@ -43,7 +76,7 @@ namespace SmartHospital.Core.Patients
                 if (symptoms[i] is null)
                 {
                     throw new ArgumentException(
-                        "Symptoms cannot contain null items.",
+                        "Belirti listesi null öğe içeremez.",
                         nameof(symptoms));
                 }
             }
@@ -56,7 +89,7 @@ namespace SmartHospital.Core.Patients
                         symptoms[j].SymptomCode)
                     {
                         throw new ArgumentException(
-                            "Duplicate symptom codes are not allowed.",
+                            "Tekrarlanan belirti kodlarına izin verilmez.",
                             nameof(symptoms));
                     }
                 }
