@@ -181,9 +181,11 @@ Check("Kısmi kaynak ayrılmaz: ameliyathane yokken YB+ameliyathane talebi redde
     !ledger.TryReserve(Guid.NewGuid(), smallHospital.HospitalId, null, new HospitalResource(0, 1, 1), now, out _, out _) &&
     ledger.Available(smallHospital.HospitalId).IcuBeds == 1);
 Guid request = Guid.NewGuid();
-ledger.TryReserve(request, smallHospital.HospitalId, Guid.NewGuid(), new HospitalResource(1, 0, 0), now, out _, out _);
-ledger.TryReserve(request, smallHospital.HospitalId, Guid.NewGuid(), new HospitalResource(1, 0, 0), now, out _, out _);
-Check("Aynı RequestId tekrar edilince kapasite iki kez düşmez", ledger.Available(smallHospital.HospitalId).GeneralBeds == 0 && ledger.Allocations.Count == 1);
+Guid reservationOwner = Guid.NewGuid();
+bool firstReserved = ledger.TryReserve(request, smallHospital.HospitalId, reservationOwner, new HospitalResource(1, 0, 0), now, out _, out _);
+bool sameReserved = ledger.TryReserve(request, smallHospital.HospitalId, reservationOwner, new HospitalResource(1, 0, 0), now, out _, out _);
+Check("Aynı RequestId ve aynı içerik tekrar edilince kapasite iki kez düşmez", firstReserved && sameReserved && ledger.Available(smallHospital.HospitalId).GeneralBeds == 0 && ledger.Allocations.Count == 1);
+Check("Aynı RequestId farklı vakaya aitse reddedilir", !ledger.TryReserve(request, smallHospital.HospitalId, Guid.NewGuid(), new HospitalResource(1, 0, 0), now, out _, out _));
 Throws<InvalidOperationException>("İzin verilmeyen durum geçişi reddedilir (Created → PatientReached)",
     () => flu.Case.TransitionTo(CaseStatus.PatientReached));
 Throws<InvalidOperationException>("Tanı tıbbi değerlendirmeden önce doğrulanamaz",

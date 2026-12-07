@@ -96,25 +96,34 @@ public sealed class HospitalDatabase
             """);
     }
 
-    public void SavePatient(Patient patient)
+    public void SavePatient(Patient patient) => SavePatient(patient, null, null);
+
+    private void SavePatient(Patient patient, SqliteConnection? connection, SqliteTransaction? transaction)
     {
         ArgumentNullException.ThrowIfNull(patient);
-        Execute("""
+        // Hasta kimliği sabittir; aynı ID'ye farklı doğum tarihi veya cinsiyet yazılamaz.
+        int changed = ExecuteWrite(connection, transaction, """
             INSERT INTO Patients (PatientId, FullName, BirthDate, Sex, CreatedAtUtc)
             VALUES ($id, $name, $birth, $sex, $created)
-            ON CONFLICT(PatientId) DO UPDATE SET FullName = excluded.FullName;
+            ON CONFLICT(PatientId) DO UPDATE SET FullName = excluded.FullName
+            WHERE Patients.BirthDate = excluded.BirthDate AND Patients.Sex = excluded.Sex;
             """,
             ("$id", patient.PatientId.ToString()), ("$name", patient.FullName),
             ("$birth", patient.BirthDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)),
             ("$sex", (int)patient.Sex), ("$created", Time(patient.CreatedAtUtc)));
+        if (changed != 1)
+            throw new InvalidOperationException("Hasta kimliği farklı bir hasta kaydına ait.");
     }
 
     /// <summary>Vakayı ekler veya son durumunu günceller. Gözlemler ve kimlikler değişmez.</summary>
-    public void SaveCase(PatientCase patientCase)
+    public void SaveCase(PatientCase patientCase) => SaveCase(patientCase, null, null);
+
+    private void SaveCase(PatientCase patientCase, SqliteConnection? connection, SqliteTransaction? transaction)
     {
         ArgumentNullException.ThrowIfNull(patientCase);
         VitalSigns vitals = patientCase.Observations;
-        Execute("""
+        // Çakışma denetimi aynı SQL ifadesinde yapılır; kontrol ve yazma arasında yarış oluşmaz.
+        int changed = ExecuteWrite(connection, transaction, """
             INSERT INTO Cases (CaseId, PatientId, Origin, CreatedAtUtc, AgeAtCase, Systolic, Diastolic, Temperature, Pain,
                 Symptoms, Labs, IncidentNodeId, IncidentStreetId, Status, HospitalId, TriagePriority, UrgencyScore, Suspected,
                 VerifiedDiseaseId, VerificationSource, VerifiedAtUtc, ClosedAtUtc, LastNote)
@@ -124,7 +133,13 @@ public sealed class HospitalDatabase
                 IncidentStreetId = excluded.IncidentStreetId, Status = excluded.Status, HospitalId = excluded.HospitalId,
                 TriagePriority = excluded.TriagePriority, UrgencyScore = excluded.UrgencyScore, Suspected = excluded.Suspected,
                 VerifiedDiseaseId = excluded.VerifiedDiseaseId, VerificationSource = excluded.VerificationSource,
-                VerifiedAtUtc = excluded.VerifiedAtUtc, ClosedAtUtc = excluded.ClosedAtUtc, LastNote = excluded.LastNote;
+                VerifiedAtUtc = excluded.VerifiedAtUtc, ClosedAtUtc = excluded.ClosedAtUtc, LastNote = excluded.LastNote
+            WHERE Cases.PatientId = excluded.PatientId AND Cases.Origin = excluded.Origin
+                AND Cases.CreatedAtUtc = excluded.CreatedAtUtc AND Cases.AgeAtCase = excluded.AgeAtCase
+                AND Cases.IncidentNodeId = excluded.IncidentNodeId
+                AND Cases.Systolic IS excluded.Systolic AND Cases.Diastolic IS excluded.Diastolic
+                AND Cases.Temperature IS excluded.Temperature AND Cases.Pain IS excluded.Pain
+                AND Cases.Symptoms = excluded.Symptoms;
             """,
             ("$id", patientCase.CaseId.ToString()), ("$patient", patientCase.PatientId.ToString()),
             ("$origin", (int)patientCase.Origin), ("$created", Time(patientCase.CreatedAtUtc)), ("$age", patientCase.AgeAtCase),
@@ -139,24 +154,57 @@ public sealed class HospitalDatabase
             ("$verified", patientCase.VerifiedDiseaseId), ("$source", patientCase.VerificationSource),
             ("$verifiedAt", patientCase.VerifiedAtUtc is { } v ? Time(v) : null),
             ("$closed", patientCase.ClosedAtUtc is { } c ? Time(c) : null), ("$note", patientCase.LastNote));
+        if (changed != 1)
+            throw new InvalidOperationException("Vaka kimliği farklı veya değişmez alanları uyuşmayan bir kayda ait.");
     }
 
-    /// <summary>Geçmiş kaydı ekler. Aynı kaynak vakadan ikinci kayıt oluşmaz.</summary>
-    public bool AddHistoryEntry(MedicalHistoryEntry entry)
+    /// <summary>Hasta, vaka ve kapanış geçmişini tek işlemde kaydeder. Hata halinde tamamı geri alınır.</summary>
+    public void SavePatientAndCase(Patient patient, PatientCase patientCase)
+    {
+        ArgumentNullException.ThrowIfNull(patient);
+        ArgumentNullException.ThrowIfNull(patientCase);
+        if (patient.PatientId != patientCase.PatientId)
+            throw new ArgumentException("Hasta ve vaka kimliği eşleşmiyor.");
+
+        using SqliteConnection connection = Open();
+        using SqliteTransaction transaction = connection.BeginTransaction();
+        SavePatient(patient, connection, transaction);
+        SaveCase(patientCase, connection, transaction);
+        if (patientCase.Status == CaseStatus.Discharged && patientCase.ClosedAtUtc is { } closed)
+        {
+            string? disease = patientCase.VerifiedDiseaseId;
+            string summary = disease is null
+                ? $"Taburcu — doğrulanmış tanı yok; çıkarım önerileri: {string.Join(", ", patientCase.SuspectedDiseaseIds)}"
+                : $"Doğrulanmış tanı {disease} ({patientCase.VerificationSource})";
+            var entry = new MedicalHistoryEntry(Guid.NewGuid(), patient.PatientId, patientCase.CaseId,
+                patientCase.VerifiedAtUtc ?? closed, disease, disease is not null, summary);
+            AddHistoryEntry(entry, connection, transaction);
+        }
+        transaction.Commit();
+    }
+
+    /// <summary>Geçmişi ekler; doğrulanmamış kayıt sonradan doğrulanabilir, ikinci kayıt açılmaz.</summary>
+    public bool AddHistoryEntry(MedicalHistoryEntry entry) => AddHistoryEntry(entry, null, null);
+
+    private bool AddHistoryEntry(MedicalHistoryEntry entry, SqliteConnection? connection, SqliteTransaction? transaction)
     {
         ArgumentNullException.ThrowIfNull(entry);
         if (entry.SourceCaseId is { } caseId)
         {
-            string? owner = Scalar("SELECT PatientId FROM Cases WHERE CaseId = $id", ("$id", caseId.ToString())) as string;
+            string? owner = ScalarRead(connection, transaction, "SELECT PatientId FROM Cases WHERE CaseId = $id", ("$id", caseId.ToString())) as string;
             if (owner is not null && Guid.Parse(owner) != entry.PatientId)
             {
                 throw new InvalidOperationException("Geçmiş kaydının kaynak vakası aynı hastaya ait olmalıdır.");
             }
         }
 
-        int changed = Execute("""
+        // Aynı vakadan ikinci geçmiş satırı açma; yalnızca doğrulanmamıştan doğrulanmışa yükselt.
+        int changed = ExecuteWrite(connection, transaction, """
             INSERT OR IGNORE INTO History (EntryId, PatientId, SourceCaseId, RecordedAtUtc, DiseaseId, IsVerified, Summary)
-            VALUES ($id, $patient, $case, $recorded, $disease, $verified, $summary);
+            VALUES ($id, $patient, $case, $recorded, $disease, $verified, $summary)
+            ON CONFLICT(SourceCaseId) DO UPDATE SET RecordedAtUtc = excluded.RecordedAtUtc,
+                DiseaseId = excluded.DiseaseId, IsVerified = excluded.IsVerified, Summary = excluded.Summary
+            WHERE History.PatientId = excluded.PatientId AND History.IsVerified = 0 AND excluded.IsVerified = 1;
             """,
             ("$id", entry.EntryId.ToString()), ("$patient", entry.PatientId.ToString()), ("$case", entry.SourceCaseId?.ToString()),
             ("$recorded", Time(entry.RecordedAtUtc)), ("$disease", entry.DiseaseId), ("$verified", entry.IsVerified ? 1 : 0),
@@ -289,6 +337,30 @@ public sealed class HospitalDatabase
         var connection = new SqliteConnection(connectionString);
         connection.Open();
         return connection;
+    }
+
+    private int ExecuteWrite(SqliteConnection? connection, SqliteTransaction? transaction, string sql,
+        params (string Name, object? Value)[] parameters)
+    {
+        if (connection is null)
+            return Execute(sql, parameters);
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        Bind(command, parameters);
+        return command.ExecuteNonQuery();
+    }
+
+    private object? ScalarRead(SqliteConnection? connection, SqliteTransaction? transaction, string sql,
+        params (string Name, object? Value)[] parameters)
+    {
+        if (connection is null)
+            return Scalar(sql, parameters);
+        using SqliteCommand command = connection.CreateCommand();
+        command.Transaction = transaction;
+        command.CommandText = sql;
+        Bind(command, parameters);
+        return command.ExecuteScalar();
     }
 
     private int Execute(string sql, params (string Name, object? Value)[] parameters)

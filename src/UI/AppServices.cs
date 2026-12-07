@@ -126,8 +126,8 @@ public sealed class AppServices
 
     private void Persist(CaseRecord record) => Guard(() =>
     {
-        Database.SavePatient(record.Patient);
-        Database.SaveCase(record.Case);
+        // Bir hata hasta, vaka ve kapanış geçmişinden yalnız bir bölümünü yazmamalı.
+        Database.SavePatientAndCase(record.Patient, record.Case);
     });
 
     private void Guard(Action action)
