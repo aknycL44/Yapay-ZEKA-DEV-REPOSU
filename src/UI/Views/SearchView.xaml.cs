@@ -21,6 +21,7 @@ public partial class SearchView : UserControl
     private MapRenderer renderer = null!;
     private SearchResult? selected;
     private Graph? comparedGraph;
+    private bool comparedLiveTraffic;
     private IReadOnlyDictionary<Guid, EdgeCondition>? comparedConditions;
 
     public SearchView()
@@ -46,7 +47,7 @@ public partial class SearchView : UserControl
         services.Traffic.Changed += (_, _) => Dispatcher.Invoke(() =>
         {
             // Önceki sonuçlar kendi değişmez graf görüntüsüne aittir; yeni trafik için yeniden karşılaştırmak gerekir.
-            if (comparedGraph is not null && comparedGraph != services.Map.BaseGraph && !ReferenceEquals(comparedGraph, services.Traffic.CurrentGraph))
+            if (comparedGraph is not null && comparedLiveTraffic && !ReferenceEquals(comparedGraph, services.Traffic.CurrentGraph))
             {
                 ComparisonNote.Text = "⚠ Trafik/yol durumu değişti. Tablodaki sonuçlar önceki graf görüntüsüne aittir; güncel durum için yeniden karşılaştırın.";
             }
@@ -75,7 +76,8 @@ public partial class SearchView : UserControl
 
         // Karşılaştırma girdisi: o anki değişmez graf görüntüsü. Sonradan trafik değişse de bu kopya değişmez.
         // Graf ve koşullar aynı kilit altında alınır; başarısız karşılaştırma eski sonucu bozmaz.
-        var snapshot = UseLiveTraffic.IsChecked == true
+        bool liveRequested = UseLiveTraffic.IsChecked == true;
+        var snapshot = liveRequested
             ? services.Traffic.CaptureSnapshot()
             : (Graph: services.Map.BaseGraph, Conditions: (IReadOnlyDictionary<Guid, EdgeCondition>)new Dictionary<Guid, EdgeCondition>());
         var session = new ComparisonSession(Guid.NewGuid(), snapshot.Graph.GraphId, start.NodeId, goal.NodeId, metric,
@@ -98,6 +100,7 @@ public partial class SearchView : UserControl
         }
 
         comparedGraph = snapshot.Graph;
+        comparedLiveTraffic = liveRequested;
         comparedConditions = snapshot.Conditions;
         ResultGrid.ItemsSource = rows;
         CostColumn.Header = metric == CostMetric.Distance ? "Maliyet (m)" : "Maliyet (sn)";

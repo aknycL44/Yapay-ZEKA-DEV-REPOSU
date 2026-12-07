@@ -432,7 +432,9 @@ public sealed class SimulationEngine
     private void Discharge(CaseRecord record)
     {
         PatientCase c = record.Case;
-        Transition(record, CaseStatus.Discharged, "Kapanış kaydı tamamlandı, kaynaklar serbest bırakıldı.");
+        // Kapanış zamanı ve kaynak bırakma tamamlanmadan kalıcılık olayı yayınlanmaz.
+        // Böylece UI tek işlemde taburcu durumu, kapanış zamanı ve geçmişi birlikte kaydeder.
+        c.TransitionTo(CaseStatus.Discharged, "Kapanış kaydı tamamlandı, kaynaklar serbest bırakıldı.");
         int released = Ledger.ReleaseCase(c.CaseId);
         c.Close(NowUtc);
 
