@@ -60,18 +60,6 @@
       "Sources": [
         { "Title": "Hypertension — Fact sheet", "Publisher": "Dünya Sağlık Örgütü (WHO)", "Url": "https://www.who.int/news-room/fact-sheets/detail/hypertension" }
       ]
-    },
-    {
-      "DiseaseId": "D006",
-      "TurkishName": "Apandisit şüphesi",
-      "Category": "Genel cerrahi",
-      "Summary": "Apendiksin iltihaplanmasıdır. Karın ağrısı, iştahsızlık ve hafif ateş görülebilir; cerrahi değerlendirme gerektirir.",
-      "TypicalFindings": [ "Sağ alt karın ağrısı", "Hafif ateş", "İştahsızlık" ],
-      "RequiredSpecialty": "Genel Cerrahi",
-      "EducationalInterventionCategory": "Cerrahi değerlendirme ve ameliyat",
-      "Sources": [
-        { "Title": "Appendicitis", "Publisher": "MedlinePlus (ABD Ulusal Tıp Kütüphanesi)", "Url": "https://medlineplus.gov/appendicitis.html" }
-      ]
     }
   ]
 }

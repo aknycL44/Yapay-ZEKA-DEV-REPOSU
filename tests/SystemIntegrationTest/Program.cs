@@ -158,7 +158,7 @@ Check("Üretilen ölçümler tutarlı (diyastolik < sistolik, ağrı 0–10, tek
 Check("Olay düğümü kendi sokağının üzerinde",
     generated.All(g => g.Case.IncidentStreetId is { } s && map.NodesOf(map.FindStreet(s)!).Contains(g.Case.IncidentNodeId)));
 Check("Çocuk hastalar (<16) yalnız çocuk profilinden üretilir ve yaşlı profili 65 altına düşmez",
-    generated.Where(g => g.Case.AgeAtCase < 16).All(g => g.Case.Observations.Symptoms.Any(s => s.SymptomCode == "FEVER" || s.SymptomCode == "ABDOMINAL_PAIN")));
+    generated.Where(g => g.Case.AgeAtCase < 16).All(g => g.Case.Observations.Symptoms.Any(s => s.SymptomCode == "FEVER")));
 string[] hiddenIds = profiles.Select(p => p.HiddenDiseaseId).Concat(profiles.Select(p => p.ProfileId)).ToArray();
 bool leak = generated.Any(g => ObservationFactBuilder.Build(g.Case, null)
     .Any(f => f.Proposition.Subject == "Disease" || hiddenIds.Contains(f.Proposition.Value) || hiddenIds.Contains(f.Proposition.Subject)));

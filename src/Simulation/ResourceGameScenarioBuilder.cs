@@ -49,7 +49,7 @@ public static class ResourceGameScenarioBuilder
             requests.Add(new ResourceRequest(StableIds.From("game-sample", "chest"), RequestSide.Emergency, null,
                 "Örnek acil · göğüs ağrısı", new ResourceRequirement(0, 1), 8, 3));
             requests.Add(new ResourceRequest(StableIds.From("game-sample", "abdomen"), RequestSide.Emergency, null,
-                "Örnek acil · akut karın", new ResourceRequirement(1, 0), 7, 2));
+                "Örnek acil · acil cerrahi", new ResourceRequirement(1, 0), 7, 2));
             requests.Add(new ResourceRequest(StableIds.From("game-sample", "trauma"), RequestSide.Emergency, null,
                 "Örnek acil · çoklu travma", new ResourceRequirement(1, 1), 9, 4));
         }

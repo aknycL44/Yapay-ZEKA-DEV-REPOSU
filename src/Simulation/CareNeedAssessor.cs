@@ -29,12 +29,6 @@ public static class CareNeedAssessor
                 "Göğüs ağrısı acil kardiyolojik değerlendirme gerektirir; yoğun bakım yatağı ayrılır.");
         }
 
-        if (Present("ABDOMINAL_PAIN"))
-        {
-            return new CareNeedAssessment("Genel Cerrahi", ["BT"], new HospitalResource(1, 0, 0),
-                "Karın ağrısı cerrahi değerlendirme ve görüntüleme gerektirir.");
-        }
-
         if (Derived("BloodPressure", "ReviewStatus", "ElevatedReading") && (patientCase.Observations.SystolicBloodPressure ?? 0) >= 170)
         {
             return new CareNeedAssessment("Kardiyoloji", [], new HospitalResource(1, critical ? 1 : 0, 0),

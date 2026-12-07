@@ -72,12 +72,11 @@ internal static class Display
         "CHEST_PAIN" => "Göğüs ağrısı",
         "EXCESSIVE_THIRST" => "Aşırı susama",
         "FREQUENT_URINATION" => "Sık idrara çıkma",
-        "ABDOMINAL_PAIN" => "Karın ağrısı",
         _ => code
     };
 
     public static readonly string[] SymptomCodes =
-        ["FEVER", "COUGH", "HEADACHE", "LIGHT_SENSITIVITY", "CHEST_PAIN", "EXCESSIVE_THIRST", "FREQUENT_URINATION", "ABDOMINAL_PAIN"];
+        ["FEVER", "COUGH", "HEADACHE", "LIGHT_SENSITIVITY", "CHEST_PAIN", "EXCESSIVE_THIRST", "FREQUENT_URINATION"];
 
     public static string SymptomStatusText(SymptomStatus status) => status switch
     {

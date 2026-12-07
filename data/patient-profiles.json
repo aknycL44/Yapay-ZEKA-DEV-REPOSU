@@ -180,28 +180,6 @@
           "Systolic": [ 175, 210 ], "Diastolic": [ 100, 125 ], "Temperature": [ 36.3, 37.1 ], "Pain": [ 4, 7 ]
         }
       ]
-    },
-    {
-      "ProfileId": "P08",
-      "Name": "Akut karın ağrısı (apandisit şüphesi)",
-      "HiddenDiseaseId": "D006",
-      "MinimumAge": 10,
-      "MaximumAge": 40,
-      "Weight": 0.8,
-      "HotspotRegionKey": "RG3",
-      "RequiredSpecialty": "Genel Cerrahi",
-      "RequiredEquipment": [ "BT" ],
-      "Need": { "GeneralBeds": 1, "IcuBeds": 0, "OperatingRooms": 1 },
-      "InterventionCategory": "Cerrahi değerlendirme ve ameliyat",
-      "InterventionMinutes": 80,
-      "Variants": [
-        {
-          "VariantId": "P08-A",
-          "Name": "Sağ alt karın ağrısı ve hafif ateş",
-          "Symptoms": { "ABDOMINAL_PAIN": "Present", "FEVER": "Present", "COUGH": "Absent" },
-          "Systolic": [ 105, 130 ], "Diastolic": [ 60, 82 ], "Temperature": [ 37.6, 38.6 ], "Pain": [ 6, 9 ]
-        }
-      ]
     }
   ]
 }
