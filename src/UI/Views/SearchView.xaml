@@ -1,0 +1,115 @@
+<UserControl x:Class="SmartHospital.UI.Views.SearchView" Foreground="{StaticResource TextMain}"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Title}" Text="Beş arama algoritmasının karşılaştırması"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <Label Content="Başlangıç (B)"/>
+                            <ComboBox x:Name="StartPicker" DisplayMemberPath="Name"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <Label Content="Hedef (H)"/>
+                            <ComboBox x:Name="GoalPicker" DisplayMemberPath="Name"/>
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel>
+                        <StackPanel Margin="0,0,10,0">
+                            <Label Content="Maliyet ölçütü"/>
+                            <ComboBox x:Name="MetricPicker" Width="190"/>
+                        </StackPanel>
+                        <StackPanel Margin="0,0,10,0">
+                            <Label Content="Sezgisel (Greedy / A*)"/>
+                            <ComboBox x:Name="HeuristicPicker" Width="190"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Bottom">
+                            <CheckBox x:Name="UseLiveTraffic" Content="Canlı trafik/kapanma görüntüsünü kullan" IsChecked="True" Margin="0,0,0,10"/>
+                        </StackPanel>
+                    </WrapPanel>
+                    <WrapPanel>
+                        <Button Style="{StaticResource PrimaryButton}" Content="Karşılaştır" Click="Compare_Click" MinWidth="120"/>
+                        <Button Content="Başlangıç ↔ Hedef" Click="Swap_Click"/>
+                    </WrapPanel>
+                    <TextBlock x:Name="SessionText" Style="{StaticResource Hint}"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Title}" Text="Sonuçlar — ayrıntı için bir algoritmaya tıklayın"/>
+                    <DataGrid x:Name="ResultGrid" Height="160" SelectionChanged="Result_Changed">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Yöntem" Binding="{Binding Method}" Width="1.2*"/>
+                            <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="1.1*"/>
+                            <DataGridTextColumn x:Name="CostColumn" Header="Maliyet" Binding="{Binding Cost}" Width="88"/>
+                            <DataGridTextColumn Header="Mesafe (m)" Binding="{Binding Distance}" Width="80"/>
+                            <DataGridTextColumn Header="Yolculuk" Binding="{Binding Travel}" Width="70"/>
+                            <DataGridTextColumn Header="Süre (ms)" Binding="{Binding Elapsed}" Width="70"/>
+                            <DataGridTextColumn Header="Genişletilen" Binding="{Binding Expanded}" Width="80"/>
+                            <DataGridTextColumn Header="Yol parçası" Binding="{Binding Segments}" Width="75"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock x:Name="ComparisonNote" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource Panel}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" x:Name="RouteTitle" Text="Ayrıntılı rota"/>
+                    <TextBlock DockPanel.Dock="Top" x:Name="StreetsUsed" Style="{StaticResource Hint}" Margin="0,0,0,6"/>
+                    <DataGrid x:Name="RouteGrid">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="#" Binding="{Binding Order}" Width="32"/>
+                            <DataGridTextColumn Header="Sokak" Binding="{Binding Street}" Width="1.2*"/>
+                            <DataGridTextColumn Header="Nereden" Binding="{Binding From}" Width="1.5*"/>
+                            <DataGridTextColumn Header="Nereye" Binding="{Binding To}" Width="1.5*"/>
+                            <DataGridTextColumn Header="m" Binding="{Binding Length}" Width="50"/>
+                            <DataGridTextColumn Header="sn" Binding="{Binding Duration}" Width="50"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="3" Style="{StaticResource Panel}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <TextBlock Style="{StaticResource Title}" Text="OPEN / CLOSED adımları" Margin="0,0,10,6"/>
+                        <Slider x:Name="StepSlider" Minimum="0" Maximum="0" IsSnapToTickEnabled="True" TickFrequency="1" ValueChanged="Step_Changed"/>
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Top" x:Name="StepText" Style="{StaticResource Hint}" Margin="0,0,0,6"/>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition/>
+                            <ColumnDefinition/>
+                        </Grid.ColumnDefinitions>
+                        <DockPanel Margin="0,0,4,0">
+                            <TextBlock DockPanel.Dock="Top" Text="OPEN (seçim sırasıyla)" Foreground="{StaticResource Accent}"/>
+                            <ListBox x:Name="OpenList"/>
+                        </DockPanel>
+                        <DockPanel Grid.Column="1" Margin="4,0,0,0">
+                            <TextBlock DockPanel.Dock="Top" Text="CLOSED" Foreground="{StaticResource Warn}"/>
+                            <ListBox x:Name="ClosedList"/>
+                        </DockPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+        <Border Grid.Column="1" Style="{StaticResource Panel}" Padding="4">
+            <Canvas x:Name="MapCanvas" Background="#0C141B" ClipToBounds="True" SizeChanged="Map_SizeChanged"/>
+        </Border>
+    </Grid>
+</UserControl>

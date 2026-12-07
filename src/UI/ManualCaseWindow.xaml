@@ -1,0 +1,95 @@
+<Window x:Class="SmartHospital.UI.ManualCaseWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Manuel hasta ve vaka girişi" Width="640" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource WindowBg}" Foreground="{StaticResource TextMain}" Language="tr-TR">
+    <StackPanel Margin="16">
+        <TextBlock Style="{StaticResource Title}" Text="Hasta"/>
+        <WrapPanel>
+            <RadioButton x:Name="NewPatient" Content="Yeni hasta" IsChecked="True" GroupName="p" Checked="PatientMode_Changed"/>
+            <RadioButton x:Name="ExistingPatient" Content="Kayıtlı hasta (yeni vaka)" GroupName="p" Checked="PatientMode_Changed"/>
+        </WrapPanel>
+        <Grid x:Name="NewPatientPanel">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Label Content="Ad soyad"/>
+                <TextBox x:Name="NameBox" Text="Deneme Hasta"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <Label Content="Yaş"/>
+                <TextBox x:Name="AgeBox" Text="45"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <Label Content="Cinsiyet"/>
+                <ComboBox x:Name="SexBox"/>
+            </StackPanel>
+        </Grid>
+        <ComboBox x:Name="PatientPicker" Visibility="Collapsed" DisplayMemberPath="Label"/>
+
+        <TextBlock Style="{StaticResource Title}" Text="Gözlemler (boş bırakılan ölçüm “bilinmiyor” sayılır)" Margin="0,12,0,4"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+                <Label Content="Sistolik"/>
+                <TextBox x:Name="SystolicBox" Text="130"/>
+            </StackPanel>
+            <StackPanel Grid.Column="1">
+                <Label Content="Diyastolik"/>
+                <TextBox x:Name="DiastolicBox" Text="85"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2">
+                <Label Content="Ateş (°C)"/>
+                <TextBox x:Name="TemperatureBox" Text="38,4"/>
+            </StackPanel>
+            <StackPanel Grid.Column="3">
+                <Label Content="Ağrı (0–10)"/>
+                <TextBox x:Name="PainBox" Text="4"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4">
+                <Label Content="Glikoz (mg/dL)"/>
+                <TextBox x:Name="GlucoseBox"/>
+            </StackPanel>
+        </Grid>
+        <ItemsControl x:Name="SymptomList" Margin="0,4,0,0">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <UniformGrid Columns="2"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel Margin="0,0,12,4">
+                        <ComboBox DockPanel.Dock="Right" Width="110" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}"/>
+                        <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <TextBlock Style="{StaticResource Title}" Text="Olay yeri" Margin="0,12,0,4"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition/>
+                <ColumnDefinition/>
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="StreetPicker" DisplayMemberPath="Name" SelectionChanged="Street_Changed"/>
+            <ComboBox x:Name="NodePicker" Grid.Column="1" DisplayMemberPath="Name"/>
+        </Grid>
+        <TextBlock x:Name="ErrorText" Foreground="{StaticResource Danger}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Style="{StaticResource PrimaryButton}" Content="Vakayı oluştur" IsDefault="True" Click="Create_Click"/>
+            <Button Content="Vazgeç" IsCancel="True"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

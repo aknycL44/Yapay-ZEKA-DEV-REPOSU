@@ -1,13 +1,19 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
+using System.Windows.Threading;
 
 namespace SmartHospital.UI;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
 public partial class App : Application
 {
-}
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        DispatcherUnhandledException += OnUnhandled;
+        base.OnStartup(e);
+    }
 
+    private static void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        MessageBox.Show($"Beklenmeyen bir hata oluştu:\n{e.Exception.Message}", "Akıllı Hastane", MessageBoxButton.OK, MessageBoxImage.Warning);
+        e.Handled = true;
+    }
+}

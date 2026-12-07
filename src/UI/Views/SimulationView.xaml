@@ -1,0 +1,124 @@
+<UserControl x:Class="SmartHospital.UI.Views.SimulationView" Foreground="{StaticResource TextMain}"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="440"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.ColumnSpan="2" Style="{StaticResource Panel}" Padding="10,8,10,2">
+            <StackPanel>
+                <WrapPanel>
+                    <Button x:Name="RunButton" Style="{StaticResource PrimaryButton}" Content="▶ Simülasyonu başlat" Click="Run_Click" MinWidth="160"/>
+                    <TextBlock Text="Hız" VerticalAlignment="Center" Margin="4,0,4,6" Foreground="{StaticResource Muted}"/>
+                    <ComboBox x:Name="SpeedPicker" Width="80" SelectionChanged="Speed_Changed"/>
+                    <TextBlock Text="Ambulans" VerticalAlignment="Center" Margin="8,0,4,6" Foreground="{StaticResource Muted}"/>
+                    <ComboBox x:Name="FleetPicker" Width="50" SelectionChanged="Fleet_Changed"/>
+                    <Button Content="＋ Rastgele hasta" Click="RandomPatient_Click" Margin="12,0,6,6"/>
+                    <Button Content="✎ Manuel hasta…" Click="ManualPatient_Click"/>
+                    <Button Content="⟲ Seçili kayıtlı hastayı çağır" Click="Recall_Click" ToolTip="Hastalar sekmesinde seçili hasta için yaşına uygun yeni vaka açar"/>
+                    <Button Content="Rastgele trafik" Click="RandomTraffic_Click" Margin="12,0,6,6"/>
+                    <Button Content="Trafiği temizle" Click="ClearTraffic_Click"/>
+                    <Button Content="Simülasyonu sıfırla" Click="Reset_Click" Margin="12,0,6,6"/>
+                </WrapPanel>
+                <WrapPanel>
+                    <TextBlock Text="Harita aracı:" VerticalAlignment="Center" Margin="0,0,8,4" Foreground="{StaticResource Muted}"/>
+                    <RadioButton x:Name="ToolSelect" Content="Vaka seç" IsChecked="True" GroupName="tool"/>
+                    <RadioButton x:Name="ToolClose" Content="Yol kapat / aç" GroupName="tool"/>
+                    <RadioButton x:Name="ToolJam" Content="Sokakta yoğunluk" GroupName="tool"/>
+                    <RadioButton x:Name="ToolZone" Content="Risk alanı çiz (sürükle)" GroupName="tool"/>
+                    <CheckBox x:Name="ShowNames" Content="Sokak adları" IsChecked="True" Margin="18,0,12,4" Click="Option_Click"/>
+                    <CheckBox x:Name="ShowCluster" Content="Öğrenilmiş risk kümesi" Click="Option_Click" ToolTip="Öğrenme ve Risk sekmesinde seçili kümeyi bu haritada da vurgular"/>
+                    <CheckBox x:Name="AutoPatients" Content="Otomatik hasta (≈ 6 dk'da bir)"/>
+                    <CheckBox x:Name="AutoTraffic" Content="Otomatik trafik değişimi"/>
+                    <TextBlock x:Name="ClockText" Margin="18,0,0,4" FontWeight="SemiBold" Foreground="{StaticResource Accent}" VerticalAlignment="Center"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource Panel}" Padding="4">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Canvas x:Name="MapCanvas" Background="#0C141B" ClipToBounds="True"
+                        MouseLeftButtonDown="Map_MouseDown" MouseMove="Map_MouseMove" MouseLeftButtonUp="Map_MouseUp"
+                        SizeChanged="Map_SizeChanged"/>
+                <WrapPanel Grid.Row="1" Margin="6,4,6,2">
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,14,0" Text="● Vaka (renk: triyaj önceliği)"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,14,0" Text="A1–A3 ambulanslar, kesikli çizgi: güzergâh"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,14,0" Foreground="#F2A03A" Text="▬ yoğun trafik"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,14,0" Foreground="#E03C3C" Text="✖ kapalı yol"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,14,0" Foreground="#FF9628" Text="⚠ kullanıcı risk alanı"/>
+                    <TextBlock Style="{StaticResource Hint}" Foreground="#E04DFF" Text="▬ öğrenilmiş risk kümesi"/>
+                </WrapPanel>
+                <TextBlock x:Name="MapHint" Style="{StaticResource Hint}" VerticalAlignment="Top" HorizontalAlignment="Left" Margin="10,8,0,0"
+                           Background="#CC0C141B" Padding="6,3"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="2*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="1.3*"/>
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource Panel}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <Button DockPanel.Dock="Right" Content="Vaka analizini aç →" Click="OpenCase_Click" Margin="0"/>
+                        <TextBlock Style="{StaticResource Title}" Text="Vakalar"/>
+                    </DockPanel>
+                    <TextBlock x:Name="CaseDetail" DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,6,0,0" MinHeight="48"/>
+                    <DataGrid x:Name="CaseGrid" SelectionChanged="CaseGrid_SelectionChanged" MouseDoubleClick="OpenCase_Click">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Hasta" Binding="{Binding Name}" Width="1.3*"/>
+                            <DataGridTextColumn Header="Yaş" Binding="{Binding Age}" Width="38"/>
+                            <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="1.4*"/>
+                            <DataGridTextColumn Header="Öncelik" Binding="{Binding Priority}" Width="62"/>
+                            <DataGridTextColumn Header="Hastane" Binding="{Binding Hospital}" Width="1.2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Title}" Text="Hastane kapasitesi (boş / toplam)"/>
+                    <DataGrid x:Name="HospitalGrid" Height="98">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Hastane" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Yatak" Binding="{Binding Beds}" Width="55"/>
+                            <DataGridTextColumn Header="YB" Binding="{Binding Icu}" Width="45"/>
+                            <DataGridTextColumn Header="Ameliyathane" Binding="{Binding Or}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="2" Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Title}" Text="Ambulanslar"/>
+                    <DataGrid x:Name="AmbulanceGrid" Height="98">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Araç" Binding="{Binding Name}" Width="135"/>
+                            <DataGridTextColumn Header="Durum" Binding="{Binding Status}" Width="*"/>
+                            <DataGridTextColumn Header="Görev" Binding="{Binding Task}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="3" Style="{StaticResource Panel}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" Text="Olay günlüğü"/>
+                    <ListBox x:Name="EventList" FontSize="11.5"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

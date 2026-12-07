@@ -12,6 +12,16 @@
     <ProjectReference Include="..\Learning\SmartHospital.Learning.csproj" />
   </ItemGroup>
 
+  <!-- Statik JSON verileri çevrimdışı çalışma için çıktı klasörüne kopyalanır.
+       medical-knowledge.json Core projesi üzerinden gelir. -->
+  <ItemGroup>
+    <Content Include="..\..\data\city-map.json" Link="Data\city-map.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\data\simulation-setup.json" Link="Data\simulation-setup.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\data\patient-profiles.json" Link="Data\patient-profiles.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\data\disease-encyclopedia.json" Link="Data\disease-encyclopedia.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\..\data\fuzzy-triage.json" Link="Data\fuzzy-triage.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
