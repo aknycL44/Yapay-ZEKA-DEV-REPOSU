@@ -53,6 +53,7 @@ public sealed class SimulationEngine
     private readonly List<Ambulance> fleet;
     private readonly Dictionary<Guid, Trip> trips = new();
     private readonly List<CaseRecord> records = new();
+    private readonly object registrationGate = new();
     private readonly List<SimulationEvent> events = new();
     private readonly Func<Graph> liveGraph;
     private readonly ISearchAlgorithm router;
@@ -79,6 +80,11 @@ public sealed class SimulationEngine
         if (fleet.Count is < 1 or > 3)
         {
             throw new ArgumentException("Simülasyon 1–3 ambulansla çalışır.", nameof(ambulances));
+        }
+
+        if (fleet.Select(a => a.AmbulanceId).Distinct().Count() != fleet.Count)
+        {
+            throw new ArgumentException("Ambulans kimlikleri benzersiz olmalıdır.", nameof(ambulances));
         }
 
         this.liveGraph = liveGraph ?? throw new ArgumentNullException(nameof(liveGraph));
@@ -143,9 +149,9 @@ public sealed class SimulationEngine
 
     private CaseRecord Register(CaseRecord record, string message)
     {
-        if (records.Any(r => r.Case.CaseId == record.Case.CaseId))
+        if (record.Case.PatientId != record.Patient.PatientId)
         {
-            throw new InvalidOperationException("Aynı vaka iki kez eklenemez.");
+            throw new ArgumentException("Vaka, verilen hastaya ait olmalıdır.");
         }
 
         if (!liveGraph().Nodes.ContainsKey(record.Case.IncidentNodeId))
@@ -153,8 +159,21 @@ public sealed class SimulationEngine
             throw new ArgumentException("Olay konumu haritada bulunamadı.");
         }
 
-        records.Add(record);
-        Log(message, record.Case.CaseId, null);
+        lock (registrationGate)
+        {
+            if (records.Any(r => r.Case.CaseId == record.Case.CaseId))
+            {
+                throw new InvalidOperationException("Aynı vaka kimliği iki kez eklenemez.");
+            }
+
+            if (record.Case.IsActive && records.Any(r => r.Case.PatientId == record.Case.PatientId && r.Case.IsActive))
+            {
+                throw new InvalidOperationException("Hastanın zaten aktif bir vakası var.");
+            }
+
+            records.Add(record);
+            Log(message, record.Case.CaseId, null);
+        }
         CaseChanged?.Invoke(record);
         return record;
     }
@@ -199,9 +218,27 @@ public sealed class SimulationEngine
     /// <summary>Toplu/arka plan çalışması için simülasyonu küçük adımlarla ilerletir.</summary>
     public void RunFor(double seconds, double step = 5)
     {
-        for (double elapsed = 0; elapsed < seconds; elapsed += step)
+        if (!double.IsFinite(seconds) || seconds < 0)
         {
-            Tick(step);
+            throw new ArgumentOutOfRangeException(nameof(seconds), "Süre sonlu ve negatif olmayan bir değer olmalıdır.");
+        }
+
+        if (!double.IsFinite(step) || step <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(step), "Zaman adımı sonlu ve pozitif olmalıdır.");
+        }
+
+        double target = SimulationSeconds + seconds;
+        _ = StartUtc.AddSeconds(target);
+        while (SimulationSeconds < target)
+        {
+            double delta = Math.Min(step, target - SimulationSeconds);
+            if (SimulationSeconds + delta == SimulationSeconds)
+            {
+                throw new ArgumentOutOfRangeException(nameof(step), "Zaman adımı simülasyon saatini ilerletmek için çok küçük.");
+            }
+
+            Tick(delta);
         }
     }
 
@@ -211,9 +248,18 @@ public sealed class SimulationEngine
     public void VerifyManually(CaseRecord record, string diseaseId)
     {
         ArgumentNullException.ThrowIfNull(record);
+        if (!records.Contains(record))
+        {
+            throw new InvalidOperationException("Vaka bu simülasyona ait olmalıdır.");
+        }
+
         record.Case.RecordVerifiedDiagnosis(diseaseId, "Kullanıcı (hekim) doğrulaması", NowUtc);
         Log($"{record.Patient.FullName}: tanı {diseaseId} olarak kullanıcı tarafından doğrulandı.", record.Case.CaseId, null);
         CaseChanged?.Invoke(record);
+        if (record.Case.Status == CaseStatus.Discharged)
+        {
+            RecordHistory(record.Case);
+        }
     }
 
     private void ProcessStage(CaseRecord record)
@@ -402,13 +448,18 @@ public sealed class SimulationEngine
         int released = Ledger.ReleaseCase(c.CaseId);
         c.Close(NowUtc);
 
+        Log($"{record.Patient.FullName} taburcu edildi; {released} rezervasyon bırakıldı.", c.CaseId, null);
+        CaseChanged?.Invoke(record);
+        RecordHistory(c);
+    }
+
+    private void RecordHistory(PatientCase c)
+    {
         string? disease = c.VerifiedDiseaseId;
         string summary = disease is null
             ? $"{CaseStatusRules.DisplayName(c.Status)} — doğrulanmış tanı yok; çıkarım önerileri: {(c.SuspectedDiseaseIds.Count == 0 ? "yok" : string.Join(", ", c.SuspectedDiseaseIds))}"
             : $"Doğrulanmış tanı {disease} ({c.VerificationSource}); {Ledger.Get(c.SelectedHospitalId!.Value).Name}";
         var entry = new MedicalHistoryEntry(Guid.NewGuid(), c.PatientId, c.CaseId, NowUtc, disease, disease is not null, summary);
-        Log($"{record.Patient.FullName} taburcu edildi; {released} rezervasyon bırakıldı.", c.CaseId, null);
-        CaseChanged?.Invoke(record);
         HistoryRecorded?.Invoke(entry);
     }
 

@@ -9,7 +9,7 @@ namespace SmartHospital.Environment;
 /// </summary>
 public sealed class TrafficController
 {
-    private readonly Dictionary<Guid, EdgeCondition> conditions = new();
+    private Dictionary<Guid, EdgeCondition> conditions = new();
     private readonly object gate = new();
     private Graph currentGraph;
     private int version;
@@ -74,12 +74,13 @@ public sealed class TrafficController
         Street street = Map.FindStreet(streetId) ?? throw new ArgumentException("Sokak bulunamadı.", nameof(streetId));
         lock (gate)
         {
+            var next = new Dictionary<Guid, EdgeCondition>(conditions);
             foreach (Guid edgeId in street.EdgeIds)
             {
-                Apply(new EdgeCondition(edgeId, speedFactor, closed));
+                Apply(next, new EdgeCondition(edgeId, speedFactor, closed));
             }
 
-            Rebuild();
+            Publish(next);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -91,15 +92,16 @@ public sealed class TrafficController
         Edge edge = Map.BaseGraph.Edges.TryGetValue(edgeId, out Edge? found) ? found : throw new ArgumentException("Kenar bulunamadı.", nameof(edgeId));
         lock (gate)
         {
+            var next = new Dictionary<Guid, EdgeCondition>(conditions);
             foreach (Edge item in Map.BaseGraph.Edges.Values.Where(e =>
                          (e.FromNodeId == edge.FromNodeId && e.ToNodeId == edge.ToNodeId) ||
                          (e.FromNodeId == edge.ToNodeId && e.ToNodeId == edge.FromNodeId)))
             {
                 double factor = conditions.GetValueOrDefault(item.EdgeId)?.SpeedFactor ?? 1;
-                Apply(new EdgeCondition(item.EdgeId, factor, closed));
+                Apply(next, new EdgeCondition(item.EdgeId, factor, closed));
             }
 
-            Rebuild();
+            Publish(next);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -112,22 +114,19 @@ public sealed class TrafficController
         Street[] chosen = Map.Streets.OrderBy(_ => random.Next()).Take(Math.Clamp(streetCount, 0, Map.Streets.Count)).ToArray();
         lock (gate)
         {
-            foreach (EdgeCondition condition in conditions.Values.Where(c => !c.IsClosed).ToArray())
-            {
-                conditions.Remove(condition.EdgeId);
-            }
+            var next = conditions.Values.Where(c => c.IsClosed).ToDictionary(c => c.EdgeId);
 
             foreach (Street street in chosen)
             {
                 double factor = random.NextDouble() < 0.4 ? 0.25 : 0.5;
                 foreach (Guid edgeId in street.EdgeIds)
                 {
-                    bool closed = conditions.GetValueOrDefault(edgeId)?.IsClosed == true;
-                    Apply(new EdgeCondition(edgeId, factor, closed));
+                    bool closed = next.GetValueOrDefault(edgeId)?.IsClosed == true;
+                    Apply(next, new EdgeCondition(edgeId, factor, closed));
                 }
             }
 
-            Rebuild();
+            Publish(next);
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
@@ -138,32 +137,31 @@ public sealed class TrafficController
     {
         lock (gate)
         {
-            conditions.Clear();
-            Rebuild();
+            Publish(new());
         }
 
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
-    private void Apply(EdgeCondition condition)
+    private static void Apply(Dictionary<Guid, EdgeCondition> next, EdgeCondition condition)
     {
         if (condition.IsNormal)
         {
-            conditions.Remove(condition.EdgeId);
+            next.Remove(condition.EdgeId);
         }
         else
         {
-            conditions[condition.EdgeId] = condition;
+            next[condition.EdgeId] = condition;
         }
     }
 
-    private void Rebuild()
+    private void Publish(Dictionary<Guid, EdgeCondition> next)
     {
         Graph baseGraph = Map.BaseGraph;
         var edges = new List<Edge>();
         foreach (Edge edge in baseGraph.Edges.Values)
         {
-            EdgeCondition? condition = conditions.GetValueOrDefault(edge.EdgeId);
+            EdgeCondition? condition = next.GetValueOrDefault(edge.EdgeId);
             if (condition is null)
             {
                 edges.Add(edge);
@@ -175,7 +173,9 @@ public sealed class TrafficController
             }
         }
 
+        Graph graph = next.Count == 0 ? baseGraph : new Graph(Guid.NewGuid(), baseGraph.Nodes.Values, edges);
+        conditions = next;
+        currentGraph = graph;
         version++;
-        currentGraph = conditions.Count == 0 ? baseGraph : new Graph(Guid.NewGuid(), baseGraph.Nodes.Values, edges);
     }
 }

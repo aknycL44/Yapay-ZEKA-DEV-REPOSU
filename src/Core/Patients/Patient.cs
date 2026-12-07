@@ -34,6 +34,11 @@ public sealed class Patient
             throw new ArgumentOutOfRangeException(nameof(sex), "Tanımsız cinsiyet değeri.");
         }
 
+        if (birthDate > DateOnly.FromDateTime(createdAtUtc.UtcDateTime))
+        {
+            throw new ArgumentOutOfRangeException(nameof(birthDate), "Doğum tarihi hasta kayıt tarihinden sonra olamaz.");
+        }
+
         PatientId = patientId;
         FullName = fullName.Trim();
         BirthDate = birthDate;

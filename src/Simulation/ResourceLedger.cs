@@ -57,9 +57,17 @@ public sealed class ResourceLedger
         {
             if (allocations.TryGetValue(requestId, out ResourceAllocation? existing))
             {
-                allocation = existing;
+                if (existing.HospitalId != hospitalId || existing.CaseId != caseId ||
+                    !existing.Amount.CanCover(need) || !need.CanCover(existing.Amount))
+                {
+                    allocation = null;
+                    reason = "Talep kimliği farklı bir hastane, vaka veya kaynak miktarı için kullanılmış.";
+                    return false;
+                }
+
+                allocation = existing.IsActive ? existing : null;
                 reason = existing.IsActive ? "Talep zaten rezerve edilmiş; kapasite tekrar düşürülmedi." : "Talep daha önce kapatılmış.";
-                return existing.IsActive && existing.HospitalId == hospitalId;
+                return existing.IsActive;
             }
 
             HospitalResource available = Available(hospitalId);

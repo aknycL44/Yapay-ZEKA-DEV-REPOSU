@@ -114,7 +114,7 @@ public sealed class HospitalDatabase
     {
         ArgumentNullException.ThrowIfNull(patientCase);
         VitalSigns vitals = patientCase.Observations;
-        Execute("""
+        int changed = Execute("""
             INSERT INTO Cases (CaseId, PatientId, Origin, CreatedAtUtc, AgeAtCase, Systolic, Diastolic, Temperature, Pain,
                 Symptoms, Labs, IncidentNodeId, IncidentStreetId, Status, HospitalId, TriagePriority, UrgencyScore, Suspected,
                 VerifiedDiseaseId, VerificationSource, VerifiedAtUtc, ClosedAtUtc, LastNote)
@@ -124,7 +124,8 @@ public sealed class HospitalDatabase
                 IncidentStreetId = excluded.IncidentStreetId, Status = excluded.Status, HospitalId = excluded.HospitalId,
                 TriagePriority = excluded.TriagePriority, UrgencyScore = excluded.UrgencyScore, Suspected = excluded.Suspected,
                 VerifiedDiseaseId = excluded.VerifiedDiseaseId, VerificationSource = excluded.VerificationSource,
-                VerifiedAtUtc = excluded.VerifiedAtUtc, ClosedAtUtc = excluded.ClosedAtUtc, LastNote = excluded.LastNote;
+                VerifiedAtUtc = excluded.VerifiedAtUtc, ClosedAtUtc = excluded.ClosedAtUtc, LastNote = excluded.LastNote
+            WHERE Cases.PatientId = excluded.PatientId;
             """,
             ("$id", patientCase.CaseId.ToString()), ("$patient", patientCase.PatientId.ToString()),
             ("$origin", (int)patientCase.Origin), ("$created", Time(patientCase.CreatedAtUtc)), ("$age", patientCase.AgeAtCase),
@@ -139,9 +140,13 @@ public sealed class HospitalDatabase
             ("$verified", patientCase.VerifiedDiseaseId), ("$source", patientCase.VerificationSource),
             ("$verifiedAt", patientCase.VerifiedAtUtc is { } v ? Time(v) : null),
             ("$closed", patientCase.ClosedAtUtc is { } c ? Time(c) : null), ("$note", patientCase.LastNote));
+        if (changed == 0)
+        {
+            throw new InvalidOperationException("Vaka kimliği başka bir hastaya ait.");
+        }
     }
 
-    /// <summary>Geçmiş kaydı ekler. Aynı kaynak vakadan ikinci kayıt oluşmaz.</summary>
+    /// <summary>Geçmiş kaydı ekler veya yeni doğrulanmış tanıyla mevcut vaka kaydını günceller.</summary>
     public bool AddHistoryEntry(MedicalHistoryEntry entry)
     {
         ArgumentNullException.ThrowIfNull(entry);
@@ -156,7 +161,12 @@ public sealed class HospitalDatabase
 
         int changed = Execute("""
             INSERT OR IGNORE INTO History (EntryId, PatientId, SourceCaseId, RecordedAtUtc, DiseaseId, IsVerified, Summary)
-            VALUES ($id, $patient, $case, $recorded, $disease, $verified, $summary);
+            VALUES ($id, $patient, $case, $recorded, $disease, $verified, $summary)
+            ON CONFLICT(SourceCaseId) DO UPDATE SET
+                RecordedAtUtc = excluded.RecordedAtUtc, DiseaseId = excluded.DiseaseId,
+                IsVerified = excluded.IsVerified, Summary = excluded.Summary
+            WHERE History.PatientId = excluded.PatientId AND excluded.IsVerified = 1
+                AND (History.IsVerified = 0 OR History.DiseaseId IS NOT excluded.DiseaseId);
             """,
             ("$id", entry.EntryId.ToString()), ("$patient", entry.PatientId.ToString()), ("$case", entry.SourceCaseId?.ToString()),
             ("$recorded", Time(entry.RecordedAtUtc)), ("$disease", entry.DiseaseId), ("$verified", entry.IsVerified ? 1 : 0),

@@ -26,6 +26,7 @@ using SmartHospital.Simulation;
 // Simulation, Persistence ve Learning modüllerinin birlikte çalışmasını sınar.
 // Çalıştırma (depo kökünden):
 //   dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -- data
+//   dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -- data --stress
 
 string dataDir = args.Length > 0 ? args[0] : "data";
 int passed = 0, failed = 0;
@@ -181,9 +182,17 @@ Check("Kısmi kaynak ayrılmaz: ameliyathane yokken YB+ameliyathane talebi redde
     !ledger.TryReserve(Guid.NewGuid(), smallHospital.HospitalId, null, new HospitalResource(0, 1, 1), now, out _, out _) &&
     ledger.Available(smallHospital.HospitalId).IcuBeds == 1);
 Guid request = Guid.NewGuid();
-ledger.TryReserve(request, smallHospital.HospitalId, Guid.NewGuid(), new HospitalResource(1, 0, 0), now, out _, out _);
-ledger.TryReserve(request, smallHospital.HospitalId, Guid.NewGuid(), new HospitalResource(1, 0, 0), now, out _, out _);
-Check("Aynı RequestId tekrar edilince kapasite iki kez düşmez", ledger.Available(smallHospital.HospitalId).GeneralBeds == 0 && ledger.Allocations.Count == 1);
+Guid ownerCaseId = Guid.NewGuid();
+var bed = new HospitalResource(1, 0, 0);
+bool reserved = ledger.TryReserve(request, smallHospital.HospitalId, ownerCaseId, bed, now, out var originalAllocation, out _);
+bool retried = ledger.TryReserve(request, smallHospital.HospitalId, ownerCaseId, new HospitalResource(1, 0, 0), now, out var retryAllocation, out _);
+Check("Aynı RequestId tekrar edilince kapasite iki kez düşmez", reserved && retried && ReferenceEquals(originalAllocation, retryAllocation) &&
+    ledger.Available(smallHospital.HospitalId).GeneralBeds == 0 && ledger.Allocations.Count == 1);
+Check("Aynı talep kimliği farklı vakaya tahsis edilmez",
+    !ledger.TryReserve(request, smallHospital.HospitalId, Guid.NewGuid(), bed, now, out var wrongCaseAllocation, out _) && wrongCaseAllocation is null);
+Check("Aynı talep kimliği farklı kaynak miktarıyla kullanılamaz",
+    !ledger.TryReserve(request, smallHospital.HospitalId, ownerCaseId, new HospitalResource(0, 1, 0), now, out var wrongAmountAllocation, out _) &&
+    wrongAmountAllocation is null && ledger.Available(smallHospital.HospitalId).IcuBeds == 1);
 Throws<InvalidOperationException>("İzin verilmeyen durum geçişi reddedilir (Created → PatientReached)",
     () => flu.Case.TransitionTo(CaseStatus.PatientReached));
 Throws<InvalidOperationException>("Tanı tıbbi değerlendirmeden önce doğrulanamaz",
@@ -419,6 +428,114 @@ try
 finally
 {
     if (File.Exists(flowDb)) File.Delete(flowDb);
+}
+
+Console.WriteLine("== Hata regresyonları ==");
+var regressionTraffic = new TrafficController(map);
+var regressionEngine = NewEngine(1, regressionTraffic);
+regressionEngine.RunFor(12.5, 5);
+Check("Toplu çalıştırma son adımda istenen süreyi aşmaz", regressionEngine.SimulationSeconds == 12.5);
+Throws<ArgumentOutOfRangeException>("Sıfır zaman adımı reddedilir", () => regressionEngine.RunFor(10, 0));
+Throws<ArgumentOutOfRangeException>("Sonsuz zaman adımı reddedilir", () => regressionEngine.RunFor(10, double.PositiveInfinity));
+Check("Geçersiz adım simülasyon saatini değiştirmez", regressionEngine.SimulationSeconds == 12.5);
+
+Street regressionStreet = map.Streets[0];
+regressionTraffic.SetStreetCondition(regressionStreet.StreetId, 0.5, false);
+Graph beforeFailedUpdate = regressionTraffic.CurrentGraph;
+int beforeFailedVersion = regressionTraffic.Version;
+EdgeCondition[] beforeFailedConditions = regressionTraffic.Conditions.ToArray();
+int trafficEvents = 0;
+regressionTraffic.Changed += (_, _) => trafficEvents++;
+Throws<ArgumentOutOfRangeException>("Sonlu yol süresi üretemeyen trafik güncellemesi reddedilir",
+    () => regressionTraffic.SetStreetCondition(regressionStreet.StreetId, double.Epsilon, false));
+Check("Başarısız trafik güncellemesi grafı, sürümü ve koşulları korur",
+    ReferenceEquals(beforeFailedUpdate, regressionTraffic.CurrentGraph) && beforeFailedVersion == regressionTraffic.Version &&
+    beforeFailedConditions.SequenceEqual(regressionTraffic.Conditions) && trafficEvents == 0);
+regressionTraffic.ClearAll();
+
+AmbulanceSetup duplicateSetup = setup.Ambulances[0];
+Throws<ArgumentException>("Aynı kimlikle iki ambulans oluşturulamaz",
+    () => new SimulationEngine(new ResourceLedger(setup.Hospitals),
+        Enumerable.Range(0, 2).Select(_ => new Ambulance(duplicateSetup.AmbulanceId, duplicateSetup.Name, duplicateSetup.StationNodeId)),
+        () => graph, new AStarSearch(), heuristic, advisor, triage, _ => null, now));
+Throws<ArgumentOutOfRangeException>("Hasta kayıt tarihinden sonraki doğum tarihi reddedilir",
+    () => new Patient(Guid.NewGuid(), "Test Hasta", DateOnly.FromDateTime(now.UtcDateTime).AddDays(1), PatientSex.Female, now));
+
+GeneratedCase manualSeed = generator.Generate(new Random(45), regressionEngine.NowUtc);
+PatientCase Manual(Guid id, Patient patient) => new(id, patient.PatientId, CaseOrigin.Manual, regressionEngine.NowUtc,
+    patient.AgeOn(DateOnly.FromDateTime(regressionEngine.NowUtc.UtcDateTime)), manualSeed.Case.Observations,
+    manualSeed.Case.LabResults, manualSeed.Case.IncidentNodeId);
+Guid manualId = Guid.NewGuid();
+Patient secondPatient = generator.Generate(new Random(46), regressionEngine.NowUtc).Patient;
+string regressionDb = Path.Combine(Path.GetTempPath(), $"smarthospital-regression-{Guid.NewGuid():N}.db");
+try
+{
+    var store = new HospitalDatabase(regressionDb);
+    store.SavePatient(secondPatient);
+    regressionEngine.CaseChanged += r => { store.SavePatient(r.Patient); store.SaveCase(r.Case); };
+    regressionEngine.HistoryRecorded += h => store.AddHistoryEntry(h);
+    CaseRecord manual = regressionEngine.AddManual(manualSeed.Patient, Manual(manualId, manualSeed.Patient));
+    PatientCase conflicting = Manual(manualId, secondPatient);
+    Throws<InvalidOperationException>("Aynı vaka kimliği farklı hasta için açılamaz",
+        () => regressionEngine.AddManual(secondPatient, conflicting));
+    Throws<InvalidOperationException>("Bir hastaya ikinci aktif vaka açılamaz",
+        () => regressionEngine.AddManual(manualSeed.Patient, Manual(Guid.NewGuid(), manualSeed.Patient)));
+    for (int i = 0; i < 4000 && regressionEngine.HasActiveWork; i++) regressionEngine.Tick(5);
+    Check("Manuel vaka doğrulanmış tanı olmadan taburcu edilebilir",
+        manual.Case.Status == CaseStatus.Discharged && store.GetHistory(manual.Patient.PatientId).Entries.Single() is { IsVerified: false });
+    Throws<InvalidOperationException>("SQLite başka hastanın vaka kimliğiyle güncellemeyi reddeder",
+        () => store.SaveCase(conflicting));
+    Check("Vaka kimliği çakışması önceki hastanın durumunu ve kaydını korur",
+        store.GetCases(manual.Patient.PatientId).Single().Status == CaseStatus.Discharged &&
+        store.GetCases(secondPatient.PatientId).Count == 0);
+    regressionEngine.VerifyManually(manual, "D001");
+    Check("Taburcu sonrası doğrulama mevcut geçmiş kaydını doğrulanmış tanıyla günceller",
+        new HospitalDatabase(regressionDb).GetHistory(manual.Patient.PatientId).Entries.Single() is
+            { IsVerified: true, DiseaseId: "D001" } entryAfterVerification && entryAfterVerification.SourceCaseId == manualId);
+    Check("Taburcu edilen hasta için yeni vaka açılabilir",
+        regressionEngine.AddManual(manualSeed.Patient, Manual(Guid.NewGuid(), manualSeed.Patient)).Case.IsActive);
+}
+finally
+{
+    if (File.Exists(regressionDb)) File.Delete(regressionDb);
+}
+
+if (args.Contains("--stress", StringComparer.Ordinal))
+{
+    Console.WriteLine("== 5.000 simülasyon koşusu ==");
+    const int runCount = 5000;
+    const int tickLimit = 4000;
+    int completed = 0;
+    for (int seed = 0; seed < runCount; seed++)
+    {
+        try
+        {
+            var runRandom = new Random(seed);
+            var runTraffic = new TrafficController(map);
+            if (seed % 2 == 1) runTraffic.RandomizeCongestion(runRandom, 5);
+            var engine = NewEngine(1 + seed % 3, runTraffic);
+            int historyCount = 0;
+            engine.HistoryRecorded += _ => historyCount++;
+            CaseRecord record = engine.AddGenerated(generator.Generate(runRandom, engine.NowUtc));
+            for (int tick = 0; tick < tickLimit && engine.HasActiveWork; tick++) engine.Tick(5);
+            if (!engine.HasActiveWork && record.Case.Status == CaseStatus.Discharged &&
+                record.Case.VerifiedDiseaseId is not null && historyCount == 1 && engine.Ledger.Allocations.All(a => !a.IsActive))
+            {
+                completed++;
+            }
+            else
+            {
+                Console.WriteLine($"BAŞARISIZ SİMÜLASYON: tohum={seed}, durum={record.Case.Status}, gerekçe={record.ProblemNote}");
+            }
+        }
+        catch (Exception error)
+        {
+            Console.WriteLine($"BAŞARISIZ SİMÜLASYON: tohum={seed}, {error}");
+        }
+    }
+
+    Check($"{completed}/{runCount} simülasyon taburcu, doğrulanmış tanı, geçmiş kaydı ve kaynak iadesiyle tamamlandı",
+        completed == runCount, $"{runCount - completed} başarısız koşu");
 }
 
 Console.WriteLine();
