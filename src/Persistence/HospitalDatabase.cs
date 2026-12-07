@@ -202,11 +202,13 @@ public sealed class HospitalDatabase
         var list = new List<VerifiedCaseRow>();
         Query("""
             SELECT CaseId, VerifiedDiseaseId, IncidentStreetId, IncidentNodeId, VerifiedAtUtc, VerificationSource
-            FROM Cases WHERE VerifiedDiseaseId IS NOT NULL AND VerificationSource IS NOT NULL AND VerifiedAtUtc IS NOT NULL
+            FROM Cases WHERE Status = $discharged AND ClosedAtUtc IS NOT NULL
+                AND VerifiedDiseaseId IS NOT NULL AND VerificationSource IS NOT NULL AND VerifiedAtUtc IS NOT NULL
             """,
             reader => list.Add(new VerifiedCaseRow(Guid.Parse(reader.GetString(0)), reader.GetString(1),
                 reader.IsDBNull(2) ? null : Guid.Parse(reader.GetString(2)), Guid.Parse(reader.GetString(3)),
-                ParseTime(reader.GetString(4)), reader.GetString(5))));
+                ParseTime(reader.GetString(4)), reader.GetString(5))),
+            ("$discharged", (int)CaseStatus.Discharged));
         return list;
     }
 

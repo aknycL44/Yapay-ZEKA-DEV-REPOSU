@@ -48,6 +48,13 @@ public static class ResourceGameRules
             throw new InvalidOperationException("Sırası olmayan oyuncu hamle yapamaz.");
         }
 
+        // Pas yalnızca yasal hamle listesinde bulunduğunda uygulanabilir.
+        // Doğrudan Apply çağrısı da ağaç kurulumuyla aynı kurallara uyar.
+        if (move.IsPass && !GetLegalMoves(scenario, state).Any(legal => legal.IsPass))
+        {
+            throw new InvalidOperationException("Geçerli kabul hamlesi varken veya oyun bitmişken pas geçilemez.");
+        }
+
         var capacity = state.RemainingCapacity;
         var accepted = new List<Guid>(state.AcceptedRequestIds);
 

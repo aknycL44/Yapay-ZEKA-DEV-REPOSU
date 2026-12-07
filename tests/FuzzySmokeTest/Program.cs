@@ -231,6 +231,35 @@ namespace FuzzySmokeTest
             }
             KontrolEt("T16 - Yapılandırmada aşırı küçük örnekleme adımının engellenmesi", kucukAdimEngellendi);
 
+            // Çıkış ölçeği, geometrik olarak geçerli olsa bile 0–100 dışına çıkmamalıdır.
+            bool cikisOlcegiEngellendi = false;
+            try
+            {
+                FuzzyTriageConfig farkliOlcek = OrnekAyarOlustur();
+                farkliOlcek.Output.Max = 200.0;
+                _ = new FuzzyTriageEngine(farkliOlcek);
+            }
+            catch (ArgumentException)
+            {
+                cikisOlcegiEngellendi = true;
+            }
+            KontrolEt("T17 - 0–100 dışındaki çıktı ölçeği reddedilir", cikisOlcegiEngellendi);
+
+            // Kurucudan sonra yapılan geçersiz değişiklik de Evaluate aşamasında reddedilmelidir.
+            FuzzyTriageConfig degisebilir = OrnekAyarOlustur();
+            FuzzyTriageEngine degisebilirMotor = new FuzzyTriageEngine(degisebilir);
+            degisebilir.Output.Max = 200.0;
+            bool sonradanEngellendi = false;
+            try
+            {
+                _ = degisebilirMotor.Evaluate(new TriageInput(hafifAgrili));
+            }
+            catch (ArgumentException)
+            {
+                sonradanEngellendi = true;
+            }
+            KontrolEt("T18 - Sonradan bozulan çıktı ölçeği reddedilir", sonradanEngellendi);
+
             Yazdir("---------------------------------");
             Yazdir("Sonuç: " + gecenSayisi + "/" + toplamSayisi + " test geçti.");
 
