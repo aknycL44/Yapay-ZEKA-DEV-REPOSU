@@ -1,0 +1,25 @@
+name: Sistem entegrasyonu doğrulaması
+on:
+  pull_request:
+    branches: [feat/gui-demo]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dfdd99440ac68795174fd5174c4d46e81d2daf57
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: git rev-parse HEAD
+      - run: dotnet build SmartHospital.sln -c Release
+      - run: dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -c Release -- data
+      - run: dotnet run --project tests/InferenceSmokeTest/InferenceSmokeTest.csproj -c Release -- data/medical-knowledge.json
+      - run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -c Release -- data/medical-knowledge.json
+      - run: dotnet run --project tests/FuzzySmokeTest/FuzzySmokeTest.csproj -c Release -- data/fuzzy-triage.json
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4ComparisonCheck -c Release
+      - run: dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj -c Release
