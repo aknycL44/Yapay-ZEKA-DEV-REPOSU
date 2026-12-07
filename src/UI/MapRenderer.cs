@@ -15,6 +15,7 @@ namespace SmartHospital.UI;
 internal sealed class MapScene
 {
     public TrafficController? Traffic { get; init; }
+    public IReadOnlyDictionary<Guid, EdgeCondition>? TrafficSnapshot { get; init; }
     public IReadOnlyList<RouteSegment>? Route { get; init; }
     public Color RouteColor { get; init; } = Color.FromRgb(0x4F, 0xD8, 0xB0);
     public Guid? StartNodeId { get; init; }
@@ -71,6 +72,9 @@ internal sealed class MapRenderer
         canvas.Children.Clear();
 
         Graph graph = map.BaseGraph;
+        // Karşılaştırma görüntüsü verilmişse canlı trafik verisine geri dönülmez.
+        EdgeCondition? ConditionFor(Guid id) => scene.TrafficSnapshot is { } snapshot
+            ? snapshot.GetValueOrDefault(id) : scene.Traffic?.ConditionOf(id);
         if (scene.ShowRegions)
         {
             foreach (MapRegion region in map.Regions)
@@ -103,7 +107,7 @@ internal sealed class MapRenderer
 
         foreach (Edge edge in graph.Edges.Values)
         {
-            EdgeCondition? condition = scene.Traffic?.ConditionOf(edge.EdgeId);
+            EdgeCondition? condition = ConditionFor(edge.EdgeId);
             double kmh = edge.FreeFlowSpeedMetresPerSecond * 3.6;
             double thickness = kmh >= 60 ? 5.5 : kmh >= 45 ? 4.2 : 3.2;
             Color color = Color.FromRgb(0x46, 0x5E, 0x70);
@@ -123,7 +127,7 @@ internal sealed class MapRenderer
             AddLine(graph, edge, color, thickness, dashed: condition?.IsClosed == true);
         }
 
-        foreach (Edge edge in graph.Edges.Values.Where(e => scene.Traffic?.IsClosed(e.EdgeId) == true))
+        foreach (Edge edge in graph.Edges.Values.Where(e => ConditionFor(e.EdgeId)?.IsClosed == true))
         {
             Point a = ToPixel(graph.Nodes[edge.FromNodeId].Position);
             Point b = ToPixel(graph.Nodes[edge.ToNodeId].Position);

@@ -84,6 +84,7 @@ public class Graph
     {
         double dx = b.XMetres - a.XMetres;
         double dy = b.YMetres - a.YMetres;
-        return Math.Sqrt((dx * dx) + (dy * dy));
+        // Hypot kareleri doğrudan almadan Öklid mesafesini hesaplar; büyük koordinatlarda gereksiz taşmayı önler.
+        return double.Hypot(dx, dy);
     }
 }

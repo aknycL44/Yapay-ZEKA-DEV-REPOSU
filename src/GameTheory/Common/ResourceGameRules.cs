@@ -3,10 +3,10 @@ using SmartHospital.Core.Hospitals;
 
 namespace SmartHospital.GameTheory.Common;
 
-// Oyunun kurallari. Minimax ve Alfa-Beta ayni kurallari kullanir.
-//  - Sira kimdeyse, kendi tarafindaki henuz kabul edilmemis VE kalan kapasiteye sigan talepleri secebilir.
-//  - Kendi tarafinda sigan talep yoksa ama rakibin varsa: tek hamlesi "Pas".
-//  - Iki tarafin da sigan talebi yoksa oyun biter (terminal durum).
+// Oyunun kuralları. Minimax ve Alfa-Beta aynı kuralları kullanır.
+//  - Sıra kimdeyse, kendi tarafındaki henüz kabul edilmemiş ve kalan kapasiteye sığan talepleri seçebilir.
+//  - Kendi tarafında sığan talep yoksa ama rakibinde varsa: tek hamlesi "Pas".
+//  - İki tarafın da sığan talebi yoksa oyun biter (terminal durum).
 public static class ResourceGameRules
 {
     public static IReadOnlyList<ResourceGameMove> GetLegalMoves(GameScenario scenario, ResourceGameState state)
@@ -17,7 +17,7 @@ public static class ResourceGameRules
         var player = state.CurrentPlayer;
         var moves = new List<ResourceGameMove>();
 
-        // Senaryodaki sirayla denenir; boylece hamle sirasi her calistirmada ayni olur.
+        // Senaryodaki sırayla denenir; böylece hamle sırası her çalıştırmada aynı olur.
         foreach (var request in scenario.Requests)
         {
             if (request.Side == GameScenario.SideOf(player) && IsFeasible(request, state))
@@ -48,6 +48,13 @@ public static class ResourceGameRules
             throw new InvalidOperationException("Sırası olmayan oyuncu hamle yapamaz.");
         }
 
+        // Pas yalnızca yasal hamle listesinde bulunduğunda uygulanabilir.
+        // Doğrudan Apply çağrısı da ağaç kurulumuyla aynı kurallara uyar.
+        if (move.IsPass && !GetLegalMoves(scenario, state).Any(legal => legal.IsPass))
+        {
+            throw new InvalidOperationException("Geçerli kabul hamlesi varken veya oyun bitmişken pas geçilemez.");
+        }
+
         var capacity = state.RemainingCapacity;
         var accepted = new List<Guid>(state.AcceptedRequestIds);
 
@@ -65,18 +72,18 @@ public static class ResourceGameRules
                 throw new InvalidOperationException("Talep zaten kabul edilmiş ya da kapasiteye sığmıyor.");
             }
 
-            capacity = capacity.Subtract(request.Need);   // Kapasite burada azalir; asilirsa hata firlatir
+            capacity = capacity.Subtract(request.Need);   // Kapasite burada azalır; aşılırsa hata fırlatır
             accepted.Add(request.RequestId);
         }
 
         return new ResourceGameState(capacity, accepted, Opponent(state.CurrentPlayer), state.Depth + 1);
     }
 
-    // Degerlendirme (fayda) fonksiyonu, MAX'in bakis acisindan:
+    // Değerlendirme (fayda) fonksiyonu, MAX'in bakış açısından:
     //   acil net puan    = kabul edilen acillerin Benefit toplami  - kabul edilmeyen acillerin DelayPenalty toplami
     //   planli net puan  = kabul edilen planlilarin Benefit toplami - kabul edilmeyen planlilarin DelayPenalty toplami
     //   fayda = acil net puan - planli net puan   (MIN'in faydasi bunun negatifi -> sifir toplamli)
-    // Derinlik sinirinda kalan talepler o an icin "ertelenmis" sayilir; oyun sonunda da ayni formul kullanilir.
+    // Derinlik sınırında kalan talepler o an için "ertelenmis" sayilir; oyun sonunda da aynı formül kullanılır.
     public static double Evaluate(GameScenario scenario, ResourceGameState state)
     {
         ArgumentNullException.ThrowIfNull(scenario);

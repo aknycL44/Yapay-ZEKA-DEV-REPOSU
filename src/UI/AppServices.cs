@@ -107,7 +107,7 @@ public sealed class AppServices
             patientId => SafeHistory(patientId),
             DateTimeOffset.UtcNow);
         engine.CaseChanged += Persist;
-        engine.HistoryRecorded += entry => Guard(() => Database.AddHistoryEntry(entry));
+        // Kapanış geçmişi Persist içinde aynı SQLite işlemiyle yazılır; ayrı yazma gerekmez.
         return engine;
     }
 
@@ -126,8 +126,8 @@ public sealed class AppServices
 
     private void Persist(CaseRecord record) => Guard(() =>
     {
-        Database.SavePatient(record.Patient);
-        Database.SaveCase(record.Case);
+        // Bir hata hasta, vaka ve kapanış geçmişinden yalnız bir bölümünü yazmamalı.
+        Database.SavePatientAndCase(record.Patient, record.Case);
     });
 
     private void Guard(Action action)

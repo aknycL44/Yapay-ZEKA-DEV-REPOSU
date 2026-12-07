@@ -144,7 +144,19 @@ Throws<InvalidOperationException>("9g Sırası olmayan oyuncu hamle yapamaz",
 Throws<InvalidOperationException>("9h MAX planlı talebi seçemez",
     () => ResourceGameRules.Apply(fullTree.Scenario, rootState, ResourceGameMove.Accept(GamePlayer.Max, p1.RequestId, p1.Label)));
 
-// 10) Tasarruf orani: ayni sayac -> %0, farkli agac -> hata
+// Doğrudan Apply çağrıları da ağaçla aynı pas kurallarını uygulamalıdır.
+Throws<InvalidOperationException>("Geçerli hamle varken pas reddedilir",
+    () => ResourceGameRules.Apply(fullTree.Scenario, rootState, ResourceGameMove.Pass(GamePlayer.Max)));
+var terminalScenario = Scenario(0, 0, depthLimit: 3);
+Throws<InvalidOperationException>("Terminal durumda pas reddedilir",
+    () => ResourceGameRules.Apply(terminalScenario, ResourceGameState.Initial(terminalScenario), ResourceGameMove.Pass(GamePlayer.Max)));
+var forcedPass = ResourceGameRules.Apply(onlyPlannedFits, ResourceGameState.Initial(onlyPlannedFits), ResourceGameMove.Pass(GamePlayer.Max));
+Check("Zorunlu pas kapasiteyi değiştirmez ve sırayı rakibe verir",
+    forcedPass.CurrentPlayer == GamePlayer.Min && forcedPass.Depth == 1 &&
+    forcedPass.RemainingCapacity.OperatingRooms == 1 && forcedPass.RemainingCapacity.IcuBeds == 0 &&
+    forcedPass.AcceptedRequestIds.Count == 0);
+
+// 10) Tasarruf oranı: aynı sayaç -> %0, farklı ağaç -> hata
 Check("10a Aynı sonuçla tasarruf = %0", GameSearchResult.VisitSavingsPercent(full, again) == 0);
 Throws<ArgumentException>("10b Farklı ağaçların sonuçları karşılaştırılamaz",
     () => GameSearchResult.VisitSavingsPercent(full, shallow));

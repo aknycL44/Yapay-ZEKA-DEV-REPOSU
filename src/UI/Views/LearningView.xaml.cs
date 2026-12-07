@@ -83,10 +83,9 @@ public partial class LearningView : UserControl
             };
             engine.CaseChanged += r =>
             {
-                services.Database.SavePatient(r.Patient);
-                services.Database.SaveCase(r.Case);
+                services.Database.SavePatientAndCase(r.Patient, r.Case);
             };
-            engine.HistoryRecorded += h => services.Database.AddHistoryEntry(h);
+            // SavePatientAndCase kapanış geçmişini de atomik olarak saklar.
             for (int i = 0; i < 40; i++)
             {
                 engine.AddGenerated(services.Generator.Generate(services.Random, engine.NowUtc));
@@ -98,7 +97,7 @@ public partial class LearningView : UserControl
                 engine.Tick(5);
             }
 
-            int done = engine.Records.Count(r => r.Case.VerifiedDiseaseId is not null);
+            int done = engine.Records.Count(r => r.Case.ClosedAtUtc.HasValue && r.Case.VerifiedDiseaseId is not null);
             Learn();
             NotesText.Text = $"Toplu simülasyon tamamlandı: {engine.Records.Count} vaka, {done} doğrulanmış kayıt eklendi.\n" + NotesText.Text;
         }

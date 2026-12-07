@@ -57,9 +57,20 @@ public sealed class ResourceLedger
         {
             if (allocations.TryGetValue(requestId, out ResourceAllocation? existing))
             {
+                // Tekrar deneme ancak aynı hastane, vaka ve miktar için idempotent olabilir.
+                bool same = existing.HospitalId == hospitalId && existing.CaseId == caseId &&
+                    existing.Amount.GeneralBeds == need.GeneralBeds &&
+                    existing.Amount.IcuBeds == need.IcuBeds &&
+                    existing.Amount.OperatingRooms == need.OperatingRooms;
+                if (!same || !existing.IsActive)
+                {
+                    allocation = null;
+                    reason = same ? "Talep daha önce kapatılmış." : "Talep kimliği farklı bir rezervasyona ait.";
+                    return false;
+                }
                 allocation = existing;
-                reason = existing.IsActive ? "Talep zaten rezerve edilmiş; kapasite tekrar düşürülmedi." : "Talep daha önce kapatılmış.";
-                return existing.IsActive && existing.HospitalId == hospitalId;
+                reason = "Talep zaten rezerve edilmiş; kapasite tekrar düşürülmedi.";
+                return true;
             }
 
             HospitalResource available = Available(hospitalId);

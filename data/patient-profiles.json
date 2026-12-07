@@ -98,14 +98,14 @@
           "Name": "Aşırı susama ve sık idrara çıkma",
           "Symptoms": { "EXCESSIVE_THIRST": "Present", "FREQUENT_URINATION": "Present", "FEVER": "Absent" },
           "Systolic": [ 120, 145 ], "Diastolic": [ 70, 88 ], "Temperature": [ 36.3, 37.2 ], "Pain": [ 0, 3 ],
-          "Labs": { "Lab.GlucoseMgDl": [ 190, 320 ] }
+          "Labs": { "GlucoseMgDl": [ 190, 320 ] }
         },
         {
           "VariantId": "P04-B",
           "Name": "Yüksek glikoz, belirtiler kısmen bilinmiyor",
           "Symptoms": { "EXCESSIVE_THIRST": "Present", "FREQUENT_URINATION": "Unknown" },
           "Systolic": [ 120, 145 ], "Diastolic": [ 70, 88 ], "Temperature": [ 36.3, 37.2 ], "Pain": [ 0, 2 ],
-          "Labs": { "Lab.GlucoseMgDl": [ 200, 300 ] }
+          "Labs": { "GlucoseMgDl": [ 200, 300 ] }
         }
       ]
     },

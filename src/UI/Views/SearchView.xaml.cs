@@ -21,6 +21,8 @@ public partial class SearchView : UserControl
     private MapRenderer renderer = null!;
     private SearchResult? selected;
     private Graph? comparedGraph;
+    private bool comparedLiveTraffic;
+    private IReadOnlyDictionary<Guid, EdgeCondition>? comparedConditions;
 
     public SearchView()
     {
@@ -45,7 +47,7 @@ public partial class SearchView : UserControl
         services.Traffic.Changed += (_, _) => Dispatcher.Invoke(() =>
         {
             // Önceki sonuçlar kendi değişmez graf görüntüsüne aittir; yeni trafik için yeniden karşılaştırmak gerekir.
-            if (comparedGraph is not null && UseLiveTraffic.IsChecked == true && !ReferenceEquals(comparedGraph, services.Traffic.CurrentGraph))
+            if (comparedGraph is not null && comparedLiveTraffic && !ReferenceEquals(comparedGraph, services.Traffic.CurrentGraph))
             {
                 ComparisonNote.Text = "⚠ Trafik/yol durumu değişti. Tablodaki sonuçlar önceki graf görüntüsüne aittir; güncel durum için yeniden karşılaştırın.";
             }
@@ -73,8 +75,12 @@ public partial class SearchView : UserControl
         var options = new HeuristicOptions(kind, services.Map.MaximumSpeedMetresPerSecond);
 
         // Karşılaştırma girdisi: o anki değişmez graf görüntüsü. Sonradan trafik değişse de bu kopya değişmez.
-        comparedGraph = UseLiveTraffic.IsChecked == true ? services.Traffic.CurrentGraph : services.Map.BaseGraph;
-        var session = new ComparisonSession(Guid.NewGuid(), comparedGraph.GraphId, start.NodeId, goal.NodeId, metric,
+        // Graf ve koşullar aynı kilit altında alınır; başarısız karşılaştırma eski sonucu bozmaz.
+        bool liveRequested = UseLiveTraffic.IsChecked == true;
+        var snapshot = liveRequested
+            ? services.Traffic.CaptureSnapshot()
+            : (Graph: services.Map.BaseGraph, Conditions: (IReadOnlyDictionary<Guid, EdgeCondition>)new Dictionary<Guid, EdgeCondition>());
+        var session = new ComparisonSession(Guid.NewGuid(), snapshot.Graph.GraphId, start.NodeId, goal.NodeId, metric,
             DateTimeOffset.UtcNow, "Arayüz karşılaştırması");
         var rows = new List<ResultRow>();
         try
@@ -82,7 +88,7 @@ public partial class SearchView : UserControl
             foreach (ISearchAlgorithm algorithm in algorithms)
             {
                 bool informed = algorithm.Algorithm is SearchAlgorithm.AStar or SearchAlgorithm.GreedyBestFirst;
-                var request = new SearchRequest(comparedGraph, start.NodeId, goal.NodeId, algorithm.Algorithm, metric,
+                var request = new SearchRequest(snapshot.Graph, start.NodeId, goal.NodeId, algorithm.Algorithm, metric,
                     session.ComparisonSessionId, recordSteps: true, informed ? options : null);
                 rows.Add(new ResultRow(algorithm.Search(request), metric));
             }
@@ -93,6 +99,9 @@ public partial class SearchView : UserControl
             return;
         }
 
+        comparedGraph = snapshot.Graph;
+        comparedLiveTraffic = liveRequested;
+        comparedConditions = snapshot.Conditions;
         ResultGrid.ItemsSource = rows;
         CostColumn.Header = metric == CostMetric.Distance ? "Maliyet (m)" : "Maliyet (sn)";
         SessionText.Text = $"Oturum {session.ComparisonSessionId.ToString()[..8]} · graf {(comparedGraph == services.Map.BaseGraph ? "temel harita" : "canlı trafik görüntüsü")} · " +
@@ -176,10 +185,11 @@ public partial class SearchView : UserControl
 
         renderer.Render(new MapScene
         {
-            Traffic = UseLiveTraffic.IsChecked == true ? services.Traffic : null,
+            // Seçili sonuç, güncel kullanıcı seçimleriyle değil kendi karşılaştırma görüntüsüyle çizilir.
+            TrafficSnapshot = comparedConditions,
             Route = selected?.RouteSegments,
-            StartNodeId = (StartPicker.SelectedItem as Node)?.NodeId,
-            GoalNodeId = (GoalPicker.SelectedItem as Node)?.NodeId,
+            StartNodeId = selected?.StartNodeId ?? (StartPicker.SelectedItem as Node)?.NodeId,
+            GoalNodeId = selected?.GoalNodeId ?? (GoalPicker.SelectedItem as Node)?.NodeId,
             ShowStreetNames = true,
             ShowRegions = false
         });

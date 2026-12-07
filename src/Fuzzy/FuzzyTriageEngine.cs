@@ -259,6 +259,12 @@ namespace SmartHospital.Fuzzy
 
             ValidateVariable(config.Output);
 
+            // Öncelik eşikleri ve arayüz 0–100 ölçeğine göre tanımlanmıştır.
+            if (config.Output.Min != 0.0 || config.Output.Max != 100.0)
+            {
+                throw new ArgumentException("Aciliyet çıkış aralığı 0–100 olmalıdır.", nameof(config));
+            }
+
             if (!double.IsFinite(config.SampleStep) || config.SampleStep < 0.01)
             {
                 throw new ArgumentOutOfRangeException(nameof(config), "Örnekleme adımı en az 0.01 olmalıdır.");
@@ -280,6 +286,12 @@ namespace SmartHospital.Fuzzy
             {
                 FuzzyVariableDefinition giris = config.Inputs[i];
                 ValidateVariable(giris);
+
+                // Yalnızca Evaluate tarafından ölçülebilen girişler tanımlanabilir.
+                if (giris.VariableName is not ("BodyTemperature" or "SystolicBloodPressure" or "DiastolicBloodPressure" or "PainScore" or "Age"))
+                {
+                    throw new ArgumentException("Desteklenmeyen giriş değişkeni: " + giris.VariableName, nameof(config));
+                }
 
                 if (girisAdlari.Contains(giris.VariableName))
                 {

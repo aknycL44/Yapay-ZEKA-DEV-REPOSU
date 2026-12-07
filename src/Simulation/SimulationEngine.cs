@@ -81,6 +81,10 @@ public sealed class SimulationEngine
             throw new ArgumentException("Simülasyon 1–3 ambulansla çalışır.", nameof(ambulances));
         }
 
+        // Her ambulansın tek kimliği olmalı; rota sözlüğü bu kimlikle indekslenir.
+        if (fleet.Any(a => a is null) || fleet.Select(a => a.AmbulanceId).Distinct().Count() != fleet.Count)
+            throw new ArgumentException("Ambulans kimlikleri benzersiz olmalıdır.", nameof(ambulances));
+
         this.liveGraph = liveGraph ?? throw new ArgumentNullException(nameof(liveGraph));
         this.router = router ?? throw new ArgumentNullException(nameof(router));
         this.heuristic = heuristic;
@@ -148,6 +152,10 @@ public sealed class SimulationEngine
             throw new InvalidOperationException("Aynı vaka iki kez eklenemez.");
         }
 
+        // Arayüzden bağımsız olarak aynı hastanın ikinci açık vakasını engelle.
+        if (record.Case.IsActive && records.Any(r => r.Case.PatientId == record.Case.PatientId && r.Case.IsActive))
+            throw new InvalidOperationException("Bu hastanın zaten açık bir vakası var.");
+
         if (!liveGraph().Nodes.ContainsKey(record.Case.IncidentNodeId))
         {
             throw new ArgumentException("Olay konumu haritada bulunamadı.");
@@ -171,7 +179,12 @@ public sealed class SimulationEngine
             return;
         }
 
-        SimulationSeconds += deltaSeconds;
+        // Zamanı değiştirmeden önce toplamın DateTimeOffset sınırlarına sığdığını doğrula.
+        double nextSeconds = SimulationSeconds + deltaSeconds;
+        if (!double.IsFinite(nextSeconds) || nextSeconds <= SimulationSeconds)
+            throw new ArgumentOutOfRangeException(nameof(deltaSeconds), "Simülasyon saati bu adımı temsil edemiyor.");
+        _ = StartUtc.AddSeconds(nextSeconds);
+        SimulationSeconds = nextSeconds;
 
         Graph graph = liveGraph();
         if (!ReferenceEquals(graph, lastGraph))
@@ -199,9 +212,24 @@ public sealed class SimulationEngine
     /// <summary>Toplu/arka plan çalışması için simülasyonu küçük adımlarla ilerletir.</summary>
     public void RunFor(double seconds, double step = 5)
     {
-        for (double elapsed = 0; elapsed < seconds; elapsed += step)
+        // Sonlu ve pozitif olmayan adımlar döngüyü durduramayabilir.
+        if (!double.IsFinite(seconds) || seconds < 0)
+            throw new ArgumentOutOfRangeException(nameof(seconds), "Süre sonlu ve negatif olmayan bir değer olmalıdır.");
+        if (!double.IsFinite(step) || step <= 0)
+            throw new ArgumentOutOfRangeException(nameof(step), "Adım süresi sonlu ve pozitif olmalıdır.");
+
+        double end = SimulationSeconds + seconds;
+        if (!double.IsFinite(end) || (seconds > 0 && end <= SimulationSeconds))
+            throw new ArgumentOutOfRangeException(nameof(seconds), "Süre simülasyon saatinde temsil edilemiyor.");
+        // Saat taşmasını başlamadan kontrol et.
+        _ = StartUtc.AddSeconds(end);
+        while (SimulationSeconds < end)
         {
-            Tick(step);
+            // Son adımı kısalt: RunFor(6,5) tam altı saniye ilerler.
+            double delta = Math.Min(step, end - SimulationSeconds);
+            if (SimulationSeconds + delta <= SimulationSeconds)
+                throw new ArgumentOutOfRangeException(nameof(step), "Adım simülasyon saatinde temsil edilemiyor.");
+            Tick(delta);
         }
     }
 
@@ -211,9 +239,14 @@ public sealed class SimulationEngine
     public void VerifyManually(CaseRecord record, string diseaseId)
     {
         ArgumentNullException.ThrowIfNull(record);
+        if (!records.Contains(record))
+            throw new ArgumentException("Vaka bu simülasyona ait değil.", nameof(record));
         record.Case.RecordVerifiedDiagnosis(diseaseId, "Kullanıcı (hekim) doğrulaması", NowUtc);
         Log($"{record.Patient.FullName}: tanı {diseaseId} olarak kullanıcı tarafından doğrulandı.", record.Case.CaseId, null);
         CaseChanged?.Invoke(record);
+        // Taburcu sonrası doğrulama, önceden doğrulanmamış geçmiş kaydını da günceller.
+        if (record.Case.ClosedAtUtc.HasValue)
+            HistoryRecorded?.Invoke(BuildHistoryEntry(record));
     }
 
     private void ProcessStage(CaseRecord record)
@@ -267,9 +300,10 @@ public sealed class SimulationEngine
     {
         PatientCase c = record.Case;
         MedicalHistory? history = historyProvider(c.PatientId);
-        record.InitialFacts = ObservationFactBuilder.Build(c, history);
         try
         {
+            // Geçersiz gözlem veya birim dönüşümü de çıkarım hata yönetiminin parçasıdır.
+            record.InitialFacts = ObservationFactBuilder.Build(c, history);
             record.Inference = advisor.Infer(c.CaseId.ToString(), record.InitialFacts);
             c.RecordSuspectedDiseases(record.Inference.Hypotheses.Select(h => h.DiseaseId));
         }
@@ -398,18 +432,26 @@ public sealed class SimulationEngine
     private void Discharge(CaseRecord record)
     {
         PatientCase c = record.Case;
-        Transition(record, CaseStatus.Discharged, "Kapanış kaydı tamamlandı, kaynaklar serbest bırakıldı.");
+        // Kapanış zamanı ve kaynak bırakma tamamlanmadan kalıcılık olayı yayınlanmaz.
+        // Böylece UI tek işlemde taburcu durumu, kapanış zamanı ve geçmişi birlikte kaydeder.
+        c.TransitionTo(CaseStatus.Discharged, "Kapanış kaydı tamamlandı, kaynaklar serbest bırakıldı.");
         int released = Ledger.ReleaseCase(c.CaseId);
         c.Close(NowUtc);
 
+        Log($"{record.Patient.FullName} taburcu edildi; {released} rezervasyon bırakıldı.", c.CaseId, null);
+        CaseChanged?.Invoke(record);
+        HistoryRecorded?.Invoke(BuildHistoryEntry(record));
+    }
+
+    // İlk kapanış ve sonradan gelen doğrulama aynı geçmiş biçimini kullanır.
+    private MedicalHistoryEntry BuildHistoryEntry(CaseRecord record)
+    {
+        PatientCase c = record.Case;
         string? disease = c.VerifiedDiseaseId;
         string summary = disease is null
             ? $"{CaseStatusRules.DisplayName(c.Status)} — doğrulanmış tanı yok; çıkarım önerileri: {(c.SuspectedDiseaseIds.Count == 0 ? "yok" : string.Join(", ", c.SuspectedDiseaseIds))}"
             : $"Doğrulanmış tanı {disease} ({c.VerificationSource}); {Ledger.Get(c.SelectedHospitalId!.Value).Name}";
-        var entry = new MedicalHistoryEntry(Guid.NewGuid(), c.PatientId, c.CaseId, NowUtc, disease, disease is not null, summary);
-        Log($"{record.Patient.FullName} taburcu edildi; {released} rezervasyon bırakıldı.", c.CaseId, null);
-        CaseChanged?.Invoke(record);
-        HistoryRecorded?.Invoke(entry);
+        return new MedicalHistoryEntry(Guid.NewGuid(), c.PatientId, c.CaseId, NowUtc, disease, disease is not null, summary);
     }
 
     private void Dispatch()

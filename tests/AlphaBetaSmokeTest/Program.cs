@@ -161,23 +161,23 @@ foreach (var tree in new[] {
 {
     var expected = minimax.Search(tree, sessionId);
     var actual = alphaBeta.Search(tree, sessionId);
-    Check("Alpha-beta matches minimax", actual.RootUtility == expected.RootUtility
+    Check("Alfa-Beta ve Minimax aynı sonucu verir", actual.RootUtility == expected.RootUtility
         && Equals(actual.BestMove, expected.BestMove) && actual.Status == expected.Status);
-    Check("Alpha-beta accounting", actual.Algorithm == GameAlgorithm.AlphaBeta
+    Check("Alfa-Beta sayaçları tutarlı", actual.Algorithm == GameAlgorithm.AlphaBeta
         && actual.GameTreeId == tree.GameTreeId && actual.ComparisonSessionId == sessionId
         && actual.VisitedNodeCount + actual.PrunedNodeCount == tree.TotalNodeCount
         && actual.ReachedDepth <= expected.ReachedDepth);
     observedPruning |= actual.PrunedNodeCount > 0;
 }
 
-Check("Alpha-beta prunes at least one node", observedPruning);
+Check("Alfa-Beta en az bir düğüm budar", observedPruning);
 
 var audited = alphaBeta.Search(bigTree);
-Check("Known tree: 15 total, 12 visited, 3 pruned",
+Check("Bilinen ağaç: 15 toplam, 12 ziyaret, 3 budama",
     bigTree.TotalNodeCount == 15 && audited.VisitedNodeCount == 12 && audited.PrunedNodeCount == 3);
-Check("Known tree: depth 4, 9 expanded, 3 evaluated",
+Check("Bilinen ağaç: derinlik 4, 9 genişletilen, 3 değerlendirilen",
     audited.ReachedDepth == 4 && audited.ExpandedNodeCount == 9 && audited.LeafNodeCount == 3);
-Check("Elapsed search time is finite and nonnegative",
+Check("Arama süresi sonlu ve negatif değil",
     double.IsFinite(audited.ElapsedMilliseconds) && audited.ElapsedMilliseconds >= 0);
 Throws<ArgumentNullException>("Null tree is rejected", () => alphaBeta.Search(null!));
 

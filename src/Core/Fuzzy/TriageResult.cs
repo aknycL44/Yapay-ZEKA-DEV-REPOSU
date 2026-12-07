@@ -54,9 +54,9 @@ namespace SmartHospital.Core.Fuzzy
             }
             else
             {
-                if (!urgencyScore.HasValue || !double.IsFinite(urgencyScore.Value))
+                if (!urgencyScore.HasValue || !double.IsFinite(urgencyScore.Value) || urgencyScore.Value < 0.0 || urgencyScore.Value > 100.0)
                 {
-                    throw new ArgumentException("Payda pozitifken geçerli bir aciliyet puanı verilmelidir.");
+                    throw new ArgumentException("Payda pozitifken 0–100 arasında geçerli bir aciliyet puanı verilmelidir.");
                 }
 
                 double beklenen = centroidNumerator / centroidDenominator;

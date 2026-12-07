@@ -277,7 +277,7 @@ public partial class SimulationView : UserControl
             Street street = services.Map.StreetOfEdge(edge.EdgeId);
             double current = services.Traffic.ConditionOf(edge.EdgeId)?.SpeedFactor ?? 1;
             double next = current >= 1 ? 0.5 : current >= 0.5 ? 0.25 : 1;
-            services.Traffic.SetStreetCondition(street.StreetId, next, services.Traffic.IsClosed(edge.EdgeId));
+            services.Traffic.SetStreetSpeedFactor(street.StreetId, next);
             MapHint.Text = $"{street.Name}: hız çarpanı {Display.Number(next)} ({(next >= 1 ? "akıcı" : next >= 0.5 ? "yoğun" : "çok yoğun")}).";
         }
         else if (ToolSelect.IsChecked == true)

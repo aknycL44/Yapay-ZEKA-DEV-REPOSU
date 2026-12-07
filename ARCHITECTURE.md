@@ -1,8 +1,12 @@
 # Smart City Hospital AI — Mimari ve Core referansı
 
-Bu dosya kalıcı mimari referansı ve öğrenci uygulama rehberidir; teslim edilecek teknik rapor veya kaynak kodu değildir. Onaylanan tasarımı kaydeder. Aşağıdaki hedef model dosyaları henüz uygulanmış sayılmaz.
+Bu dosya kalıcı mimari referansı ve öğrenci uygulama rehberidir; teslim edilecek teknik rapor veya kaynak kodu değildir. Onaylanan tasarımı kaydeder. Aşağıdaki hedef model dosyaları tasarım referansıdır; uygulanma durumu PROGRESS.md ve güncel kaynak koduyla karşılaştırılır.
 
 Kapsam: [PROJECT_PLAN.md](PROJECT_PLAN.md). Görev sırası ve branch eşlemesi: [TASKS.md](TASKS.md). Güncel gerçekleşme durumu: [PROGRESS.md](PROGRESS.md). Kurallar: [CONSTRAINTS.md](CONSTRAINTS.md).
+
+## Güncel entegrasyon notu
+
+7 Aralık 2026 itibarıyla dev e7d448b üzerinde on kaynak proje entegre edilmiştir. UI bileşim noktası AppServices; şehir verileri JSON, hasta ve vaka kayıtları SQLite üzerinden yüklenir. İnceleme dalındaki önerilen ortak çıkarım dönüşümü, InferenceInput ve Core InferenceInputFacts üzerinden Simulation ile ExpertSystem arasında tek bir gözlem sözleşmesi oluşturur. Bu öneri, inceleme ve test tamamlanmadan nihai teslim kabulü değildir.
 
 ## 1. Korunan mimari
 

@@ -1,4 +1,3 @@
-using System.Globalization;
 using SmartHospital.Core.Inference;
 using SmartHospital.Core.Knowledge;
 using SmartHospital.Core.Patients;
@@ -6,65 +5,29 @@ using SmartHospital.Core.Patients;
 namespace SmartHospital.Simulation;
 
 /// <summary>
-/// Vakanın yalnızca gözlenen verilerini ve hastanın doğrulanmış geçmişini çıkarım olgularına dönüştürür.
-/// Gizli senaryo, profil, varyant veya tohum bilgisi bu sınıfa hiç verilmez.
-/// Bilinmeyen belirti olgu olarak eklenmez; "Absent" ile karıştırılmaz.
+/// Gözlenen vaka verilerini ortak InferenceInput sözleşmesine bağlar.
+/// Gizli hastalık ve üretim bilgisi çıkarım girdisine taşınmaz.
 /// </summary>
 public static class ObservationFactBuilder
 {
     public static IReadOnlyList<Fact> Build(PatientCase patientCase, MedicalHistory? history)
     {
         ArgumentNullException.ThrowIfNull(patientCase);
-        var facts = new List<Fact>();
-        VitalSigns vitals = patientCase.Observations;
 
-        foreach (SymptomObservation symptom in vitals.Symptoms.Where(s => s.Status != SymptomStatus.Unknown))
+        // Geçmişin başka bir hastaya ait olması yanlış çıkarıma yol açabilir.
+        if (history is not null && history.PatientId != patientCase.PatientId)
         {
-            facts.Add(Input(symptom.SymptomCode, "Status", symptom.Status.ToString()));
+            throw new ArgumentException("Geçmiş kaydı vakanın hastasına ait olmalıdır.", nameof(history));
         }
 
-        facts.Add(Input("Age", "Measurement", patientCase.AgeAtCase.ToString(CultureInfo.InvariantCulture)));
-        if (vitals.BodyTemperature is { } temperature)
-        {
-            facts.Add(Input("BodyTemperature", "Measurement", temperature.ToString(CultureInfo.InvariantCulture)));
-        }
+        // Geçmiş tanıları güncel belirti olarak değil, ayrı History olgusu olarak aktarılır.
+        var historyFacts = history?.VerifiedDiseaseIds
+            .Select(id => new MedicalFact($"History.{id}", "Status", "Verified")).ToList()
+            ?? new List<MedicalFact>();
 
-        if (vitals.SystolicBloodPressure is { } systolic)
-        {
-            facts.Add(Input("SystolicBloodPressure", "Measurement", systolic.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        if (vitals.DiastolicBloodPressure is { } diastolic)
-        {
-            facts.Add(Input("DiastolicBloodPressure", "Measurement", diastolic.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        if (vitals.PainScore is { } pain)
-        {
-            facts.Add(Input("PainScore", "Measurement", pain.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        foreach (LabResult lab in patientCase.LabResults)
-        {
-            facts.Add(Input(lab.LabCode, "Measurement", lab.Value.ToString(CultureInfo.InvariantCulture)));
-        }
-
-        if (history is not null)
-        {
-            if (history.PatientId != patientCase.PatientId)
-            {
-                throw new ArgumentException("Geçmiş kaydı vakanın hastasına ait olmalıdır.", nameof(history));
-            }
-
-            foreach (string diseaseId in history.VerifiedDiseaseIds)
-            {
-                facts.Add(new Fact(new MedicalFact($"History.{diseaseId}", "Status", "Verified"), FactSource.History));
-            }
-        }
-
-        return facts;
+        // Core'daki tek dönüştürücü eksik ölçüm, laboratuvar kodu ve birim sözleşmesini uygular.
+        var input = new InferenceInput(patientCase.CaseId.ToString(), patientCase.AgeAtCase,
+            patientCase.Observations, patientCase.LabResults.ToList(), historyFacts);
+        return new InferenceInputFacts().ToFacts(input);
     }
-
-    private static Fact Input(string subject, string predicate, string value) =>
-        new(new MedicalFact(subject, predicate, value), FactSource.Input);
 }

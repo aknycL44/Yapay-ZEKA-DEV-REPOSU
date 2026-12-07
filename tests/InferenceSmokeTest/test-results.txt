@@ -10,6 +10,8 @@ BAŞARILI: R010 kuralı katalogda mevcut
 BAŞARILI: R010 (145/90) eşleşir ve 2 olgu döndürür
 BAŞARILI: R010 (145/85) tüm koşullar sağlanmadığı için eşleşmez
 BAŞARILI: tr-TR kültüründe 38.5 >= 38.0 doğru değerlendirilir
+BAŞARILI: Virgüllü ölçüm değeri (38,5) 385 olarak yorumlanmaz ve reddedilir
+BAŞARILI: Negatif ölçüm değeri (-38.5) karşılaştırmada eşleşmez
 BAŞARILI: Tek değerli olgu çelişkisinde ilk türetilen korunur ve engelleyen olgu kaydedilir
 BAŞARILI: Girdi-türetilmiş çelişkisinde girdi olgusu korunur
 BAŞARILI: Disease.PossibleDiagnosis çok değerlidir; farklı tanılar çelişkisiz eklenir, aynı tanı yinelenmez
@@ -23,4 +25,15 @@ BAŞARILI: Sıcaklıktan çok adımlı R008 -> R001 -> R005 -> R006 -> R007 zinc
 BAŞARILI: Neden açıklaması D001 sonucunu R001 ve R008 üzerinden Girdi/Geçmiş olgularına kadar izler
 BAŞARILI: Açıklama raporu Türkçe yöntem/kaynak adlarını ve çelişki kaydını içerir
 BAŞARILI: Fact kurucusu Comparison önermesini reddeder
-Toplam: 25/25 test başarılı.
+BAŞARILI: Dönüştürücü: null yaş/tansiyon ve Unknown belirti olgu olarak eklenmez
+BAŞARILI: Dönüştürücü: ölçümler Measurement, belirtiler Status, laboratuvar Lab.GlucoseMgDl olur
+BAŞARILI: Dönüştürücü: tr-TR kültüründe 38.5 virgülle değil noktayla yazılır
+BAŞARILI: Dönüştürücü: bilinen geçmiş olguları History kaynağıyla eklenir
+BAŞARILI: InferenceInput: boş vaka kimliği reddedilir
+BAŞARILI: InferenceInput: tekrarlanan laboratuvar kodu reddedilir
+BAŞARILI: InferenceInput: negatif laboratuvar ölçüm değeri reddedilir
+BAŞARILI: InferenceInput: geçmiş olgularında Comparison reddedilir
+BAŞARILI: Dönüştürücü: GlucoseMgDl mg/dL dışında bir birimle gelirse reddedilir
+BAŞARILI: Uçtan uca: R008 -> R001 -> R006 -> R007 zinciri, R009, R010, R011 tetiklenir; Unknown göğüs ağrısıyla R004 tetiklenmez
+BAŞARILI: Uçtan uca: sevk kararının nedeni R007 -> R006 -> R001 -> R008 üzerinden girdi olgularına kadar açıklanır
+Toplam: 38/38 test başarılı.

@@ -1,10 +1,11 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
 using SmartHospital.Core.Inference;
 using SmartHospital.Core.Knowledge;
+using SmartHospital.Core.Patients;
 using SmartHospital.ExpertSystem;
 
 namespace SmartHospital.InferenceSmokeTest
@@ -39,6 +40,7 @@ namespace SmartHospital.InferenceSmokeTest
             RunLoaderValidationTests(loader, File.ReadAllText(catalogPath));
             RunForwardChainingAndExplainerTests(engine, explainer, catalog);
             RunCoreGuardTests();
+            RunInferenceInputTests(engine, explainer, catalog);
 
             Console.WriteLine($"Toplam: {_passed}/{_total} test başarılı.");
             return _passed == _total ? 0 : 1;
@@ -203,6 +205,20 @@ namespace SmartHospital.InferenceSmokeTest
             {
                 CultureInfo.CurrentCulture = previousCulture;
             }
+
+            Check(
+                "Virgüllü ölçüm değeri (38,5) 385 olarak yorumlanmaz ve reddedilir",
+                !matcher.TryMatchCondition(
+                    tempGe38,
+                    new List<Fact> { MakeInput("BodyTemperature", "Measurement", "38,5") },
+                    out _));
+
+            Check(
+                "Negatif ölçüm değeri (-38.5) karşılaştırmada eşleşmez",
+                !matcher.TryMatchCondition(
+                    ageLt10,
+                    new List<Fact> { MakeInput("Age", "Measurement", "-38.5") },
+                    out _));
         }
 
         private static void RunWorkingMemoryTests()
@@ -423,6 +439,191 @@ namespace SmartHospital.InferenceSmokeTest
                     new Fact(
                         new MedicalFact("BodyTemperature", "Comparison", "38.0", ">="),
                         FactSource.Input)));
+        }
+
+        private static void RunInferenceInputTests(
+            ForwardChainingEngine engine,
+            InferenceExplainer explainer,
+            MedicalKnowledgeCatalog catalog)
+        {
+            InferenceInputConverter converter = new InferenceInputConverter();
+
+            VitalSigns partialVitals = new VitalSigns(
+                null,
+                null,
+                38.5m,
+                4,
+                new List<SymptomObservation>
+                {
+                    new SymptomObservation("COUGH", SymptomStatus.Present),
+                    new SymptomObservation("CHEST_PAIN", SymptomStatus.Unknown),
+                    new SymptomObservation("HEADACHE", SymptomStatus.Absent)
+                });
+
+            InferenceInput partialInput = new InferenceInput(
+                "GIRDI-1",
+                null,
+                partialVitals,
+                new List<LabResult> { new LabResult("GlucoseMgDl", 195m, "mg/dL") },
+                new List<MedicalFact>());
+
+            List<Fact> partialFacts = converter.ToFacts(partialInput);
+            Check(
+                "Dönüştürücü: null yaş/tansiyon ve Unknown belirti olgu olarak eklenmez",
+                partialFacts.Count == 5 &&
+                !partialFacts.Exists(fact => fact.Proposition.Subject == "Age") &&
+                !partialFacts.Exists(fact => fact.Proposition.Subject == "SystolicBloodPressure") &&
+                !partialFacts.Exists(fact => fact.Proposition.Subject == "CHEST_PAIN"));
+
+            Check(
+                "Dönüştürücü: ölçümler Measurement, belirtiler Status, laboratuvar Lab.GlucoseMgDl olur",
+                ContainsProposition(partialFacts, "BodyTemperature", "Measurement", "38.5") &&
+                ContainsProposition(partialFacts, "PainScore", "Measurement", "4") &&
+                ContainsProposition(partialFacts, "COUGH", "Status", "Present") &&
+                ContainsProposition(partialFacts, "HEADACHE", "Status", "Absent") &&
+                ContainsProposition(partialFacts, "Lab.GlucoseMgDl", "Measurement", "195") &&
+                partialFacts.TrueForAll(fact => fact.Source == FactSource.Input));
+
+            CultureInfo previousCulture = CultureInfo.CurrentCulture;
+            try
+            {
+                CultureInfo.CurrentCulture = new CultureInfo("tr-TR");
+                List<Fact> trFacts = converter.ToFacts(partialInput);
+                Check(
+                    "Dönüştürücü: tr-TR kültüründe 38.5 virgülle değil noktayla yazılır",
+                    ContainsProposition(trFacts, "BodyTemperature", "Measurement", "38.5"));
+            }
+            finally
+            {
+                CultureInfo.CurrentCulture = previousCulture;
+            }
+
+            InferenceInput historyInput = new InferenceInput(
+                "GIRDI-2",
+                40,
+                new VitalSigns(null, null, null, null, new List<SymptomObservation>()),
+                new List<LabResult>(),
+                new List<MedicalFact> { new MedicalFact("COUGH", "Status", "Present") });
+
+            List<Fact> historyFacts = converter.ToFacts(historyInput);
+            Check(
+                "Dönüştürücü: bilinen geçmiş olguları History kaynağıyla eklenir",
+                historyFacts.Count == 2 &&
+                historyFacts.Exists(fact =>
+                    fact.Source == FactSource.History &&
+                    fact.Proposition.Subject == "COUGH") &&
+                ContainsProposition(historyFacts, "Age", "Measurement", "40"));
+
+            VitalSigns emptyVitals = new VitalSigns(null, null, null, null, new List<SymptomObservation>());
+
+            Check(
+                "InferenceInput: boş vaka kimliği reddedilir",
+                Throws<ArgumentException>(() =>
+                    new InferenceInput(" ", null, emptyVitals, new List<LabResult>(), new List<MedicalFact>())));
+
+            Check(
+                "InferenceInput: tekrarlanan laboratuvar kodu reddedilir",
+                Throws<ArgumentException>(() =>
+                    new InferenceInput(
+                        "GIRDI-3",
+                        null,
+                        emptyVitals,
+                        new List<LabResult>
+                        {
+                            new LabResult("GlucoseMgDl", 100m, "mg/dL"),
+                            new LabResult("GlucoseMgDl", 120m, "mg/dL")
+                        },
+                        new List<MedicalFact>())));
+
+            Check(
+                "InferenceInput: negatif laboratuvar ölçüm değeri reddedilir",
+                Throws<ArgumentOutOfRangeException>(() =>
+                    new InferenceInput(
+                        "GIRDI-NEG",
+                        null,
+                        emptyVitals,
+                        new List<LabResult> { new LabResult("GlucoseMgDl", -5m, "mg/dL") },
+                        new List<MedicalFact>())));
+
+            Check(
+                "InferenceInput: geçmiş olgularında Comparison reddedilir",
+                Throws<ArgumentException>(() =>
+                    new InferenceInput(
+                        "GIRDI-4",
+                        null,
+                        emptyVitals,
+                        new List<LabResult>(),
+                        new List<MedicalFact> { new MedicalFact("Age", "Comparison", "65", ">=") })));
+
+            Check("InferenceInput: 120 üstü yaş reddedilir",
+                Throws<ArgumentOutOfRangeException>(() => new InferenceInput("GIRDI-YAS", 121, emptyVitals, new List<LabResult>(), new List<MedicalFact>())));
+
+            Check("Eski Lab. önekli laboratuvar kodu öneksiz model koduna dönüştürülür",
+                new LabResult("Lab.GlucoseMgDl", 195m, "mg/dL").LabCode == "GlucoseMgDl");
+
+            InferenceInput wrongUnitInput = new InferenceInput(
+                "GIRDI-5",
+                null,
+                emptyVitals,
+                new List<LabResult> { new LabResult("GlucoseMgDl", 10.5m, "mmol/L") },
+                new List<MedicalFact>());
+
+            Check(
+                "Dönüştürücü: GlucoseMgDl mg/dL dışında bir birimle gelirse reddedilir",
+                Throws<ArgumentException>(() => converter.ToFacts(wrongUnitInput)));
+
+            InferenceInput endToEndInput = new InferenceInput(
+                "UCTAN-UCA-1",
+                72,
+                new VitalSigns(
+                    150,
+                    95,
+                    38.4m,
+                    5,
+                    new List<SymptomObservation>
+                    {
+                        new SymptomObservation("COUGH", SymptomStatus.Present),
+                        new SymptomObservation("CHEST_PAIN", SymptomStatus.Unknown)
+                    }),
+                new List<LabResult> { new LabResult("GlucoseMgDl", 190m, "mg/dL") },
+                new List<MedicalFact>());
+
+            InferenceResult endToEnd = engine.Run(endToEndInput, catalog);
+
+            List<string> firedRules = new List<string>();
+            foreach (InferenceStep step in endToEnd.Steps)
+                firedRules.Add(step.SelectedRuleId);
+
+            Check(
+                "Uçtan uca: R008 -> R001 -> R006 -> R007 zinciri, R009, R010, R011 tetiklenir; Unknown göğüs ağrısıyla R004 tetiklenmez",
+                endToEnd.CaseId == "UCTAN-UCA-1" &&
+                endToEnd.Method == InferenceMethod.Forward &&
+                firedRules.Contains("R008") &&
+                firedRules.Contains("R001") &&
+                firedRules.Contains("R006") &&
+                firedRules.Contains("R007") &&
+                firedRules.Contains("R009") &&
+                firedRules.Contains("R010") &&
+                firedRules.Contains("R011") &&
+                !firedRules.Contains("R004") &&
+                firedRules.IndexOf("R008") < firedRules.IndexOf("R001") &&
+                firedRules.IndexOf("R001") < firedRules.IndexOf("R006") &&
+                firedRules.IndexOf("R006") < firedRules.IndexOf("R007") &&
+                endToEnd.Hypotheses.Count == 1 &&
+                endToEnd.Hypotheses[0].DiseaseId == "D001" &&
+                ContainsProposition(endToEnd.FinalFacts, "Patient", "Referral", "ClinicalReview"));
+
+            string endToEndWhy = explainer.ExplainWhy(
+                endToEnd,
+                new MedicalFact("Patient", "Referral", "ClinicalReview"));
+
+            Check(
+                "Uçtan uca: sevk kararının nedeni R007 -> R006 -> R001 -> R008 üzerinden girdi olgularına kadar açıklanır",
+                endToEndWhy.Contains("R007", StringComparison.Ordinal) &&
+                endToEndWhy.Contains("R006", StringComparison.Ordinal) &&
+                endToEndWhy.Contains("R001", StringComparison.Ordinal) &&
+                endToEndWhy.Contains("R008", StringComparison.Ordinal) &&
+                endToEndWhy.Contains("[Girdi]", StringComparison.Ordinal));
         }
 
         private static bool ContainsProposition(

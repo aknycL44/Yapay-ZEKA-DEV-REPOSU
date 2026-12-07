@@ -34,6 +34,10 @@ public sealed class Patient
             throw new ArgumentOutOfRangeException(nameof(sex), "Tanımsız cinsiyet değeri.");
         }
 
+        // Simülasyon tarihiyle uyumlu doğum tarihi gerekir; gelecekte doğmuş hasta oluşturulamaz.
+        if (birthDate > DateOnly.FromDateTime(createdAtUtc.UtcDateTime))
+            throw new ArgumentOutOfRangeException(nameof(birthDate), "Doğum tarihi kayıt tarihinden sonra olamaz.");
+
         PatientId = patientId;
         FullName = fullName.Trim();
         BirthDate = birthDate;
