@@ -1,0 +1,49 @@
+name: Çıkarım motoru bağımsız doğrulaması
+on:
+  pull_request:
+    branches: [feat/inference-engine]
+permissions:
+  contents: read
+jobs:
+  original:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fff1a0b61dd7ab6cd395a6268942e6393c625dea
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: git rev-parse HEAD
+      - run: dotnet build SmartHospital.sln -c Release
+      - run: dotnet run --project tests/InferenceSmokeTest/InferenceSmokeTest.csproj -c Release -- data/medical-knowledge.json
+  integration:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 9b16febbb50c39870252359d4084390d7762652e
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Geçici entegrasyon
+        shell: pwsh
+        run: |
+          git config user.name "CI validation"
+          git config user.email "ci@example.invalid"
+          git fetch origin fff1a0b61dd7ab6cd395a6268942e6393c625dea
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git merge --no-commit --no-ff fff1a0b61dd7ab6cd395a6268942e6393c625dea
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          git rev-parse HEAD
+          git rev-parse MERGE_HEAD
+          git write-tree
+      - run: dotnet build SmartHospital.sln -c Release
+      - run: dotnet run --project tests/InferenceSmokeTest/InferenceSmokeTest.csproj -c Release -- data/medical-knowledge.json
+      - run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -c Release -- data/medical-knowledge.json
+      - run: dotnet run --project tests/FuzzySmokeTest/FuzzySmokeTest.csproj -c Release -- data/fuzzy-triage.json
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4ComparisonCheck -c Release
+      - run: dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj -c Release
