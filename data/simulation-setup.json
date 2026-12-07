@@ -1,0 +1,46 @@
+{
+  "Description": "Başlangıç hastaneleri, ambulanslar ve kaynak oyunu için planlı operasyon talepleri. Tüm değerler eğitim amaçlı ve kurgusaldır.",
+  "Hospitals": [
+    {
+      "Key": "H1",
+      "Name": "Merkez Şehir Hastanesi",
+      "EntranceNodeKey": "H1",
+      "Specialties": [ "Acil Tıp", "Dahiliye", "Nöroloji", "Kardiyoloji", "Genel Cerrahi", "Pediatri" ],
+      "Equipment": [ "BT", "MR", "Anjiyografi", "Ventilatör" ],
+      "GeneralBeds": 5,
+      "IcuBeds": 2,
+      "OperatingRooms": 2
+    },
+    {
+      "Key": "H2",
+      "Name": "Kuzey Devlet Hastanesi",
+      "EntranceNodeKey": "H2",
+      "Specialties": [ "Acil Tıp", "Dahiliye", "Pediatri", "Genel Cerrahi" ],
+      "Equipment": [ "Röntgen", "BT" ],
+      "GeneralBeds": 4,
+      "IcuBeds": 1,
+      "OperatingRooms": 1
+    },
+    {
+      "Key": "H3",
+      "Name": "Doğu Kalp ve Damar Hastanesi",
+      "EntranceNodeKey": "H3",
+      "Specialties": [ "Acil Tıp", "Kardiyoloji", "Dahiliye" ],
+      "Equipment": [ "Anjiyografi", "BT", "Ventilatör" ],
+      "GeneralBeds": 3,
+      "IcuBeds": 2,
+      "OperatingRooms": 1
+    }
+  ],
+  "Ambulances": [
+    { "Key": "A1", "Name": "Ambulans 1", "StationNodeKey": "S1" },
+    { "Key": "A2", "Name": "Ambulans 2", "StationNodeKey": "S2" },
+    { "Key": "A3", "Name": "Ambulans 3", "StationNodeKey": "S1" }
+  ],
+  "PlannedOperations": [
+    { "Label": "Planlı kalça protezi", "OperatingRooms": 1, "IcuBeds": 1, "Benefit": 6, "DelayPenalty": 2 },
+    { "Label": "Planlı safra kesesi ameliyatı", "OperatingRooms": 1, "IcuBeds": 0, "Benefit": 4, "DelayPenalty": 1 },
+    { "Label": "Planlı kalp kapakçığı ameliyatı", "OperatingRooms": 1, "IcuBeds": 1, "Benefit": 7, "DelayPenalty": 3 },
+    { "Label": "Planlı diz artroskopisi", "OperatingRooms": 1, "IcuBeds": 0, "Benefit": 3, "DelayPenalty": 1 }
+  ]
+}
