@@ -58,6 +58,16 @@ public sealed class TrafficController
         }
     }
 
+    /// <summary>Karşılaştırma için grafı ve ona ait trafik koşullarını birlikte yakalar.</summary>
+    public (Graph Graph, IReadOnlyDictionary<Guid, EdgeCondition> Conditions) CaptureSnapshot()
+    {
+        lock (gate)
+        {
+            return (currentGraph, new System.Collections.ObjectModel.ReadOnlyDictionary<Guid, EdgeCondition>(
+                new Dictionary<Guid, EdgeCondition>(conditions)));
+        }
+    }
+
     public EdgeCondition? ConditionOf(Guid edgeId)
     {
         lock (gate)

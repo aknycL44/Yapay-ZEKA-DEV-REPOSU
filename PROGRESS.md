@@ -394,3 +394,10 @@ Rol 3 testleri minimum adım, derin rota, UCS optimum maliyet ve OPEN güncellem
 - PR #20: dev e7d448b; test edilen ağaç 5fdca1f. Actions 47837334889: Release 0 hata/0 uyarı, sistem 75/75, çıkarım 25/25, bilgi tabanı 28/28, bulanık mantık 16/16, arama karşılaştırması 6/6, Minimax/Alfa-Beta 45/45.
 - PR #21: Rol 8'in yeni öğrenci teslimi 5350b56; GitHub doğrudan birleştirme çakışması nedeniyle ayrı inceleme adayı oluşturuldu. Önceki sürümde eşit olan dosyalar kontrol edilerek yalnızca yeni yedi dosya alındı.
 - review/integration-corrections: ChatGPT destekli teknik düzeltme ve regresyon önerileri. Bunlar doğrudan öğrenci teslimi değildir. İnceleme ve test sonuçları ayrı PR/Actions kaydında izlenir. Windows arayüzünün elle kontrolü, uzun süreli gerçek kullanım ve nihai teslim onayı henüz yapılmadı.
+
+## 7 Aralık 2026 — İkinci inceleme paketi
+
+- Derin denetim 47876636303: dev 11512/11527, inceleme 11522/11527; ek denetim 47877386637: 270/276. On bir başarısız kontrol için rezervasyon/vaka kimliği, zaman adımı, trafik atomikliği, geç tanı ve model korumaları önerildi.
+- Ek önlemler: arama görüntüsüyle aynı trafik anlık görüntüsü, yoğunluk değişiminde kapanmanın korunması, hasta/vaka/geçmiş tek işlemde saklama ve rezerve edilmiş oyun taleplerini dışlama.
+- Uygulama yeniden başlatıldığında yarım kalan simülasyonun aynı noktadan sürdürülmesi henüz kapsam kararı gerektirir; SQLite yalnız son vaka durumunu tutar. Tam simülasyon durumunun (araç konumları, rota, zamanlayıcı, rezervasyon ve gizli senaryo) kalıcı saklanması bu pakete dahil değildir.
+- ChatGPT destekli inceleme; nihai öğrenci teslimi değil. Yeni sonuçlar CI ile doğrulanacaktır.

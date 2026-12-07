@@ -85,7 +85,7 @@ public partial class LearningView : UserControl
             {
                 services.Database.SavePatientAndCase(r.Patient, r.Case);
             };
-            engine.HistoryRecorded += h => services.Database.AddHistoryEntry(h);
+            // SavePatientAndCase kapanış geçmişini de atomik olarak saklar.
             for (int i = 0; i < 40; i++)
             {
                 engine.AddGenerated(services.Generator.Generate(services.Random, engine.NowUtc));

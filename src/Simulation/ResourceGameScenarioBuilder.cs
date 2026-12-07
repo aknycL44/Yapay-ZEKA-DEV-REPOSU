@@ -26,7 +26,8 @@ public static class ResourceGameScenarioBuilder
         {
             PatientCase c = record.Case;
             HospitalResource? need = record.Need?.Resources;
-            if (need is null || !c.IsActive || c.Status > CaseStatus.InTransport ||
+            // Boş kapasiteden zaten düşülmüş rezervasyonlar yeni kaynak talebi değildir.
+            if (need is null || !c.IsActive || c.ReservationRequestId.HasValue || c.Status >= CaseStatus.ResourcesReserved ||
                 (c.SelectedHospitalId is { } selected && selected != hospital.HospitalId))
             {
                 continue;
