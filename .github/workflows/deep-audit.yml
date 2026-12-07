@@ -1,0 +1,49 @@
+name: Geniş ölçekli bağımsız stres ve regresyon
+on:
+  pull_request:
+    branches: [review/integration-corrections]
+permissions:
+  contents: read
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: dev
+            sha: e7d448b79ad067919003a2b3eec0b23efb781a11
+          - label: review
+            sha: d08e842a4f02e432d7fc9fdbd7bbc368db10c394
+    name: Audit ${{ matrix.label }}
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ci/deep-system-audit
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          path: app
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: app/global.json
+      - name: exact source
+        working-directory: app
+        run: git rev-parse HEAD
+      - name: release build
+        working-directory: app
+        run: dotnet build SmartHospital.sln -c Release
+      - name: offline restore-free build
+        working-directory: app
+        run: dotnet build SmartHospital.sln -c Release --no-restore
+      - name: independent stress harness
+        working-directory: app
+        run: |
+          Copy-Item ../harness/tests/DeepAudit -Destination tests/DeepAudit -Recurse
+          dotnet run --project tests/DeepAudit/DeepAudit.csproj -c Release
+      - name: previous benchmarks
+        if: always()
+        working-directory: app
+        run: dotnet run --project tests/InformedSearchSmokeTest/Rol4Benchmark -c Release
