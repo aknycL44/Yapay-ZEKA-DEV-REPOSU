@@ -1,0 +1,26 @@
+﻿BAŞARILI: FEVER Present koşulu Present olgusuyla eşleşir
+BAŞARILI: FEVER Present koşulu Absent olgusuyla eşleşmez
+BAŞARILI: FEVER Absent koşulu Absent olgusuyla eşleşir
+BAŞARILI: Belirti bellekte yokken (Unknown) eşleşmez
+BAŞARILI: Sayısal karşılaştırma 38.3 >= 38.0 doğru
+BAŞARILI: Sayısal karşılaştırma 38.0 >= 38.0 doğru, > 38.0 yanlış
+BAŞARILI: Sayısal karşılaştırma 38.0 == 38 doğru
+BAŞARILI: Ölçüm yokken karşılaştırma yanlış (sıfır varsayılmaz)
+BAŞARILI: R010 kuralı katalogda mevcut
+BAŞARILI: R010 (145/90) eşleşir ve 2 olgu döndürür
+BAŞARILI: R010 (145/85) tüm koşullar sağlanmadığı için eşleşmez
+BAŞARILI: tr-TR kültüründe 38.5 >= 38.0 doğru değerlendirilir
+BAŞARILI: Tek değerli olgu çelişkisinde ilk türetilen korunur ve engelleyen olgu kaydedilir
+BAŞARILI: Girdi-türetilmiş çelişkisinde girdi olgusu korunur
+BAŞARILI: Disease.PossibleDiagnosis çok değerlidir; farklı tanılar çelişkisiz eklenir, aynı tanı yinelenmez
+BAŞARILI: Bilgi tabanı kataloğu 3 hastalık ve 11 kural ile yüklenir
+BAŞARILI: Kural sonucunda Comparison bulunan JSON reddedilir
+BAŞARILI: Tekrarlanan RuleId içeren JSON reddedilir
+BAŞARILI: Senaryo 1: R001 -> R005/R006 -> R007 zinciri çalışır ve D001 tanısı üretilir
+BAŞARILI: Senaryo 2: R004, R001, R005, R006, R007 (BlockingFact), R010 sırasıyla 7. turda durur
+BAŞARILI: Senaryo 3: R009 (OlderAdult) ve R010 (ElevatedReading) tetiklenir; R004/R008/R011 tetiklenmez
+BAŞARILI: Sıcaklıktan çok adımlı R008 -> R001 -> R005 -> R006 -> R007 zinciri ve R011 glikoz kuralı çalışır
+BAŞARILI: Neden açıklaması D001 sonucunu R001 ve R008 üzerinden Girdi/Geçmiş olgularına kadar izler
+BAŞARILI: Açıklama raporu Türkçe yöntem/kaynak adlarını ve çelişki kaydını içerir
+BAŞARILI: Fact kurucusu Comparison önermesini reddeder
+Toplam: 25/25 test başarılı.
