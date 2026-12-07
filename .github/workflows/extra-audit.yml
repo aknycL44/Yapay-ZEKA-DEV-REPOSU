@@ -1,0 +1,44 @@
+name: Ek veri bütünlüğü, öğrenme ve WPF incelemesi
+on:
+  pull_request:
+    branches: [review/integration-corrections]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ci/extra-system-audit
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: d08e842a4f02e432d7fc9fdbd7bbc368db10c394
+          path: app
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: app/global.json
+      - name: build extra test
+        working-directory: app
+        run: |
+          git rev-parse HEAD
+          Copy-Item ../harness/tests/ExtraAudit -Destination tests/ExtraAudit -Recurse
+          dotnet build tests/ExtraAudit/ExtraAudit.csproj -c Release
+      - name: data and learning tests
+        working-directory: app
+        run: dotnet run --project tests/ExtraAudit/ExtraAudit.csproj -c Release --no-build
+      - name: WPF startup and interaction audit
+        if: always()
+        working-directory: app
+        timeout-minutes: 3
+        run: |
+          $exe = Join-Path (Get-Location) 'tests/ExtraAudit/bin/Release/net10.0-windows/ExtraAudit.exe'
+          $out = Join-Path $env:RUNNER_TEMP 'ui-audit-out.txt'
+          $err = Join-Path $env:RUNNER_TEMP 'ui-audit-err.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList 'ui' -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          if (-not $p.WaitForExit(90000)) { Stop-Process -Id $p.Id -Force; Get-Content $out; Get-Content $err; throw 'UI timed out' }
+          Get-Content $out
+          Get-Content $err
+          exit $p.ExitCode
