@@ -1,0 +1,903 @@
+{
+  "MapName": "Akıllı Şehir — eğitim amaçlı kurgusal harita",
+  "Units": "Koordinatlar metre, hızlar km/sa",
+  "GraphKey": "city-graph-v1",
+  "Nodes": [
+    {
+      "Key": "K00",
+      "Name": "Kuzey Sahil Yolu / Batı Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 0,
+      "Y": 0
+    },
+    {
+      "Key": "K01",
+      "Name": "Kuzey Sahil Yolu / Papatya Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 320,
+      "Y": 0
+    },
+    {
+      "Key": "K02",
+      "Name": "Kuzey Sahil Yolu / Okul Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 600,
+      "Y": 0
+    },
+    {
+      "Key": "K03",
+      "Name": "Kuzey Sahil Yolu / İnönü Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 900,
+      "Y": 0
+    },
+    {
+      "Key": "K04",
+      "Name": "Fener Caddesi / Kavak Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1180,
+      "Y": 0
+    },
+    {
+      "Key": "K05",
+      "Name": "Fener Caddesi / Pazar Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 1480,
+      "Y": 0
+    },
+    {
+      "Key": "K06",
+      "Name": "Fener Caddesi / Bağ Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1760,
+      "Y": 0
+    },
+    {
+      "Key": "K07",
+      "Name": "Fener Caddesi / Doğu Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 2050,
+      "Y": 0
+    },
+    {
+      "Key": "K10",
+      "Name": "Lale Sokak / Batı Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 0,
+      "Y": 280
+    },
+    {
+      "Key": "K11",
+      "Name": "Lale Sokak / Papatya Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 320,
+      "Y": 280
+    },
+    {
+      "Key": "K12",
+      "Name": "Lale Sokak / Okul Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 600,
+      "Y": 280
+    },
+    {
+      "Key": "K13",
+      "Name": "Lale Sokak / İnönü Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 900,
+      "Y": 280
+    },
+    {
+      "Key": "K14",
+      "Name": "Çınar Caddesi / Kavak Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1180,
+      "Y": 280
+    },
+    {
+      "Key": "K15",
+      "Name": "Çınar Caddesi / Pazar Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 1480,
+      "Y": 280
+    },
+    {
+      "Key": "K16",
+      "Name": "Çınar Caddesi / Bağ Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1760,
+      "Y": 280
+    },
+    {
+      "Key": "K17",
+      "Name": "Çınar Caddesi / Doğu Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 2050,
+      "Y": 280
+    },
+    {
+      "Key": "K20",
+      "Name": "Atatürk Bulvarı / Batı Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 0,
+      "Y": 560
+    },
+    {
+      "Key": "K21",
+      "Name": "Atatürk Bulvarı / Zambak Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 320,
+      "Y": 560
+    },
+    {
+      "Key": "K22",
+      "Name": "Atatürk Bulvarı / Hastane Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 600,
+      "Y": 560
+    },
+    {
+      "Key": "K23",
+      "Name": "Atatürk Bulvarı / Gazi Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 900,
+      "Y": 560
+    },
+    {
+      "Key": "K24",
+      "Name": "Cumhuriyet Bulvarı / Söğüt Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1180,
+      "Y": 560
+    },
+    {
+      "Key": "K25",
+      "Name": "Cumhuriyet Bulvarı / Belediye Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 1480,
+      "Y": 560
+    },
+    {
+      "Key": "K26",
+      "Name": "Cumhuriyet Bulvarı / Değirmen Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1760,
+      "Y": 560
+    },
+    {
+      "Key": "K27",
+      "Name": "Cumhuriyet Bulvarı / Doğu Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 2050,
+      "Y": 560
+    },
+    {
+      "Key": "K30",
+      "Name": "Gül Sokak / Batı Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 0,
+      "Y": 860
+    },
+    {
+      "Key": "K31",
+      "Name": "Gül Sokak / Zambak Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 320,
+      "Y": 860
+    },
+    {
+      "Key": "K32",
+      "Name": "Gül Sokak / Hastane Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 600,
+      "Y": 860
+    },
+    {
+      "Key": "K33",
+      "Name": "Gül Sokak / Gazi Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 900,
+      "Y": 860
+    },
+    {
+      "Key": "K34",
+      "Name": "Menekşe Sokak / Söğüt Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1180,
+      "Y": 860
+    },
+    {
+      "Key": "K35",
+      "Name": "Menekşe Sokak / Belediye Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 1480,
+      "Y": 860
+    },
+    {
+      "Key": "K36",
+      "Name": "Menekşe Sokak / Değirmen Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1760,
+      "Y": 860
+    },
+    {
+      "Key": "K37",
+      "Name": "Menekşe Sokak / Doğu Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 2050,
+      "Y": 860
+    },
+    {
+      "Key": "K40",
+      "Name": "İstasyon Caddesi / Batı Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 0,
+      "Y": 1140
+    },
+    {
+      "Key": "K41",
+      "Name": "İstasyon Caddesi / Zambak Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 320,
+      "Y": 1140
+    },
+    {
+      "Key": "K42",
+      "Name": "İstasyon Caddesi / Hastane Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 600,
+      "Y": 1140
+    },
+    {
+      "Key": "K43",
+      "Name": "İstasyon Caddesi / Gazi Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 900,
+      "Y": 1140
+    },
+    {
+      "Key": "K44",
+      "Name": "Liman Caddesi / Söğüt Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1180,
+      "Y": 1140
+    },
+    {
+      "Key": "K45",
+      "Name": "Liman Caddesi / Belediye Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 1480,
+      "Y": 1140
+    },
+    {
+      "Key": "K46",
+      "Name": "Liman Caddesi / Değirmen Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1760,
+      "Y": 1140
+    },
+    {
+      "Key": "K47",
+      "Name": "Liman Caddesi / Doğu Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 2050,
+      "Y": 1140
+    },
+    {
+      "Key": "K50",
+      "Name": "Güney Çevre Yolu / Batı Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 0,
+      "Y": 1420
+    },
+    {
+      "Key": "K51",
+      "Name": "Güney Çevre Yolu / Zambak Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 320,
+      "Y": 1420
+    },
+    {
+      "Key": "K52",
+      "Name": "Güney Çevre Yolu / Hastane Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 600,
+      "Y": 1420
+    },
+    {
+      "Key": "K53",
+      "Name": "Güney Çevre Yolu / Gazi Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 900,
+      "Y": 1420
+    },
+    {
+      "Key": "K54",
+      "Name": "Sanayi Caddesi üzeri (K54)",
+      "Kind": "Intersection",
+      "X": 1180,
+      "Y": 1420
+    },
+    {
+      "Key": "K55",
+      "Name": "Sanayi Caddesi / Belediye Caddesi kavşağı",
+      "Kind": "Intersection",
+      "X": 1480,
+      "Y": 1420
+    },
+    {
+      "Key": "K56",
+      "Name": "Sanayi Caddesi / Değirmen Sokak kavşağı",
+      "Kind": "Intersection",
+      "X": 1760,
+      "Y": 1420
+    },
+    {
+      "Key": "K57",
+      "Name": "Sanayi Caddesi / Doğu Çevre Yolu kavşağı",
+      "Kind": "Intersection",
+      "X": 2050,
+      "Y": 1420
+    },
+    {
+      "Key": "M_H1",
+      "Name": "Cumhuriyet Bulvarı — Merkez Şehir Hastanesi sapağı",
+      "Kind": "Intersection",
+      "X": 1040,
+      "Y": 560
+    },
+    {
+      "Key": "M_H2",
+      "Name": "Lale Sokak — Kuzey Devlet Hastanesi sapağı",
+      "Kind": "Intersection",
+      "X": 460,
+      "Y": 280
+    },
+    {
+      "Key": "M_H3",
+      "Name": "Değirmen Sokak — Doğu Kalp ve Damar Hastanesi sapağı",
+      "Kind": "Intersection",
+      "X": 1760,
+      "Y": 1000
+    },
+    {
+      "Key": "M_S1",
+      "Name": "İstasyon Caddesi — Merkez İstasyon sapağı",
+      "Kind": "Intersection",
+      "X": 750,
+      "Y": 1140
+    },
+    {
+      "Key": "M_S2",
+      "Name": "Fener Caddesi — Kuzeydoğu İstasyon sapağı",
+      "Kind": "Intersection",
+      "X": 1620,
+      "Y": 0
+    },
+    {
+      "Key": "H1",
+      "Name": "Merkez Şehir Hastanesi girişi",
+      "Kind": "HospitalEntrance",
+      "X": 1040,
+      "Y": 660
+    },
+    {
+      "Key": "H2",
+      "Name": "Kuzey Devlet Hastanesi girişi",
+      "Kind": "HospitalEntrance",
+      "X": 460,
+      "Y": 190
+    },
+    {
+      "Key": "H3",
+      "Name": "Doğu Kalp ve Damar Hastanesi girişi",
+      "Kind": "HospitalEntrance",
+      "X": 1860,
+      "Y": 1000
+    },
+    {
+      "Key": "S1",
+      "Name": "Merkez Ambulans İstasyonu",
+      "Kind": "AmbulanceStation",
+      "X": 750,
+      "Y": 1230
+    },
+    {
+      "Key": "S2",
+      "Name": "Kuzeydoğu Ambulans İstasyonu",
+      "Kind": "AmbulanceStation",
+      "X": 1620,
+      "Y": 90
+    }
+  ],
+  "Streets": [
+    {
+      "Key": "ST01",
+      "Name": "Kuzey Sahil Yolu",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K00",
+          "K01"
+        ],
+        [
+          "K02",
+          "K03"
+        ]
+      ]
+    },
+    {
+      "Key": "ST02",
+      "Name": "Fener Caddesi",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K03",
+          "K04",
+          "K05",
+          "M_S2",
+          "K06",
+          "K07"
+        ]
+      ]
+    },
+    {
+      "Key": "ST03",
+      "Name": "Lale Sokak",
+      "SpeedKmh": 30,
+      "OneWay": true,
+      "Segments": [
+        [
+          "K10",
+          "K11",
+          "M_H2",
+          "K12",
+          "K13"
+        ]
+      ]
+    },
+    {
+      "Key": "ST04",
+      "Name": "Çınar Caddesi",
+      "SpeedKmh": 40,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K13",
+          "K14",
+          "K15"
+        ],
+        [
+          "K16",
+          "K17"
+        ]
+      ]
+    },
+    {
+      "Key": "ST05",
+      "Name": "Atatürk Bulvarı",
+      "SpeedKmh": 60,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K20",
+          "K21",
+          "K22",
+          "K23"
+        ]
+      ]
+    },
+    {
+      "Key": "ST06",
+      "Name": "Cumhuriyet Bulvarı",
+      "SpeedKmh": 60,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K23",
+          "M_H1",
+          "K24",
+          "K25",
+          "K26",
+          "K27"
+        ]
+      ]
+    },
+    {
+      "Key": "ST07",
+      "Name": "Gül Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K30",
+          "K31",
+          "K32",
+          "K33"
+        ]
+      ]
+    },
+    {
+      "Key": "ST08",
+      "Name": "Menekşe Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K33",
+          "K34"
+        ],
+        [
+          "K35",
+          "K36",
+          "K37"
+        ]
+      ]
+    },
+    {
+      "Key": "ST09",
+      "Name": "İstasyon Caddesi",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K40",
+          "K41",
+          "K42",
+          "M_S1",
+          "K43"
+        ]
+      ]
+    },
+    {
+      "Key": "ST10",
+      "Name": "Liman Caddesi",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K43",
+          "K44",
+          "K45",
+          "K46",
+          "K47"
+        ]
+      ]
+    },
+    {
+      "Key": "ST11",
+      "Name": "Güney Çevre Yolu",
+      "SpeedKmh": 70,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K50",
+          "K51",
+          "K52",
+          "K53"
+        ]
+      ]
+    },
+    {
+      "Key": "ST12",
+      "Name": "Sanayi Caddesi",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K53",
+          "K54",
+          "K55",
+          "K56",
+          "K57"
+        ]
+      ]
+    },
+    {
+      "Key": "ST13",
+      "Name": "Batı Çevre Yolu",
+      "SpeedKmh": 70,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K00",
+          "K10",
+          "K20",
+          "K30",
+          "K40",
+          "K50"
+        ]
+      ]
+    },
+    {
+      "Key": "ST14",
+      "Name": "Papatya Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K01",
+          "K11",
+          "K21"
+        ]
+      ]
+    },
+    {
+      "Key": "ST15",
+      "Name": "Zambak Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K21",
+          "K31",
+          "K41",
+          "K51"
+        ]
+      ]
+    },
+    {
+      "Key": "ST16",
+      "Name": "Okul Caddesi",
+      "SpeedKmh": 40,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K02",
+          "K12",
+          "K22"
+        ]
+      ]
+    },
+    {
+      "Key": "ST17",
+      "Name": "Hastane Caddesi",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K22",
+          "K32",
+          "K42",
+          "K52"
+        ]
+      ]
+    },
+    {
+      "Key": "ST18",
+      "Name": "İnönü Caddesi",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K03",
+          "K13",
+          "K23"
+        ]
+      ]
+    },
+    {
+      "Key": "ST19",
+      "Name": "Gazi Caddesi",
+      "SpeedKmh": 50,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K23",
+          "K33",
+          "K43",
+          "K53"
+        ]
+      ]
+    },
+    {
+      "Key": "ST20",
+      "Name": "Kavak Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K04",
+          "K14",
+          "K24"
+        ]
+      ]
+    },
+    {
+      "Key": "ST21",
+      "Name": "Söğüt Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K24",
+          "K34",
+          "K44"
+        ]
+      ]
+    },
+    {
+      "Key": "ST22",
+      "Name": "Pazar Caddesi",
+      "SpeedKmh": 40,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K05",
+          "K15",
+          "K25"
+        ]
+      ]
+    },
+    {
+      "Key": "ST23",
+      "Name": "Belediye Caddesi",
+      "SpeedKmh": 40,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K25",
+          "K35",
+          "K45",
+          "K55"
+        ]
+      ]
+    },
+    {
+      "Key": "ST24",
+      "Name": "Bağ Sokak",
+      "SpeedKmh": 30,
+      "OneWay": true,
+      "Segments": [
+        [
+          "K06",
+          "K16",
+          "K26"
+        ]
+      ]
+    },
+    {
+      "Key": "ST25",
+      "Name": "Değirmen Sokak",
+      "SpeedKmh": 40,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K26",
+          "K36",
+          "M_H3",
+          "K46",
+          "K56"
+        ]
+      ]
+    },
+    {
+      "Key": "ST26",
+      "Name": "Doğu Çevre Yolu",
+      "SpeedKmh": 70,
+      "OneWay": false,
+      "Segments": [
+        [
+          "K07",
+          "K17",
+          "K27",
+          "K37",
+          "K47",
+          "K57"
+        ]
+      ]
+    },
+    {
+      "Key": "ST27",
+      "Name": "Şifa Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "M_H1",
+          "H1"
+        ]
+      ]
+    },
+    {
+      "Key": "ST28",
+      "Name": "Sağlık Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "M_H2",
+          "H2"
+        ]
+      ]
+    },
+    {
+      "Key": "ST29",
+      "Name": "Nabız Sokak",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "M_H3",
+          "H3"
+        ]
+      ]
+    },
+    {
+      "Key": "ST30",
+      "Name": "İstasyon Geçidi",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "M_S1",
+          "S1"
+        ]
+      ]
+    },
+    {
+      "Key": "ST31",
+      "Name": "Fener Geçidi",
+      "SpeedKmh": 30,
+      "OneWay": false,
+      "Segments": [
+        [
+          "M_S2",
+          "S2"
+        ]
+      ]
+    }
+  ],
+  "Regions": [
+    {
+      "Key": "RG1",
+      "Name": "Kuzeybatı",
+      "MinX": -100,
+      "MinY": -100,
+      "MaxX": 760,
+      "MaxY": 420
+    },
+    {
+      "Key": "RG2",
+      "Name": "Kuzey Merkez",
+      "MinX": 760,
+      "MinY": -100,
+      "MaxX": 1330,
+      "MaxY": 420
+    },
+    {
+      "Key": "RG3",
+      "Name": "Kuzeydoğu",
+      "MinX": 1330,
+      "MinY": -100,
+      "MaxX": 2150,
+      "MaxY": 420
+    },
+    {
+      "Key": "RG4",
+      "Name": "Güneybatı",
+      "MinX": -100,
+      "MinY": 420,
+      "MaxX": 760,
+      "MaxY": 1520
+    },
+    {
+      "Key": "RG5",
+      "Name": "Merkez",
+      "MinX": 760,
+      "MinY": 420,
+      "MaxX": 1330,
+      "MaxY": 1520
+    },
+    {
+      "Key": "RG6",
+      "Name": "Güneydoğu",
+      "MinX": 1330,
+      "MinY": 420,
+      "MaxX": 2150,
+      "MaxY": 1520
+    }
+  ]
+}
