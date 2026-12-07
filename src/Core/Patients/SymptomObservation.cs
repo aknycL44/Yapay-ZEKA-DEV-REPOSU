@@ -13,17 +13,28 @@ namespace SmartHospital.Core.Patients
     public class SymptomObservation
     {
         public string SymptomCode { get; }
+
         public SymptomStatus Status { get; }
 
-        public SymptomObservation(string symptomCode, SymptomStatus status)
+        public SymptomObservation(
+            string symptomCode,
+            SymptomStatus status)
         {
             if (string.IsNullOrWhiteSpace(symptomCode))
-                throw new ArgumentException("Symptom code cannot be empty.", nameof(symptomCode));
+            {
+                throw new ArgumentException(
+                    "Belirti kodu boş olamaz.",
+                    nameof(symptomCode));
+            }
 
             if (!Enum.IsDefined(status))
-                throw new ArgumentOutOfRangeException(nameof(status), "Invalid symptom status.");
+            {
+                throw new ArgumentOutOfRangeException(
+                    nameof(status),
+                    "Geçersiz belirti durumu.");
+            }
 
-            SymptomCode = symptomCode.Trim();
+            SymptomCode = symptomCode.Trim().ToUpperInvariant();
             Status = status;
         }
     }
