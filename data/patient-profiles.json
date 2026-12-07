@@ -1,0 +1,185 @@
+{
+  "Description": "Yaşa uygun ve birlikte tutarlı hasta üretim profilleri. HiddenDiseaseId yalnızca simülasyonun gizli senaryosunda kullanılır; çıkarım motoruna verilmez. Tüm değerler eğitim amaçlı ve sentetiktir, klinik olarak doğrulanmamıştır.",
+  "Profiles": [
+    {
+      "ProfileId": "P01",
+      "Name": "Çocukta grip tablosu",
+      "HiddenDiseaseId": "D001",
+      "MinimumAge": 5,
+      "MaximumAge": 14,
+      "Weight": 1.0,
+      "HotspotRegionKey": "RG1",
+      "RequiredSpecialty": "Pediatri",
+      "RequiredEquipment": [],
+      "Need": { "GeneralBeds": 1, "IcuBeds": 0, "OperatingRooms": 0 },
+      "InterventionCategory": "Destek tedavisi ve gözlem",
+      "InterventionMinutes": 40,
+      "Variants": [
+        {
+          "VariantId": "P01-A",
+          "Name": "Ateş ve öksürük",
+          "Symptoms": { "FEVER": "Present", "COUGH": "Present", "CHEST_PAIN": "Absent" },
+          "Systolic": [ 95, 115 ], "Diastolic": [ 55, 75 ], "Temperature": [ 38.2, 39.6 ], "Pain": [ 2, 5 ]
+        },
+        {
+          "VariantId": "P01-B",
+          "Name": "Yüksek ateş, öksürük bilinmiyor",
+          "Symptoms": { "FEVER": "Present", "COUGH": "Unknown", "HEADACHE": "Present" },
+          "Systolic": [ 95, 115 ], "Diastolic": [ 55, 75 ], "Temperature": [ 38.5, 40.0 ], "Pain": [ 3, 6 ]
+        }
+      ]
+    },
+    {
+      "ProfileId": "P02",
+      "Name": "Yetişkinde grip tablosu",
+      "HiddenDiseaseId": "D001",
+      "MinimumAge": 18,
+      "MaximumAge": 64,
+      "Weight": 1.4,
+      "HotspotRegionKey": "RG1",
+      "RequiredSpecialty": "Dahiliye",
+      "RequiredEquipment": [],
+      "Need": { "GeneralBeds": 1, "IcuBeds": 0, "OperatingRooms": 0 },
+      "InterventionCategory": "Destek tedavisi ve gözlem",
+      "InterventionMinutes": 30,
+      "Variants": [
+        {
+          "VariantId": "P02-A",
+          "Name": "Ateş, öksürük ve halsizlik",
+          "Symptoms": { "FEVER": "Present", "COUGH": "Present", "CHEST_PAIN": "Absent" },
+          "Systolic": [ 110, 135 ], "Diastolic": [ 65, 85 ], "Temperature": [ 37.9, 39.2 ], "Pain": [ 2, 5 ]
+        },
+        {
+          "VariantId": "P02-B",
+          "Name": "Öksürük ve ölçülen yüksek ateş",
+          "Symptoms": { "COUGH": "Present", "FEVER": "Unknown" },
+          "Systolic": [ 110, 135 ], "Diastolic": [ 65, 85 ], "Temperature": [ 38.1, 39.4 ], "Pain": [ 1, 4 ]
+        }
+      ]
+    },
+    {
+      "ProfileId": "P03",
+      "Name": "İleri yaşta grip tablosu",
+      "HiddenDiseaseId": "D001",
+      "MinimumAge": 65,
+      "MaximumAge": 90,
+      "Weight": 1.0,
+      "HotspotRegionKey": "RG4",
+      "RequiredSpecialty": "Dahiliye",
+      "RequiredEquipment": [],
+      "Need": { "GeneralBeds": 1, "IcuBeds": 0, "OperatingRooms": 0 },
+      "InterventionCategory": "Yakın izlem ve destek tedavisi",
+      "InterventionMinutes": 60,
+      "Variants": [
+        {
+          "VariantId": "P03-A",
+          "Name": "Ateş, öksürük, yüksek tansiyon öyküsü",
+          "Symptoms": { "FEVER": "Present", "COUGH": "Present" },
+          "Systolic": [ 125, 150 ], "Diastolic": [ 70, 90 ], "Temperature": [ 38.0, 39.3 ], "Pain": [ 2, 5 ]
+        }
+      ]
+    },
+    {
+      "ProfileId": "P04",
+      "Name": "Kan şekeri dengesizliği",
+      "HiddenDiseaseId": "D002",
+      "MinimumAge": 40,
+      "MaximumAge": 80,
+      "Weight": 1.0,
+      "HotspotRegionKey": "RG6",
+      "RequiredSpecialty": "Dahiliye",
+      "RequiredEquipment": [],
+      "Need": { "GeneralBeds": 1, "IcuBeds": 0, "OperatingRooms": 0 },
+      "InterventionCategory": "Metabolik değerlendirme ve izlem",
+      "InterventionMinutes": 45,
+      "Variants": [
+        {
+          "VariantId": "P04-A",
+          "Name": "Aşırı susama ve sık idrara çıkma",
+          "Symptoms": { "EXCESSIVE_THIRST": "Present", "FREQUENT_URINATION": "Present", "FEVER": "Absent" },
+          "Systolic": [ 120, 145 ], "Diastolic": [ 70, 88 ], "Temperature": [ 36.3, 37.2 ], "Pain": [ 0, 3 ],
+          "Labs": { "Lab.GlucoseMgDl": [ 190, 320 ] }
+        },
+        {
+          "VariantId": "P04-B",
+          "Name": "Yüksek glikoz, belirtiler kısmen bilinmiyor",
+          "Symptoms": { "EXCESSIVE_THIRST": "Present", "FREQUENT_URINATION": "Unknown" },
+          "Systolic": [ 120, 145 ], "Diastolic": [ 70, 88 ], "Temperature": [ 36.3, 37.2 ], "Pain": [ 0, 2 ],
+          "Labs": { "Lab.GlucoseMgDl": [ 200, 300 ] }
+        }
+      ]
+    },
+    {
+      "ProfileId": "P05",
+      "Name": "Migren atağı",
+      "HiddenDiseaseId": "D003",
+      "MinimumAge": 16,
+      "MaximumAge": 55,
+      "Weight": 1.0,
+      "HotspotRegionKey": "RG2",
+      "RequiredSpecialty": "Nöroloji",
+      "RequiredEquipment": [],
+      "Need": { "GeneralBeds": 1, "IcuBeds": 0, "OperatingRooms": 0 },
+      "InterventionCategory": "Ağrı kontrolü ve nörolojik değerlendirme",
+      "InterventionMinutes": 30,
+      "Variants": [
+        {
+          "VariantId": "P05-A",
+          "Name": "Şiddetli baş ağrısı ve ışık hassasiyeti",
+          "Symptoms": { "HEADACHE": "Present", "LIGHT_SENSITIVITY": "Present", "FEVER": "Absent" },
+          "Systolic": [ 110, 135 ], "Diastolic": [ 65, 85 ], "Temperature": [ 36.4, 37.1 ], "Pain": [ 6, 9 ]
+        }
+      ]
+    },
+    {
+      "ProfileId": "P06",
+      "Name": "Göğüs ağrısı (koroner şüphesi)",
+      "HiddenDiseaseId": "D004",
+      "MinimumAge": 45,
+      "MaximumAge": 85,
+      "Weight": 1.0,
+      "HotspotRegionKey": "RG5",
+      "RequiredSpecialty": "Kardiyoloji",
+      "RequiredEquipment": [ "Anjiyografi" ],
+      "Need": { "GeneralBeds": 0, "IcuBeds": 1, "OperatingRooms": 0 },
+      "InterventionCategory": "Kardiyak değerlendirme ve girişimsel işlem",
+      "InterventionMinutes": 90,
+      "Variants": [
+        {
+          "VariantId": "P06-A",
+          "Name": "Göğüs ağrısı ve yüksek tansiyon",
+          "Symptoms": { "CHEST_PAIN": "Present", "FEVER": "Absent" },
+          "Systolic": [ 145, 185 ], "Diastolic": [ 88, 105 ], "Temperature": [ 36.3, 37.1 ], "Pain": [ 7, 10 ]
+        },
+        {
+          "VariantId": "P06-B",
+          "Name": "Göğüs ağrısı, normal tansiyon",
+          "Symptoms": { "CHEST_PAIN": "Present" },
+          "Systolic": [ 115, 135 ], "Diastolic": [ 70, 85 ], "Temperature": [ 36.3, 37.0 ], "Pain": [ 6, 9 ]
+        }
+      ]
+    },
+    {
+      "ProfileId": "P07",
+      "Name": "Hipertansif atak",
+      "HiddenDiseaseId": "D005",
+      "MinimumAge": 35,
+      "MaximumAge": 80,
+      "Weight": 0.8,
+      "HotspotRegionKey": "RG6",
+      "RequiredSpecialty": "Kardiyoloji",
+      "RequiredEquipment": [],
+      "Need": { "GeneralBeds": 1, "IcuBeds": 0, "OperatingRooms": 0 },
+      "InterventionCategory": "Tansiyon kontrolü ve izlem",
+      "InterventionMinutes": 45,
+      "Variants": [
+        {
+          "VariantId": "P07-A",
+          "Name": "Çok yüksek tansiyon ve baş ağrısı",
+          "Symptoms": { "HEADACHE": "Present", "CHEST_PAIN": "Absent", "LIGHT_SENSITIVITY": "Absent" },
+          "Systolic": [ 175, 210 ], "Diastolic": [ 100, 125 ], "Temperature": [ 36.3, 37.1 ], "Pain": [ 4, 7 ]
+        }
+      ]
+    }
+  ]
+}

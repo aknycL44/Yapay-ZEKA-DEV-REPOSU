@@ -1,0 +1,103 @@
+<UserControl x:Class="SmartHospital.UI.Views.LearningView" Foreground="{StaticResource TextMain}"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.1*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Title}" Text="Öğrenen ajan · doğrulanmış vakalardan bölgesel istatistik"/>
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,8"
+                               Text="Yalnızca hastanede (veya hekim tarafından) doğrulanmış, kapanmış vakalar kullanılır. Aynı hastalığın eşiği geçtiği ve ortak kavşakla birbirine bağlı sokaklar risk kümesi olur. Pekiştirmeli öğrenme / ödül kullanılmaz."/>
+                    <WrapPanel>
+                        <TextBlock Text="Zaman penceresi" VerticalAlignment="Center" Margin="0,0,6,6"/>
+                        <ComboBox x:Name="WindowPicker" Width="150"/>
+                        <TextBlock Text="Sokak başına en az vaka" VerticalAlignment="Center" Margin="8,0,6,6"/>
+                        <ComboBox x:Name="MinCasesPicker" Width="50"/>
+                        <TextBlock Text="Kümede en az sokak" VerticalAlignment="Center" Margin="8,0,6,6"/>
+                        <ComboBox x:Name="MinStreetsPicker" Width="50"/>
+                    </WrapPanel>
+                    <WrapPanel>
+                        <Button Style="{StaticResource PrimaryButton}" Content="Öğren / istatistikleri hesapla" Click="Learn_Click"/>
+                        <Button Content="Geçmiş veri üret: 40 vakalık toplu simülasyon" Click="Batch_Click"
+                                ToolTip="Ayrı bir arka plan simülasyonunda 40 vaka baştan sona işletilir ve SQLite'a kaydedilir."/>
+                    </WrapPanel>
+                    <TextBlock x:Name="NotesText" Style="{StaticResource Hint}" FontSize="12.5"/>
+                </StackPanel>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Panel}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" Text="Risk kümeleri (seçince haritada vurgulanır)"/>
+                    <DataGrid x:Name="ClusterGrid" SelectionChanged="Cluster_Changed">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Hastalık" Binding="{Binding Disease}" Width="*"/>
+                            <DataGridTextColumn Header="Vaka" Binding="{Binding Cases}" Width="45"/>
+                            <DataGridTextColumn Header="Bağlı sokaklar" Binding="{Binding Streets}" Width="2.2*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*"/>
+                    <ColumnDefinition/>
+                </Grid.ColumnDefinitions>
+                <Border Style="{StaticResource Panel}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" Text="Sokak istatistikleri"/>
+                        <DataGrid x:Name="StreetGrid">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Sokak" Binding="{Binding Area}" Width="1.3*"/>
+                                <DataGridTextColumn Header="Hastalık" Binding="{Binding Disease}" Width="1.3*"/>
+                                <DataGridTextColumn Header="Vaka" Binding="{Binding Cases}" Width="42"/>
+                                <DataGridTextColumn Header="Eşik" Binding="{Binding Enough}" Width="45"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Panel}">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" Text="Bölge istatistikleri"/>
+                        <DataGrid x:Name="RegionGrid">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Bölge" Binding="{Binding Area}" Width="*"/>
+                                <DataGridTextColumn Header="Hastalık" Binding="{Binding Disease}" Width="1.2*"/>
+                                <DataGridTextColumn Header="Vaka" Binding="{Binding Cases}" Width="42"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <Border Style="{StaticResource Panel}" Padding="4">
+                <Canvas x:Name="MapCanvas" Background="#0C141B" ClipToBounds="True" SizeChanged="Map_SizeChanged"/>
+            </Border>
+            <Border Grid.Row="1" Style="{StaticResource Panel}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Title}" Text="Kullanıcı risk alanları (haritada çizilir, ayrı saklanır)"/>
+                    <DataGrid x:Name="ZoneGrid" Height="110">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Ad" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Kaynak" Binding="{Binding Source}" Width="110"/>
+                            <DataGridTextColumn Header="Oluşturulma" Binding="{Binding Created}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <Button Content="Seçili alanı sil" Click="DeleteZone_Click" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

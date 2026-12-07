@@ -1,0 +1,65 @@
+{
+  "Description": "Eğitim amaçlı, genişletilebilir hastalık ansiklopedisi. İlaç, doz veya gerçek klinik protokol içermez. Yeni hastalık eklemek için bu listeye girdi eklemek yeterlidir; kaynak bağlantıları yalnızca bibliyografik bilgidir.",
+  "Entries": [
+    {
+      "DiseaseId": "D001",
+      "TurkishName": "Grip (İnfluenza)",
+      "Category": "Enfeksiyon hastalıkları",
+      "Summary": "İnfluenza virüslerinin yol açtığı, ateş, öksürük, kas ağrısı ve halsizlikle seyreden bulaşıcı solunum yolu enfeksiyonudur. Çocuklarda ve ileri yaştakilerde daha yakın izlem gerekebilir.",
+      "TypicalFindings": [ "Ateş", "Öksürük", "Baş ve kas ağrısı", "Halsizlik" ],
+      "RequiredSpecialty": "Dahiliye / Pediatri",
+      "EducationalInterventionCategory": "Destek tedavisi ve gözlem",
+      "Sources": [
+        { "Title": "Influenza (Seasonal) — Fact sheet", "Publisher": "Dünya Sağlık Örgütü (WHO)", "Url": "https://www.who.int/news-room/fact-sheets/detail/influenza-(seasonal)" }
+      ]
+    },
+    {
+      "DiseaseId": "D002",
+      "TurkishName": "Tip 2 Diyabet",
+      "Category": "Endokrin ve metabolik hastalıklar",
+      "Summary": "Vücudun insülini etkili kullanamaması sonucu kan şekerinin yükseldiği kronik bir hastalıktır. Aşırı susama ve sık idrara çıkma tipik bulgulardır.",
+      "TypicalFindings": [ "Aşırı susama", "Sık idrara çıkma", "Yüksek kan şekeri" ],
+      "RequiredSpecialty": "Dahiliye",
+      "EducationalInterventionCategory": "Metabolik değerlendirme ve izlem",
+      "Sources": [
+        { "Title": "Diabetes — Fact sheet", "Publisher": "Dünya Sağlık Örgütü (WHO)", "Url": "https://www.who.int/news-room/fact-sheets/detail/diabetes" }
+      ]
+    },
+    {
+      "DiseaseId": "D003",
+      "TurkishName": "Migren",
+      "Category": "Nörolojik hastalıklar",
+      "Summary": "Tekrarlayan, çoğunlukla tek taraflı ve zonklayıcı baş ağrısı atakları ile seyreden bir baş ağrısı bozukluğudur. Işık ve ses hassasiyeti eşlik edebilir.",
+      "TypicalFindings": [ "Şiddetli baş ağrısı", "Işık hassasiyeti", "Bulantı" ],
+      "RequiredSpecialty": "Nöroloji",
+      "EducationalInterventionCategory": "Ağrı kontrolü ve nörolojik değerlendirme",
+      "Sources": [
+        { "Title": "Headache disorders — Fact sheet", "Publisher": "Dünya Sağlık Örgütü (WHO)", "Url": "https://www.who.int/news-room/fact-sheets/detail/headache-disorders" }
+      ]
+    },
+    {
+      "DiseaseId": "D004",
+      "TurkishName": "Akut koroner sendrom şüphesi",
+      "Category": "Kalp ve damar hastalıkları",
+      "Summary": "Kalbi besleyen damarlarda kan akımının ani azalmasıyla ilişkili acil durumların genel adıdır. Göğüs ağrısı en önemli uyarıcı bulgudur ve hızlı kardiyolojik değerlendirme gerektirir.",
+      "TypicalFindings": [ "Göğüs ağrısı", "Terleme", "Nefes darlığı" ],
+      "RequiredSpecialty": "Kardiyoloji",
+      "EducationalInterventionCategory": "Kardiyak değerlendirme ve girişimsel işlem",
+      "Sources": [
+        { "Title": "Cardiovascular diseases (CVDs) — Fact sheet", "Publisher": "Dünya Sağlık Örgütü (WHO)", "Url": "https://www.who.int/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)" }
+      ]
+    },
+    {
+      "DiseaseId": "D005",
+      "TurkishName": "Hipertansif atak",
+      "Category": "Kalp ve damar hastalıkları",
+      "Summary": "Kan basıncının belirgin biçimde yükseldiği durumdur. Baş ağrısı eşlik edebilir; organ etkilenmesi açısından değerlendirilmelidir.",
+      "TypicalFindings": [ "Çok yüksek tansiyon", "Baş ağrısı" ],
+      "RequiredSpecialty": "Kardiyoloji",
+      "EducationalInterventionCategory": "Tansiyon kontrolü ve izlem",
+      "Sources": [
+        { "Title": "Hypertension — Fact sheet", "Publisher": "Dünya Sağlık Örgütü (WHO)", "Url": "https://www.who.int/news-room/fact-sheets/detail/hypertension" }
+      ]
+    }
+  ]
+}
