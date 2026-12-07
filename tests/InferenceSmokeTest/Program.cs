@@ -470,7 +470,7 @@ namespace SmartHospital.InferenceSmokeTest
             List<Fact> partialFacts = converter.ToFacts(partialInput);
             Check(
                 "Dönüştürücü: null yaş/tansiyon ve Unknown belirti olgu olarak eklenmez",
-                partialFacts.Count == 4 &&
+                partialFacts.Count == 5 &&
                 !partialFacts.Exists(fact => fact.Proposition.Subject == "Age") &&
                 !partialFacts.Exists(fact => fact.Proposition.Subject == "SystolicBloodPressure") &&
                 !partialFacts.Exists(fact => fact.Proposition.Subject == "CHEST_PAIN"));
@@ -478,6 +478,7 @@ namespace SmartHospital.InferenceSmokeTest
             Check(
                 "Dönüştürücü: ölçümler Measurement, belirtiler Status, laboratuvar Lab.GlucoseMgDl olur",
                 ContainsProposition(partialFacts, "BodyTemperature", "Measurement", "38.5") &&
+                ContainsProposition(partialFacts, "PainScore", "Measurement", "4") &&
                 ContainsProposition(partialFacts, "COUGH", "Status", "Present") &&
                 ContainsProposition(partialFacts, "HEADACHE", "Status", "Absent") &&
                 ContainsProposition(partialFacts, "Lab.GlucoseMgDl", "Measurement", "195") &&
@@ -553,6 +554,12 @@ namespace SmartHospital.InferenceSmokeTest
                         emptyVitals,
                         new List<LabResult>(),
                         new List<MedicalFact> { new MedicalFact("Age", "Comparison", "65", ">=") })));
+
+            Check("InferenceInput: 120 üstü yaş reddedilir",
+                Throws<ArgumentOutOfRangeException>(() => new InferenceInput("GIRDI-YAS", 121, emptyVitals, new List<LabResult>(), new List<MedicalFact>())));
+
+            Check("Eski Lab. önekli laboratuvar kodu öneksiz model koduna dönüştürülür",
+                new LabResult("Lab.GlucoseMgDl", 195m, "mg/dL").LabCode == "GlucoseMgDl");
 
             InferenceInput wrongUnitInput = new InferenceInput(
                 "GIRDI-5",

@@ -30,7 +30,13 @@ namespace SmartHospital.Core.Patients
                     nameof(unit));
             }
 
-            LabCode = labCode.Trim();
+            // Model kodu öneksiz tutulur. Önceki SQLite kayıtlarındaki Lab. öneki burada normalleştirilir.
+            string code = labCode.Trim();
+            if (code.StartsWith("Lab.", StringComparison.Ordinal))
+                code = code[4..];
+            if (string.IsNullOrWhiteSpace(code) || code.StartsWith("Lab.", StringComparison.Ordinal))
+                throw new ArgumentException("Laboratuvar kodu geçersiz.", nameof(labCode));
+            LabCode = code;
             Value = value;
             Unit = unit.Trim();
         }

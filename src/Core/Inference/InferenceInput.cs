@@ -36,10 +36,10 @@ namespace SmartHospital.Core.Inference
                     "Vaka kimliği boş olamaz.",
                     nameof(caseId));
 
-            if (age.HasValue && (age.Value < 0 || age.Value > 150))
+            if (age.HasValue && (age.Value < 0 || age.Value > 120))
                 throw new ArgumentOutOfRangeException(
                     nameof(age),
-                    "Yaş 0 ile 150 arasında olmalıdır.");
+                    "Yaş 0 ile 120 arasında olmalıdır.");
 
             if (vitalSigns == null)
                 throw new ArgumentNullException(

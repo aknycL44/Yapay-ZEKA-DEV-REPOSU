@@ -101,7 +101,10 @@ public partial class ManualCaseWindow : Window
             var vitals = new VitalSigns(ParseInt(SystolicBox.Text, "Sistolik"), ParseInt(DiastolicBox.Text, "Diyastolik"),
                 ParseDecimal(TemperatureBox.Text, "Ateş"), ParseInt(PainBox.Text, "Ağrı"), observations);
             decimal? glucose = ParseDecimal(GlucoseBox.Text, "Glikoz");
-            LabResult[] labs = glucose is { } g ? [new LabResult("Lab.GlucoseMgDl", g, "mg/dL")] : [];
+            // Negatif ölçümü kayıt oluşmadan reddet; Lab. öneki olgu dönüştürülürken eklenir.
+            if (glucose is < 0m)
+                throw new ArgumentException("Glikoz değeri negatif olamaz.");
+            LabResult[] labs = glucose is { } g ? [new LabResult("GlucoseMgDl", g, "mg/dL")] : [];
 
             Street street = StreetPicker.SelectedItem as Street ?? throw new ArgumentException("Olay yeri sokağını seçin.");
             Node node = NodePicker.SelectedItem as Node ?? throw new ArgumentException("Olay yeri kavşağını seçin.");

@@ -267,9 +267,10 @@ public sealed class SimulationEngine
     {
         PatientCase c = record.Case;
         MedicalHistory? history = historyProvider(c.PatientId);
-        record.InitialFacts = ObservationFactBuilder.Build(c, history);
         try
         {
+            // Geçersiz gözlem veya birim dönüşümü de çıkarım hata yönetiminin parçasıdır.
+            record.InitialFacts = ObservationFactBuilder.Build(c, history);
             record.Inference = advisor.Infer(c.CaseId.ToString(), record.InitialFacts);
             c.RecordSuspectedDiseases(record.Inference.Hypotheses.Select(h => h.DiseaseId));
         }
