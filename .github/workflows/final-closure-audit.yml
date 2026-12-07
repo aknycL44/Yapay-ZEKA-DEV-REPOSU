@@ -1,0 +1,87 @@
+name: Son kapanış ve trafik görüntüsü doğrulaması
+on:
+  pull_request:
+    branches: [review/integration-corrections]
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [stress, extra, regression]
+    name: Audit ${{ matrix.suite }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ci/final-closure-audit
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 40df264b783c351cde6309f0c7cf4b6d24960f65
+          path: app
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: app/global.json
+      - name: source and build
+        working-directory: app
+        run: |
+          git rev-parse HEAD
+          dotnet build SmartHospital.sln -c Release
+      - name: stress
+        if: matrix.suite == 'stress'
+        working-directory: app
+        run: |
+          Copy-Item ../harness/tests/DeepAudit -Destination tests/DeepAudit -Recurse
+          dotnet run --project tests/DeepAudit/DeepAudit.csproj -c Release
+      - name: extra build
+        if: matrix.suite == 'extra'
+        working-directory: app
+        run: |
+          Copy-Item ../harness/tests/ExtraAudit -Destination tests/ExtraAudit -Recurse
+          dotnet build tests/ExtraAudit/ExtraAudit.csproj -c Release
+      - name: extra data
+        if: matrix.suite == 'extra'
+        working-directory: app
+        run: dotnet run --project tests/ExtraAudit/ExtraAudit.csproj -c Release --no-build
+      - name: WPF UI
+        if: matrix.suite == 'extra' && always()
+        working-directory: app
+        timeout-minutes: 3
+        run: |
+          $exe = Join-Path (Get-Location) 'tests/ExtraAudit/bin/Release/net10.0-windows/ExtraAudit.exe'
+          $out = Join-Path $env:RUNNER_TEMP 'ui-audit-out.txt'
+          $err = Join-Path $env:RUNNER_TEMP 'ui-audit-err.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList 'ui' -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          if (-not $p.WaitForExit(90000)) { Stop-Process -Id $p.Id -Force; Get-Content $out; Get-Content $err; throw 'UI timed out' }
+          Get-Content $out
+          Get-Content $err
+          exit $p.ExitCode
+      - name: original regression
+        if: matrix.suite == 'regression'
+        working-directory: app
+        shell: pwsh
+        run: |
+          $projects = @(
+            @('tests/SystemIntegrationTest/SystemIntegrationTest.csproj','data'),
+            @('tests/InferenceSmokeTest/InferenceSmokeTest.csproj','data/medical-knowledge.json'),
+            @('tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj','data/medical-knowledge.json'),
+            @('tests/FuzzySmokeTest/FuzzySmokeTest.csproj','data/fuzzy-triage.json'),
+            @('tests/MinimaxSmokeTest/MinimaxSmokeTest.csproj',''),
+            @('tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj',''),
+            @('tests/InformedSearchSmokeTest/Rol4ComparisonCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4NavigationCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4HeuristicCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4GreedyCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4AStarCheck','')
+          )
+          $failed = 0
+          foreach ($p in $projects) {
+            Write-Host "REGRESSION $($p[0])"
+            if ($p[1]) { dotnet run --project $p[0] -c Release -- $p[1] }
+            else { dotnet run --project $p[0] -c Release }
+            if ($LASTEXITCODE -ne 0) { $failed++ }
+          }
+          if ($failed -gt 0) { throw "$failed regression suites failed" }
