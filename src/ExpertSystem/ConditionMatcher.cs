@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using SmartHospital.Core.Inference;
@@ -96,7 +96,7 @@ namespace SmartHospital.ExpertSystem
         {
             if (!decimal.TryParse(
                     condition.Value,
-                    NumberStyles.Number,
+                    NumberStyles.AllowDecimalPoint,
                     CultureInfo.InvariantCulture,
                     out decimal expectedValue))
             {
@@ -114,7 +114,7 @@ namespace SmartHospital.ExpertSystem
 
                 if (!decimal.TryParse(
                         fact.Proposition.Value,
-                        NumberStyles.Number,
+                        NumberStyles.AllowDecimalPoint,
                         CultureInfo.InvariantCulture,
                         out decimal actualValue))
                 {
