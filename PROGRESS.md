@@ -388,3 +388,9 @@ Rol 3 testleri minimum adım, derin rota, UCS optimum maliyet ve OPEN güncellem
 - PR #7: öğrenci commit'i 19e9538, birleşim adayı 1e6635c. Actions 47412672477 koşusunda Solution 0 hata/0 uyarı, Minimax 28/28 ve bilgi tabanı 13/13. Merge 78eff36; test edilen ve birleştirilen ağaç aynı (67b58fd10df94097cd733708c2dd0f9a8d566939). Geçici PR #8 birleştirilmeden kapatıldı.
 - PR #9 (Rol 6) taslak: aynı GameTree ve GameSearchResult ile entegrasyon ve gerçek budanan düğüm sayısı bekleniyor. PR #10 (Rol 9) taslak: üç model geldi; namespace yazımı ve diğer sözleşmeler, üyelik, Mamdani ve durulaştırma bekleniyor. İnceleme yorumları PR'lara yazıldı.
 - Bilgi tabanı entegrasyon belgesi, test çalıştırma rehberi ve hasta senaryolarının açıklama metinleri Türkçeye çevrildi. Kaynak kodu, şema değerleri ve ham test kanıtları değiştirilmedi. README ve CONSTRAINTS dil standardı ile güncellendi. Belgeler, mevcut öğrenci metinlerinin çevirisidir; teknik rapor değildir.
+
+## 7 Aralık 2026 — Sistem entegrasyonu ve inceleme
+
+- PR #20: dev e7d448b; test edilen ağaç 5fdca1f. Actions 47837334889: Release 0 hata/0 uyarı, sistem 75/75, çıkarım 25/25, bilgi tabanı 28/28, bulanık mantık 16/16, arama karşılaştırması 6/6, Minimax/Alfa-Beta 45/45.
+- PR #21: Rol 8'in yeni öğrenci teslimi 5350b56; GitHub doğrudan birleştirme çakışması nedeniyle ayrı inceleme adayı oluşturuldu. Önceki sürümde eşit olan dosyalar kontrol edilerek yalnızca yeni yedi dosya alındı.
+- review/integration-corrections: ChatGPT destekli teknik düzeltme ve regresyon önerileri. Bunlar doğrudan öğrenci teslimi değildir. İnceleme ve test sonuçları ayrı PR/Actions kaydında izlenir. Windows arayüzünün elle kontrolü, uzun süreli gerçek kullanım ve nihai teslim onayı henüz yapılmadı.

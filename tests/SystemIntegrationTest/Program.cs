@@ -329,6 +329,35 @@ try
     Check("Doğrulanmış geçmiş tanısı yeni vakanın çıkarım girdisine 'Geçmiş' olgusu olarak girer",
         recallFacts.Any(f => f.Source == FactSource.History && f.Proposition.Subject == $"History.{first.Case.VerifiedDiseaseId}"));
 
+    // Tanı doğrulanmış olsa bile açık vaka öğrenme istatistiğine katılmaz.
+    var openVerified = new PatientCase(Guid.NewGuid(), first.Patient.PatientId, CaseOrigin.Manual,
+        now, first.Case.AgeAtCase, first.Case.Observations, [], first.Case.IncidentNodeId);
+    for (int status = 1; status <= (int)CaseStatus.MedicallyEvaluated; status++)
+        openVerified.TransitionTo((CaseStatus)status);
+    openVerified.RecordVerifiedDiagnosis("D001", "Test doğrulaması", now);
+    reopened.SaveCase(openVerified);
+    Check("Öğrenme sorgusu açık doğrulanmış vakayı saymaz",
+        reopened.GetVerifiedCases().All(row => row.CaseId != openVerified.CaseId));
+    for (int status = (int)CaseStatus.InterventionInProgress; status <= (int)CaseStatus.Discharged; status++)
+        openVerified.TransitionTo((CaseStatus)status);
+    reopened.SaveCase(openVerified);
+    Check("Taburcu durumu tek başına yeterli değil; kapanış zamanı gerekli",
+        reopened.GetVerifiedCases().All(row => row.CaseId != openVerified.CaseId));
+    openVerified.Close(now);
+    reopened.SaveCase(openVerified);
+    Check("Kapanmış doğrulanmış vaka öğrenme sorgusunda bulunur",
+        reopened.GetVerifiedCases().Any(row => row.CaseId == openVerified.CaseId));
+
+    // Eski önek ve yanlış birim, gerçek uygulamanın kullandığı olgu dönüşümü üzerinden sınanır.
+    var labCase = new PatientCase(Guid.NewGuid(), first.Patient.PatientId, CaseOrigin.Manual, now,
+        first.Case.AgeAtCase, first.Case.Observations, [new LabResult("Lab.GlucoseMgDl", 195m, "mg/dL")], first.Case.IncidentNodeId);
+    Check("Ortak dönüştürücü glikoz önekini yalnızca bir kez ekler",
+        ObservationFactBuilder.Build(labCase, null).Any(f => f.Proposition.Subject == "Lab.GlucoseMgDl" && f.Proposition.Value == "195"));
+    var wrongLabCase = new PatientCase(Guid.NewGuid(), first.Patient.PatientId, CaseOrigin.Manual, now,
+        first.Case.AgeAtCase, first.Case.Observations, [new LabResult("GlucoseMgDl", 10m, "mmol/L")], first.Case.IncidentNodeId);
+    Throws<ArgumentException>("Uygulamanın olgu dönüşümü yanlış glikoz birimini reddeder",
+        () => ObservationFactBuilder.Build(wrongLabCase, null));
+
     var zone = new RiskZone(Guid.NewGuid(), "Okul çevresi", RiskZoneSource.UserDefined, new MapPoint(0, 0), new MapPoint(300, 300), null, now);
     reopened.SaveRiskZone(zone);
     Check("Kullanıcı risk alanı UserDefined olarak saklanır ve geri okunur",

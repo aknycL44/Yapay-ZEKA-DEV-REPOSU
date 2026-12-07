@@ -1,15 +1,14 @@
 # Alfa-Beta kabul testleri
 
-Proje kökünde çalıştır:
+Proje kökünden çalıştır:
 
 ```powershell
-dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj
+dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj -c Release
 ```
 
-Testler kendi ağaç örneklerini kullanır. Beklenen kök puanı ve hamleyle birlikte
-MAX/MIN budaması, sayaçlar, derinlik sınırı ve eşit puan davranışı kontrol edilir.
+Güncel ortak arayüz: `AlphaBetaSearch.Search(GameTree tree, Guid? comparisonSessionId = null)`.
+Minimax ve Alfa-Beta aynı hazırlanmış ağacı kullanır; iki yöntem de `GameSearchResult` döndürür.
 
-`AlphaBetaSearch.Search` çağrısına kök düğüm, derinlik sınırı, MAX/MIN seçimi,
-çocuk düğümleri ve puanlama fonksiyonu verilir. Sonuçta kök puanı, seçilen çocuk,
-ziyaret edilen ve değerlendirilen düğüm sayıları ile kesme sayısı bulunur.
-Kesme sayısı, kardeş düğümlerin atlandığı noktaları sayar.
+Kontroller kök faydasını, ilk hamleyi, ziyaret edilen ve genişletilen düğümleri, değerlendirilen yaprakları, ulaşılan derinliği ve gerçekten budanan düğüm sayısını kapsar. Budanan düğüm sayısı, hazırlanmış ağacın toplam düğüm sayısından Alfa-Beta'nın ziyaret ettiği düğüm sayısı çıkarılarak hesaplanır.
+
+Eski test kayıtları tarihsel kanıt olarak korunur.
