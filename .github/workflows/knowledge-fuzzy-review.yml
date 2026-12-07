@@ -1,0 +1,23 @@
+name: Bilgi tabanı ve bulanık mantık kabul kontrolü
+on:
+  pull_request:
+    branches: [feat/knowledge-base]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: acc4ca98ffd1d075bb62bd7fbe1bd3973db228d6
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: git rev-parse HEAD
+      - run: dotnet build SmartHospital.sln -c Release
+      - run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -c Release -- data/medical-knowledge.json
+      - run: dotnet run --project tests/FuzzySmokeTest/FuzzySmokeTest.csproj -c Release -- data/fuzzy-triage.json
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4ComparisonCheck -c Release
+      - run: dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj -c Release
