@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using SmartHospital.Core.Inference;
 using SmartHospital.Core.Knowledge;
@@ -28,6 +28,22 @@ namespace SmartHospital.ExpertSystem
                     "Koşul eşleştirici boş olamaz.");
 
             _conditionMatcher = conditionMatcher;
+        }
+
+        /// <summary>
+        /// Hasta gözlemlerini başlangıç olgularına dönüştürerek ileri zincirlemeyi yürütür.
+        /// </summary>
+        public InferenceResult Run(
+            InferenceInput input,
+            MedicalKnowledgeCatalog catalog)
+        {
+            if (input == null)
+                throw new ArgumentNullException(
+                    nameof(input),
+                    "Çıkarım girdisi boş olamaz.");
+
+            List<Fact> initialFacts = new InferenceInputConverter().ToFacts(input);
+            return Run(input.CaseId, initialFacts, catalog);
         }
 
         /// <summary>
