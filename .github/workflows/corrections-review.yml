@@ -1,0 +1,31 @@
+name: Açıklamalı düzeltme adayının doğrulanması
+on:
+  pull_request:
+    branches: [review/integration-corrections]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: d08e842a4f02e432d7fc9fdbd7bbc368db10c394
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: git rev-parse HEAD
+      - run: dotnet build SmartHospital.sln -c Release
+      - run: dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -c Release -- data
+      - run: dotnet run --project tests/InferenceSmokeTest/InferenceSmokeTest.csproj -c Release -- data/medical-knowledge.json
+      - run: dotnet run --project tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj -c Release -- data/medical-knowledge.json
+      - run: dotnet run --project tests/FuzzySmokeTest/FuzzySmokeTest.csproj -c Release -- data/fuzzy-triage.json
+      - run: dotnet run --project tests/MinimaxSmokeTest/MinimaxSmokeTest.csproj -c Release
+      - run: dotnet run --project tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj -c Release
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4ComparisonCheck -c Release
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4NavigationCheck -c Release
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4HeuristicCheck -c Release
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4GreedyCheck -c Release
+      - run: dotnet run --project tests/InformedSearchSmokeTest/Rol4AStarCheck -c Release
+      - run: git grep -n AlphaBetaResult -- '*.cs'
