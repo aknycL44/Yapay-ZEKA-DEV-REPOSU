@@ -51,6 +51,8 @@ namespace SmartHospital.Fuzzy
 
         public TriageResult Evaluate(TriageInput input)
         {
+            ValidateConfig(_config);
+            
             if (input == null)
             {
                 throw new ArgumentNullException(nameof(input), "Triyaj girdisi boş olamaz.");
