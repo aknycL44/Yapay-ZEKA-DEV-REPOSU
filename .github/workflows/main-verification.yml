@@ -1,0 +1,89 @@
+name: Main kaynak sürümü doğrulama
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [integration-stress, algorithms, windows-demo]
+    name: Main ${{ matrix.suite }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ci/main-verification-e665f21
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: e665f21027a8cea0f0facc25c4739bd198a9465a
+          path: app
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: app/global.json
+      - name: Exact source and Release build
+        working-directory: app
+        run: |
+          git rev-parse HEAD
+          dotnet build SmartHospital.sln -c Release
+      - name: Integration and 5000 simulation runs
+        if: matrix.suite == 'integration-stress'
+        working-directory: app
+        run: dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -c Release -- data --stress
+      - name: Algorithm acceptance suites
+        if: matrix.suite == 'algorithms'
+        working-directory: app
+        shell: pwsh
+        run: |
+          $projects = @(
+            @('tests/InferenceSmokeTest/InferenceSmokeTest.csproj','data/medical-knowledge.json'),
+            @('tests/KnowledgeSmokeTest/KnowledgeSmokeTest.csproj','data/medical-knowledge.json'),
+            @('tests/FuzzySmokeTest/FuzzySmokeTest.csproj','data/fuzzy-triage.json'),
+            @('tests/MinimaxSmokeTest/MinimaxSmokeTest.csproj',''),
+            @('tests/AlphaBetaSmokeTest/AlphaBetaSmokeTest.csproj',''),
+            @('tests/InformedSearchSmokeTest/Rol4HeuristicCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4NavigationCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4GreedyCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4AStarCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4ComparisonCheck',''),
+            @('tests/InformedSearchSmokeTest/Rol4Benchmark','')
+          )
+          $failed = 0
+          foreach ($p in $projects) {
+            Write-Host "SUITE $($p[0])"
+            if ($p[1]) { dotnet run --project $p[0] -c Release -- $p[1] }
+            else { dotnet run --project $p[0] -c Release }
+            if ($LASTEXITCODE -ne 0) { $failed++ }
+          }
+          if ($failed -gt 0) { throw "$failed suites failed" }
+      - name: Build demo harness
+        if: matrix.suite == 'windows-demo'
+        working-directory: app
+        run: |
+          Copy-Item ../harness/tests/WindowsDemo -Destination tests/WindowsDemo -Recurse
+          dotnet build tests/WindowsDemo/WindowsDemo.csproj -c Release
+      - name: Run WPF demo and capture
+        if: matrix.suite == 'windows-demo'
+        working-directory: app
+        timeout-minutes: 4
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'smart-hospital-main-demo'
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          $exe = Join-Path (Get-Location) 'tests/WindowsDemo/bin/Release/net10.0-windows/WindowsDemo.exe'
+          $out = Join-Path $folder 'stdout.txt'
+          $err = Join-Path $folder 'stderr.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList ('"' + $folder + '"') -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          if (-not $p.WaitForExit(150000)) { Stop-Process -Id $p.Id -Force; Get-Content $out; Get-Content $err; throw 'Demo timed out' }
+          Get-Content $out
+          Get-Content $err
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        if: matrix.suite == 'windows-demo' && always()
+        with:
+          name: Main-e665f21-demo
+          path: ${{ runner.temp }}/smart-hospital-main-demo
+          retention-days: 14
