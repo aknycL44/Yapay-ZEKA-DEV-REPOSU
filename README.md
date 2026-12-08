@@ -11,7 +11,6 @@ C# ve .NET 10 ile geliştirilen bu masaüstü uygulaması, kurgusal bir şehirde
 - [Kurulum ve çalıştırma](#kurulum-ve-çalıştırma)
 - [Proje kapsamı](#proje-kapsamı)
 - [Sistem mimarisi](#sistem-mimarisi)
-- [Yapay zekâ yöntemleri](#yapay-zekâ-yöntemleri)
 - [Simülasyon ve vaka yönetimi](#simülasyon-ve-vaka-yönetimi)
 - [Arayüz ve demo](#arayüz-ve-demo)
 - [Veri yapısı ve kalıcılık](#veri-yapısı-ve-kalıcılık)
@@ -129,61 +128,6 @@ SmartHospital.sln
 | `InferenceResult`, `TriageResult` | Çıkarım izi ve bulanık değerlendirme |
 | `HospitalResource`, `ResourceAllocation` | Kaynak kapasitesi ve rezervasyon |
 | `GameScenario`, `GameSearchResult` | Oyun girdisi ve karşılaştırılabilir sonuçlar |
-
-## Yapay zekâ yöntemleri
-
-### 1. Rota araması
-
-| Algoritma | Seçim mantığı | En düşük maliyet garantisi |
-|---|---|---|
-| BFS | FIFO kuyruk; en az kenarlı yol | Kenar maliyetleri eşitse |
-| DFS | LIFO yığın; derine ilerler | Yok |
-| UCS | Birikmiş maliyet g(n) | Negatif olmayan maliyetlerde |
-| Greedy Best-First | Sezgisel değer h(n) | Yok |
-| A* | f(n) = g(n) + h(n) | Uygun sezgisel ve arama koşullarında |
-
-Graf yönlüdür; mesafe metre, hız m/s, tahmini süre saniye olarak kullanılır. JSON'daki yol hızları km/sa olarak tanımlanır ve yüklenirken dönüştürülür.
-
-Greedy ve A* için Manhattan veya Öklid sezgiseli seçilebilir. Mesafe sezgiseli hedefe geometrik uzaklığı; süre sezgiseli bu uzaklığın geçerli maksimum hıza bölünmesini temel alır. Manhattan kullanılırken grafın kenar geometrisiyle uyumlu olması gerekir.
-
-Karşılaştırmalar aynı başlangıç, hedef, maliyet ölçütü ve graf üzerinden yapılır. Rota maliyeti, tahmini yolculuk süresi, işlem süresi, ziyaret/genişletme sayaçları ve seçilen rota ayrı değerlendirilir. OPEN/CLOSED izleri arama adımlarında incelenebilir.
-
-Kaynaklar: [Search](src/Search), [Navigation](src/Core/Navigation), [arama testleri](tests/InformedSearchSmokeTest/README.md).
-
-### 2. Minimax ve Alfa-Beta
-
-Acil talepler MAX, planlı operasyon talepleri MIN olarak modellenir. Ameliyathane ve yoğun bakım kapasitesi ortak, sınırlı kaynaklardır. Oyuncular kendi tarafındaki uygun talepleri kabul ettirir; kapasiteye sığan hamleler oyun ağacına girer.
-
-Net fayda = kabul edilen taleplerin yararı − kabul edilmeyen taleplerin erteleme cezası.
-
-MAX açısından kök fayda = acil net fayda − planlı operasyon net faydası.
-
-Minimax olası oyun dallarını değerlendirir. Alfa-Beta aynı ağaçta sonucu değiştirmeyecek dalları budar. Eşit kök fayda ve hamle ile ziyaret, yaprak ve budama sayaçları karşılaştırılır. Ziyaret tasarrufu doğrudan işlem süresi veya bellek tasarrufu anlamına gelmez. Oyun sonucu kaynak önerisidir; gerçek rezervasyon ayrıca yapılır.
-
-Kaynaklar: [GameTheory](src/GameTheory), [Minimax testleri](tests/MinimaxSmokeTest/README.md), [Alfa-Beta testleri](tests/AlphaBetaSmokeTest/README.md).
-
-### 3. IF–THEN uzman sistemi
-
-Bilgi tabanı [medical-knowledge.json](data/medical-knowledge.json) dosyasından yüklenir. Ölçümler, gözlenen belirtiler ve doğrulanmış geçmiş başlangıç olgularını oluşturur.
-
-İleri zincirleme döngüsünde koşulları sağlanan kurallar belirlenir, yüksek öncelikli kural seçilir ve yeni olgu çalışma belleğine eklenir. Öncelikler eşitse RuleId sırası kullanılır. Tetiklenen kurallar ve olgu kaynakları sonuç izinde saklanır.
-
-Örnek kural zinciri: `R008 → R001 → R006 → R007`. Sistem türetilen olguların nedenlerini açıklayabilir. Üreticinin bildiği gizli hastalık kodu çıkarım girdisine verilmez; bilinmeyen belirti, yok olarak yorumlanmaz. Çıkarım sonucu olası tanıdır; doğrulanmış tanıyla aynı değildir.
-
-Kaynaklar: [ExpertSystem](src/ExpertSystem), [bilgi tabanı testleri](tests/KnowledgeSmokeTest/README.md), [çıkarım testleri](tests/InferenceSmokeTest/README.md).
-
-### 4. Mamdani bulanık mantık
-
-[fuzzy-triage.json](data/fuzzy-triage.json) içindeki yapılandırma; vücut sıcaklığı, sistolik ve diyastolik tansiyon ile ağrı puanı girdilerini kullanır. Üçgen ve yamuk üyelik fonksiyonları, girdileri 0–1 üyelik derecelerine dönüştürür.
-
-- AND koşulu: minimum; OR koşulu: maksimum.
-- Kural çıktıları Mamdani kesme yöntemiyle oluşturulur.
-- Çıktılar maksimum işlemiyle birleştirilir.
-- Centroid ile ayrık aciliyet puanı hesaplanır: sum(x × üyelik) / sum(üyelik).
-
-Başlangıç yapılandırması 0–100 çıktı ölçeğini ve 28, 55, 78 öncelik eşiklerini kullanır. Hiçbir kural tetiklenmezse puan belirsiz kalabilir. Üyelik dereceleri, kural güçleri ve birleştirilmiş çıktı grafiği Vaka Analizi ekranında gösterilir.
-
-Kaynaklar: [Fuzzy](src/Fuzzy), [bulanık mantık testleri](tests/FuzzySmokeTest/README.md).
 
 ## Simülasyon ve vaka yönetimi
 
