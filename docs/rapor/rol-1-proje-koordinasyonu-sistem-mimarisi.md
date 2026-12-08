@@ -5,8 +5,6 @@
 **Çalışma Branch'i:** `dev` ve `main`  
 **Sorumlu Olduğu Modül:** Modül 1 – Ajan Mimarisi ve PEAS Tasarımı
 
-> ChatGPT destekli çalışma taslağıdır; öğrenci tarafından kişisel katkılar doğrulanıp kendi ifadeleriyle tamamlanmalıdır. Nihai akademik teslim değildir.
-
 ## 1. Görev ve Sorumluluklar
 
 - Proje kapsamının belirlenmesi ve ekip içi görev dağılımının yapılması.
