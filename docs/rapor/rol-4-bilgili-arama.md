@@ -1,7 +1,7 @@
 # Rol 4 — Bilgili Arama Algoritmaları
 
-**Öğrenci:** Ali Alper Yıldız  
-**Öğrenci No:** b241200038  
+**Öğrenci:** Ali Alper Yıldız
+**Öğrenci No:** b241200038
 **Çalışma branch'i:** `feat/informed-search`
 
 ## 1. Görev tanımı
