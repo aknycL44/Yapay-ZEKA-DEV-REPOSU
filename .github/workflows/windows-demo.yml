@@ -1,0 +1,48 @@
+name: Windows gerçek uygulama demosu
+on:
+  pull_request:
+    branches: [review/integration-corrections]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ci/windows-demo
+          path: harness
+      - uses: actions/checkout@v4
+        with:
+          ref: 40df264b783c351cde6309f0c7cf4b6d24960f65
+          path: app
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: app/global.json
+      - name: Build real WPF demo
+        working-directory: app
+        run: |
+          git rev-parse HEAD
+          Copy-Item ../harness/tests/WindowsDemo -Destination tests/WindowsDemo -Recurse
+          dotnet build tests/WindowsDemo/WindowsDemo.csproj -c Release
+      - name: Run demo and capture actual WPF windows
+        working-directory: app
+        timeout-minutes: 4
+        run: |
+          $folder = Join-Path $env:RUNNER_TEMP 'smart-hospital-demo'
+          New-Item -ItemType Directory -Force -Path $folder | Out-Null
+          $exe = Join-Path (Get-Location) 'tests/WindowsDemo/bin/Release/net10.0-windows/WindowsDemo.exe'
+          $out = Join-Path $folder 'stdout.txt'
+          $err = Join-Path $folder 'stderr.txt'
+          $p = Start-Process -FilePath $exe -ArgumentList ('"' + $folder + '"') -RedirectStandardOutput $out -RedirectStandardError $err -PassThru
+          if (-not $p.WaitForExit(150000)) { Stop-Process -Id $p.Id -Force; Get-Content $out; Get-Content $err; throw 'Demo timed out' }
+          Get-Content $out
+          Get-Content $err
+          exit $p.ExitCode
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: SmartHospital-Windows-demo
+          path: ${{ runner.temp }}/smart-hospital-demo
+          retention-days: 14
