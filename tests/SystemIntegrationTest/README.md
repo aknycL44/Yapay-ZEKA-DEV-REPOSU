@@ -7,7 +7,7 @@ Bütün modüllerin (Environment, Search, ExpertSystem, Fuzzy, GameTheory, Simul
 Depo kökünden:
 
 ```powershell
-dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -- data
+dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -c Release -- data
 ```
 
 Program her kontrol için `BAŞARILI` / `BAŞARISIZ` yazar ve sonunda toplamı verir. Hata varsa çıkış kodu 1 olur.
@@ -28,3 +28,5 @@ Program her kontrol için `BAŞARILI` / `BAŞARISIZ` yazar ve sonunda toplamı v
 12. Simülasyondan öğrenmeye veri akışı.
 
 Tüm tıbbi değerler eğitim amaçlı ve sentetiktir; klinik olarak doğrulanmamıştır.
+
+[Proje README](../../README.md)
