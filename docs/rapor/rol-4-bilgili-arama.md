@@ -144,5 +144,3 @@ Algoritmaların işlem süreleri graf yapısına, donanıma ve sezgisel fonksiyo
 - Rol 10 entegrasyon raporu: `docs/rapor/rol-10-arayuz-entegrasyon-test.md`
 - Pull Request #13
 - Commit: `a1159ab`, `224182e`
-
-Geliştirme, kod inceleme, test hazırlığı ve rapor düzenleme aşamalarında ChatGPT’nin sohbet ve kodlama araçlarından destek alınmıştır. Yerel testlerin çalıştırılması ve commit/push işlemleri öğrenci tarafından gerçekleştirilmiştir. Proje içi belgeler ve test kayıtları dışında başka bir kaynak kullanılmamıştır.
