@@ -115,12 +115,3 @@ Rol 5'in dört öğrenci commit'iyle eklenen 17 dosya, kaynak ve talep modelleri
 | `fda888dd` | Oyun senaryosu, durum, hamle ve sonuç modelleri |
 | `f074c0f8` | Oyun kuralları, oyun ağacı ve Minimax |
 | `19e95381` | Kabul testleri |
-
-Geliştirme kaynağı: öğrencinin beyanına göre ders slaytları. Teknik kayıtlar:
-
-- [Rol 5 teslimi ve ekip kabulü (PR #7)](https://github.com/aknycL44/Yapay-ZEKA-DEV-REPOSU/pull/7)
-- [Minimax kabul testleri ve örnek hesap](https://github.com/aknycL44/Yapay-ZEKA-DEV-REPOSU/blob/c44d429b024249eda8279828859f24bd7bbafdac/tests/MinimaxSmokeTest/README.md)
-- [Bağımsız kabul kontrolü](https://github.com/aknycL44/Yapay-ZEKA-DEV-REPOSU/actions/runs/47412672477)
-- [Rol 10 entegrasyon raporu](https://github.com/aknycL44/Yapay-ZEKA-DEV-REPOSU/blob/dev/docs/rapor/rol-10-arayuz-entegrasyon-test.md)
-
-Belge, `c44d429b` sürümündeki öğrenci katkıları, PR açıklamaları ve kayıtlı test sonuçları esas alınarak ChatGPT desteğiyle derlenmiştir. Geliştirme sırasında yapay zekâ kullanılmadığı öğrencinin beyanıdır; belge hazırlama desteği bundan ayrıdır. Bu incelemede testler yeniden çalıştırılmamıştır.
