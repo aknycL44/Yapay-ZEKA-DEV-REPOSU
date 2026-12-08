@@ -1,7 +1,11 @@
-# FuzzySmokeTest
+# Bulanık mantık kabul testleri
 
-Bulanık mantık (Modül 5) doğrulama testlerini ana dizinden çalıştırmak için:
+Depo kökünden:
 
-dotnet run --project tests/FuzzySmokeTest/FuzzySmokeTest.csproj -- data/fuzzy-triage.json
+```powershell
+dotnet run --project tests/FuzzySmokeTest/FuzzySmokeTest.csproj -c Release -- data/fuzzy-triage.json
+```
 
-Çalıştırma çıktısı `test-results.txt` dosyasına kaydedilir.
+Üyelik fonksiyonları, Mamdani kural değerlendirmesi, Centroid, eksik ölçümler ve geçersiz yapılandırma senaryoları kontrol edilir. [test-results.txt](test-results.txt) geçmiş çalıştırma kaydıdır; yeni sonuç için testi yeniden çalıştırın.
+
+[Proje README](../../README.md)

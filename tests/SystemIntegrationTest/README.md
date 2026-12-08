@@ -7,7 +7,7 @@ Bütün modüllerin (Environment, Search, ExpertSystem, Fuzzy, GameTheory, Simul
 Depo kökünden:
 
 ```powershell
-dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -- data
+dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -c Release -- data
 ```
 
 Program her kontrol için `BAŞARILI` / `BAŞARISIZ` yazar ve sonunda toplamı verir. Hata varsa çıkış kodu 1 olur.
@@ -28,3 +28,15 @@ Program her kontrol için `BAŞARILI` / `BAŞARISIZ` yazar ve sonunda toplamı v
 12. Simülasyondan öğrenmeye veri akışı.
 
 Tüm tıbbi değerler eğitim amaçlı ve sentetiktir; klinik olarak doğrulanmamıştır.
+
+## Ek regresyon ve stres seçeneği
+
+Main'deki ZIP kaynak sürümü rezervasyon kimliği, vaka kimliği, trafik güncellemesi, geç tanı doğrulaması, doğum tarihi, ambulans kimliği ve zaman adımı için ek kontroller içerir. İsteğe bağlı 5.000 koşulu stres testi:
+
+```powershell
+dotnet run --project tests/SystemIntegrationTest/SystemIntegrationTest.csproj -c Release -- data --stress
+```
+
+Bu seçenek koşuların kapanış, tanı, geçmiş ve kaynak iadesini denetler. Gerçek başarı sayısı çalıştırma çıktısından okunmalıdır; önceden başarılı ilan edilmez.
+
+[Proje README](../../README.md)

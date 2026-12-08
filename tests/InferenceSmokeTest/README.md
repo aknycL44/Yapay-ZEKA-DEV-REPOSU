@@ -8,10 +8,10 @@ Bütün tıbbi örnekler sentetik ve eğitim amaçlıdır. Klinik olarak doğrul
 
 ## Çalıştırma
 
-`branches/feat-inference-engine` (veya depo kök) dizininden:
+Depo kökünden:
 
 ```sh
-dotnet run --project tests/InferenceSmokeTest/InferenceSmokeTest.csproj -- data/medical-knowledge.json
+dotnet run --project tests/InferenceSmokeTest/InferenceSmokeTest.csproj -c Release -- data/medical-knowledge.json
 ```
 
 ## Kapsanan doğrulamalar
@@ -26,3 +26,5 @@ dotnet run --project tests/InferenceSmokeTest/InferenceSmokeTest.csproj -- data/
 ## Kanıt
 
 Çalıştırılan son test çıktısı için `test-results.txt` dosyasına bakılabilir.
+
+[Proje README](../../README.md)
