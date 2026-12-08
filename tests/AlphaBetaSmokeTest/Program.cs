@@ -183,4 +183,14 @@ Throws<ArgumentNullException>("Null tree is rejected", () => alphaBeta.Search(nu
 
 Console.WriteLine();
 Console.WriteLine($"Sonuç: {passed}/{passed + failed} test geçti.");
+var demoMinimax = minimax.Search(bigTree);
+var demoAlphaBeta = alphaBeta.Search(bigTree);
+var tasarruf = GameSearchResult.VisitSavingsPercent(demoMinimax, demoAlphaBeta);
+
+Console.WriteLine("\n--- Aynı oyun ağacında algoritma kıyası ---");
+Console.WriteLine($"Minimax   | Puan: {demoMinimax.RootUtility} | Hamle: {demoMinimax.BestMove}");
+Console.WriteLine($"Alfa-Beta | Puan: {demoAlphaBeta.RootUtility} | Hamle: {demoAlphaBeta.BestMove}");
+Console.WriteLine($"Ziyaret edilen düğüm: {demoMinimax.VisitedNodeCount} → {demoAlphaBeta.VisitedNodeCount}");
+Console.WriteLine($"Budanan düğüm: {demoAlphaBeta.PrunedNodeCount}");
+Console.WriteLine($"Düğüm ziyareti tasarrufu: %{tasarruf:0.##}");
 return failed == 0 ? 0 : 1;
