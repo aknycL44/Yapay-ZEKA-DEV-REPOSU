@@ -1,7 +1,9 @@
 # Rol 4 — Bilgili Arama Algoritmaları
 
 **Öğrenci:** Ali Alper Yıldız
+
 **Öğrenci No:** b241200038
+
 **Çalışma branch'i:** `feat/informed-search`
 
 ## 1. Görev tanımı
@@ -23,7 +25,7 @@ C# ve .NET 10 altyapısı kullanılmıştır. Algoritmalar ortak `ISearchAlgorit
 
 ## 3. Sezgisel fonksiyonlar
 
-Manhattan uzaklığı (`|dx| + |dy|`), iki nokta arasındaki yatay ve düşey uzaklıkların mutlak değerlerinin toplamıdır. Öklid uzaklığı (`√(dx² + dy²)`) ise iki nokta arasındaki kuş uçuşu mesafedir.
+Manhattan uzaklığı (`abs(dx) + abs(dy)`), iki nokta arasındaki yatay ve düşey uzaklıkların mutlak değerlerinin toplamıdır. Öklid uzaklığı (`√(dx² + dy²)`) ise iki nokta arasındaki kuş uçuşu mesafedir.
 
 Mesafe tabanlı aramada sezgisel değer metre cinsinden hesaplanır. Süre tabanlı aramada bu değer bütün yol hızlarını kapsayan maksimum hız sınırına bölünerek saniye cinsinden tahmini süre bulunur.
 
@@ -45,7 +47,7 @@ A* algoritması gerçekleşen maliyet ile hedefe kalan tahmini maliyeti birlikte
 - h(n): Mevcut düğümden hedefe kalan tahmini maliyet.
 - f(n): g(n) + h(n).
 
-Daha düşük maliyetli bir yol bulunduğunda ilgili düğümün maliyeti ve ebeveyn bilgisi güncellenir. Pozitif kenar maliyetleri ve geçerli bir sezgisel fonksiyon altında A* en düşük maliyetli rotayı bulur. Hedef ilk keşfedildiğinde değil, OPEN listesinden seçildiğinde arama tamamlanır.
+Daha düşük maliyetli bir yol bulunduğunda ilgili düğümün maliyeti ve ebeveyn bilgisi güncellenir. Pozitif kenar maliyetleri ve gerçek kalan maliyeti aşmayan bir sezgisel fonksiyon altında, daha düşük maliyetle ulaşılan kapalı düğümlerin yeniden açılabildiği A* uygulaması en düşük maliyetli rotayı bulur. Hedef ilk keşfedildiğinde değil, OPEN listesinden seçildiğinde arama tamamlanır.
 
 Her iki algoritmada da OPEN ve CLOSED listeleri kullanılır. Bu listelerin durumları isteğe bağlı olarak kaydedilir ve arayüzde gösterilebilir.
 
@@ -131,7 +133,7 @@ Bu kontroller sayesinde geçersiz sezgisel ayarlar, paralel kenarlar, erişileme
 
 ## 8. Bilinen sınırlar
 
-Greedy algoritması en düşük maliyetli rotayı garanti etmez. A* algoritmasının başarısı kullanılan sezgisel fonksiyonun uygunluğuna bağlıdır.
+Greedy ilk keşfedilen yolu koruduğu için daha düşük maliyetli alternatifleri kaçırabilir. A* algoritmasının etkinliği kullanılan sezgisel fonksiyona ve graf yapısına bağlıdır.
 
 Algoritmaların işlem süreleri graf yapısına, donanıma ve sezgisel fonksiyona göre değişebilir. A* algoritmasının her senaryoda UCS'den daha hızlı çalışacağı söylenemez.
 
